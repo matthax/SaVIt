@@ -4,6 +4,10 @@ Savit's versions, newest first. Each release on GitHub carries its section of th
 
 ## Unreleased
 
+## 0.5.1
+
+Merge Cars, the last of Save Garage's edits Savit didn't have, and a README with demos.
+
 - **Garage: Merge Cars.** Save Garage's My Mods (a feature by expcodes): put any car's parts on a parked car, or take
   its own parts off. Save Garage picks them in a 3D viewer; Savit lists every model's parts by slot, and a part put on
   takes the place of what the car has in that slot. Experimental.

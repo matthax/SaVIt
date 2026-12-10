@@ -48,7 +48,7 @@ const AREAS = [
   { id: 'character', name: 'Character', parts: ['player', 'levels', 'growth'], render: (r) => areaParts(r, { player: 'Lucia and Jason' }) },
   { id: 'weapons', name: 'Weapons and ammo', parts: ['guns'], render: (r) => areaParts(r, { guns: 'Weapons' }) },
   { id: 'wardrobe', name: 'Wardrobe', parts: ['outfits'], render: (r) => areaParts(r, { outfits: 'Saved outfits' }) },
-  { id: 'garage', name: 'Garage', parts: ['garage'], render: areaGarage },
+  { id: 'garage', name: 'Garage', parts: ['garage'], render: (r) => areaParts(r, { garage: 'Garage' }) },
   { id: 'completion', name: 'Completion', parts: ['completion'], render: (r) => areaParts(r, { completion: 'The 100% checklist' }) },
   { id: 'world', name: 'World', parts: ['world', 'fog', 'teleport', 'radio', 'contacts'], render: areaWorld },
   { id: 'stats', name: 'Stats', parts: ['stats'], render: (r) => areaParts(r, { stats: 'Stats' }) },
@@ -162,7 +162,6 @@ function genericPanel(title, v) {
   return `<section class="panel"><h3>${esc(title)}<small>read from the save</small></h3><details><summary>What Savit read</summary><pre class="mono raw">${esc(JSON.stringify(v, null, 1).slice(0, 20000))}</pre></details></section>`;
 }
 function areaParts(r, names) { return Object.entries(names).map(([p, t]) => (bad(r[p]) ? partNote(t, r[p]) : genericPanel(t, r[p]))).join(''); }
-function areaGarage(r) { return areaParts(r, { garage: 'Garage' }); }
 function areaWorld(r) { return areaParts(r, { world: 'Time, health and armour', fog: 'Map', teleport: 'Where you load in', radio: 'Radio', contacts: 'Phone contacts' }); }
 
 // ---- review and apply ----
@@ -273,20 +272,23 @@ const K = {
     });
     return `<label class="k-sel${q ? ' queued' : ''}"><span class="k-l">${esc(label)}${exp ? ` ${expPill()}` : ''}</span><select data-ctl="${esc(key)}">${options.map(([v, t]) => `<option value="${esc(String(v))}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>${hint ? `<small class="faint">${hint}</small>` : ''}</label>`;
   },
-  // a list to pick from: items [{id, label, sub, done, exp, note, group}]; exp: the whole list is experimental (no pill per row). put(ids) returns the ops. Searchable when long; only
-  // the first `limit` matches are drawn, so catalogs of thousands stay quick.
-  pick({ key, area, items, put, text, exp = false, all = 'Pick all', limit = 300, cols = 240, search = items.length > 16, empty = 'Nothing here.' }) {
-    PICKS.set(key, { key, area, items, put, text, exp, limit, cols });
+  // a list to pick from: items [{id, label, sub, done, disabled, exp, note, group}]; exp: the whole list is experimental (no pill per row). put(ids) returns the ops. Searchable
+  // when long; only the first `limit` matches are drawn, so catalogs of thousands stay quick. max: the most that can be picked.
+  pick({ key, area, items, put, text, exp = false, all = 'Pick all', limit = 300, cols = 240, search = items.length > 16, empty = 'Nothing here.', max = Infinity }) {
+    PICKS.set(key, { key, area, items, put, text, exp, limit, cols, max });
     CTL.set(key, (el, ev) => {
       const d = PICKS.get(key), q = queued(key), ids = new Set(q?.val || []);
       if (ev.type === 'input' && el.type === 'search') { ED.search[key] = el.value; return paintPick(key); }
-      if (ev.type === 'click' && el.dataset.pickAll) { for (const x of visible(d)) if (!x.done) ids.add(x.id); }
+      if (ev.type === 'click' && el.dataset.pickAll) { for (const x of visible(d)) if (!x.done && !x.disabled && ids.size < d.max) ids.add(x.id); }
       else if (ev.type === 'click' && el.dataset.pickNone) ids.clear();
-      else if (ev.type === 'change' && el.dataset.id !== undefined) { if (el.checked) ids.add(el.dataset.id); else ids.delete(el.dataset.id); }
+      else if (ev.type === 'change' && el.dataset.id !== undefined) {
+        if (el.checked && ids.size >= d.max) { el.checked = false; toast(`Only ${d.max} can be picked here.`, { err: true }); return; }
+        if (el.checked) ids.add(el.dataset.id); else ids.delete(el.dataset.id);
+      }
       else return;
       setPick(d, [...ids]);
     });
-    const avail = items.filter((x) => !x.done).length;
+    const avail = items.filter((x) => !x.done && !x.disabled).length;
     return `<div class="k-pick" id="pk-${esc(key)}">${search || avail ? `<div class="row k-pick-bar">${search ? `<input type="search" data-ctl="${esc(key)}" placeholder="Search ${items.length.toLocaleString()}" value="${esc(ED.search[key] || '')}">` : ''}
         ${avail ? `<button type="button" class="small" data-ctl="${esc(key)}" data-pick-all="1">${esc(all)}</button><button type="button" class="small quiet" data-ctl="${esc(key)}" data-pick-none="1">None</button>` : ''}<span class="faint k-pick-n"></span></div>` : ''}
       <div class="pick-grid" style="--cols:${cols}px">${items.length ? pickRows(key) : `<p class="muted">${esc(empty)}</p>`}</div></div>`;
@@ -304,7 +306,7 @@ function pickRows(key) {
   let g = null;
   const rows = shown.map((x) => {
     const head = x.group !== undefined && x.group !== g ? `<h4 class="pick-group">${esc((g = x.group))}</h4>` : '';
-    return `${head}<label class="pick-row${x.done ? ' done' : ''}"><input type="checkbox" data-ctl="${esc(key)}" data-id="${esc(x.id)}" ${x.done || ids.has(x.id) ? 'checked' : ''} ${x.done ? 'disabled' : ''}>
+    return `${head}<label class="pick-row${x.done ? ' done' : ''}${x.disabled && !ids.has(x.id) ? ' off' : ''}"><input type="checkbox" data-ctl="${esc(key)}" data-id="${esc(x.id)}" ${x.done || ids.has(x.id) ? 'checked' : ''} ${x.done || (x.disabled && !ids.has(x.id)) ? 'disabled' : ''}>
       <span><b>${esc(x.label)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>${x.exp ? expPill(typeof x.exp === 'string' ? x.exp : undefined) : ''}${x.note ? `<span class="faint">${esc(x.note)}</span>` : ''}</label>`;
   }).join('');
   return rows + (vis.length > shown.length ? `<p class="faint pick-more">${(vis.length - shown.length).toLocaleString()} more: search to narrow the list.</p>` : '') + (!vis.length ? '<p class="muted">Nothing matches.</p>' : '');

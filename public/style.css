@@ -287,6 +287,8 @@ em.exp, .exp-text { color: var(--flamingo); font-style: normal; font-size: 12px;
 .k-pick-bar input[type=search] { width: 260px; }
 .pick-row { display: flex; gap: 10px; align-items: flex-start; padding: 6px 8px; border-radius: 8px; cursor: pointer; }
 .pick-row:hover { background: var(--dusk2); }
+.pick-row.off { opacity: .5; cursor: default; }
+.pick-row.off:hover { background: none; }
 .pick-row input { margin-top: 3px; flex: none; }
 .pick-row span:first-of-type { flex: 1; min-width: 0; }
 .pick-row small { display: block; color: var(--muted); font-size: 12px; }

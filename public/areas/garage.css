@@ -1,1 +1,20 @@
-/* the garage area of the Edit tab */
+/* Garage area: the switch for experimental edits beside the figures, then one row per car. */
+.gr-top { display: grid; grid-template-columns: 1fr minmax(260px, 380px); gap: 16px; align-items: start; margin-bottom: 14px; }
+.gr-top .figs { margin: 0; }
+.gr-exp { padding: 10px 12px; border: 1px dashed var(--haze2); border-radius: 10px; }
+.gr-exp small { display: block; }
+.gr-cars { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 8px; }
+.gr-car { border: 1px solid var(--haze); border-radius: 10px; padding: 10px 12px; }
+.gr-car.gone { opacity: .55; border-style: dashed; }
+.gr-car-h { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.gr-car-h b { font-size: 15px; }
+.gr-car-x { margin-left: auto; }
+.gr-car-b { display: flex; gap: 10px 18px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
+.gr-plate { display: inline-flex; gap: 8px; align-items: center; }
+.gr-plate input { width: 9.5ch; font: 600 14px var(--mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase; padding: 4px 8px; }
+.gr-plate input:invalid { border-color: var(--bad, #e5484d); }
+.gr-plate-ro b { font-family: var(--mono, ui-monospace, monospace); letter-spacing: .08em; }
+.gr-ups { display: flex; gap: 12px; flex-wrap: wrap; }
+.gr-sel { display: inline-flex; gap: 8px; align-items: center; }
+.check.sm { font-size: 13px; }
+@media (max-width: 900px) { .gr-top { grid-template-columns: 1fr; } }

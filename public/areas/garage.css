@@ -26,3 +26,7 @@
 .gr-mod { display: grid; gap: 2px; }
 .gr-mod select { width: 100%; }
 .gr-mod.queued select { outline: 1px solid var(--sodium); }
+.gr-fold input[type="search"] { width: 100%; max-width: 360px; }
+.gr-hits { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.gr-rep-q { margin: 8px 0 0; color: var(--sodium); }
+.gr-car.swapping { border-style: dashed; border-color: var(--sodium); }

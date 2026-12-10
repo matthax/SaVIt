@@ -4,7 +4,7 @@
    Save Garage, and some of it only runs with its "experimental" switch, which here is the switch at the top. */
 'use strict';
 (() => {
-  const G = { cls: null, open: new Set() };
+  const G = { cls: null, open: new Set(), find: {} };
   const WHY = { not_parked: 'only for a car parked in a garage', layout: "its rows aren't laid out as the game writes them", impounded: 'impounded',
     parking: "in a safehouse's parking: needs experimental edits", no_record: 'it has no record', share_not_parked: 'only for a parked car' };
   const why = (w) => WHY[w] || String(w || '').replace(/_/g, ' ');
@@ -61,10 +61,52 @@
         untag: [`${v.label}: red tag cleared`, { push: ['garage', 'untag'], value: v.key }],
         upgrade: [`${v.label}: ${d.label} fitted`, { push: ['garage', 'upgrades'], value: { key: v.key, add: [d.up] } }],
       }[d.act];
+      if (d.act === 'remove') dropCar(v);                       // a car taken out takes its other queued edits with it
       enqueue(k, { area: 'garage', exp: true, needsExp: d.act === 'untag' || (d.act === 'untrack' && v.trackerExp), val: true, label: A[0], edit: A[1] });
     }
     paintArea();
   });
+  // every queued edit of one car (its plate, mods, lights, spec, upgrades, move, owner, removal or replacement)
+  const dropCar = (v) => { for (const [k, x] of [...pend()]) if (x.area === 'garage' && k.startsWith('gr:') && k.split(':').slice(2).join(':').startsWith(carId(v))) dequeue(k); };
+
+  // ---- replace a parked car with another model (garage.replace): the car goes, the model takes its spot through the
+  // ordinary add path (its own record, trunk and plate, and every add check)
+  CTL.set('gr-rep', (el, ev) => {
+    const d = el.dataset, v = R.garage.vehicles.find((x) => carId(x) === d.car), k = `gr:replace:${carId(v)}`;
+    if (ev.type === 'input' && d.find !== undefined) { G.find[carId(v)] = el.value; return paintFind(v, el); }
+    if (ev.type !== 'click') return;
+    if (d.act === 'undo') { dequeue(k); return paintArea(); }
+    const c = R.garage.catalogue.find((x) => x.model === d.model);
+    if (!c) return;
+    dropCar(v);
+    enqueue(k, { area: 'garage', exp: true, needsExp: c.tag === 'garage_unseen', val: d.model, label: `${v.label}: replaced by the ${c.label}`, edit: { push: ['garage', 'replace'], value: { key: carId(v), model: d.model } } });
+    G.find[carId(v)] = '';
+    paintArea();
+  });
+  // the search's results are repainted on their own, so typing keeps the input's focus
+  function paintFind(v, input) {
+    const box = input.closest('.gr-fold')?.querySelector('.gr-found');
+    if (box) box.innerHTML = found(v, R.garage);
+  }
+  function found(v, g) {
+    const f = (G.find[carId(v)] || '').trim().toLowerCase(), exp = expOn();
+    if (f.length < 2) return '<p class="faint">Type two letters or more of a model’s name.</p>';
+    const hits = g.catalogue.filter((c) => c.model !== v.model && !HIDE.test(c.reason || '') && c.tag !== 'edition' && `${c.label} ${c.name} ${c.class}`.toLowerCase().includes(f)).slice(0, 30);
+    if (!hits.length) return '<p class="muted">No model matches.</p>';
+    return `<ul class="gr-hits">${hits.map((c) => { const lock = c.tag === 'garage_unseen' && !exp;
+      return `<li><button type="button" class="small quiet" data-ctl="gr-rep" data-car="${esc(carId(v))}" data-model="${c.model}" ${lock ? 'disabled title="Never parked in a game save: turn on experimental garage edits"' : ''}>${esc(c.label)}<small class="faint"> ${esc(c.class)}${c.tag === 'garage_unseen' ? ', never parked in a game save' : ''}${c.crashWarn ? ', reported to crash the game' : ''}</small></button></li>`; }).join('')}</ul>`;
+  }
+  function replace(v, g) {
+    const q = queued(`gr:replace:${carId(v)}`), fold = `rep:${carId(v)}`;
+    if (q) {
+      const c = g.catalogue.find((x) => x.model === q.val);
+      return `<p class="gr-rep-q">Being replaced by the <b>${esc(c?.label || q.val)}</b> in this spot. <button type="button" class="small quiet" data-ctl="gr-rep" data-car="${esc(carId(v))}" data-act="undo">Keep the ${esc(v.label)}</button></p>`;
+    }
+    return `<details class="gr-fold" data-ctl="gr-fold" data-fold="${esc(fold)}" ${G.open.has(fold) ? 'open' : ''}><summary>Replace with another model</summary>
+      <p class="faint">The ${esc(v.label)} and everything under it go; the model you pick takes this spot with its own trunk, a fresh plate and its stock parts.</p>
+      <input type="search" placeholder="Search models" value="${esc(G.find[carId(v)] || '')}" data-ctl="gr-rep" data-find data-car="${esc(carId(v))}" aria-label="Search a model to replace the ${esc(v.label)} with">
+      <div class="gr-found">${found(v, g)}</div></details>`;
+  }
 
   // the mod shop (garagemods): one queued edit per car holding every slot it changes, {slot: part hex | null (none)}
   CTL.set('gr-mod', (el, ev) => {
@@ -186,13 +228,13 @@
     const dests = here ? g.spots.filter((s) => s.property === here.property && s.garage === here.garage && !s.ambient && s.id !== here.id && (s.free || occ(s)?.moveEdit)) : [];
     const moves = v.moveEdit && dests.length ? `<select data-ctl="gr-move" data-car="${esc(carId(v))}" aria-label="Move the ${esc(v.label)}" ${expOn() ? '' : 'disabled title="Turn on experimental garage edits"'}><option value="">Leave it here</option>${dests.map((s) => `<option value="${esc(s.id)}" ${queued(k('move'))?.val === s.id ? 'selected' : ''}>${esc(spotName(s.id))}${s.free ? '' : `, swap with the ${esc(occ(s).label)}`}</option>`).join('')}</select>` : '';
     const owner = v.ownerEdit ? `<select data-ctl="gr-owner" data-car="${esc(carId(v))}" aria-label="Who the ${esc(v.label)} is registered to" ${expOn() ? '' : 'disabled title="Turn on experimental garage edits"'}>${[['shared', 'Both'], ['lucia', 'Lucia'], ['jason', 'Jason']].map(([o, t]) => `<option value="${o}" ${(queued(k('owner'))?.val || v.owner || 'shared') === o ? 'selected' : ''}>${t}</option>`).join('')}</select>` : '';
-    const removing = !!queued(k('remove'));
-    return `<li class="gr-car${removing ? ' gone' : ''}">
+    const removing = !!queued(k('remove')), replacing = !!queued(k('replace'));
+    return `<li class="gr-car${removing ? ' gone' : replacing ? ' swapping' : ''}">
       <div class="gr-car-h"><b>${esc(v.label)}</b>${v.owner ? `<span class="chip">${chars[v.owner] || esc(v.owner)}</span>` : ''}${v.policeLook ? '<span class="chip">police look</span>' : ''}${v.modded ? '<span class="chip">modded</span>' : ''}${v.heldBack ? '<span class="bad-text">held back: crashed the game on a PS5</span>' : ''}
         <span class="faint">${esc(where)}</span><span class="gr-car-x">${v.tracked && g.vehicles.filter((x) => x.tracked).length === 1 ? '<small class="faint">The only personal vehicle: the game needs one</small>' : btn('remove', 'Take out', 'Taking out')}</span></div>
       <div class="gr-car-b">${plate}<div class="gr-ups">${ups}</div>${owner ? `<label class="gr-sel"><span class="faint">Registered to</span>${owner}</label>` : ''}${moves ? `<label class="gr-sel"><span class="faint">Move to</span>${moves}</label>` : ''}
         ${v.trackerEdit || v.trackerExp ? btn('untrack', `Take out the ${v.trackerKind || ''} tracker`.replace('  ', ' '), 'Tracker coming out') : ''}${v.untagEdit ? btn('untag', 'Clear the red tag', 'Red tag clearing', expOn() ? '' : 'disabled') : ''}${v.specEdit ? spec(v) : ''}</div>
-      ${v.modEdit ? modShop(v, g) : ''}${v.sirenEdit ? siren(v, g) : ''}
+      ${removing ? '' : queued(k('replace')) ? replace(v, g) : `${v.modEdit ? modShop(v, g) : ''}${v.sirenEdit ? siren(v, g) : ''}${v.where === 'garage' && v.spotId && !v.spotId.includes(':ambient:') && !v.heldBack ? replace(v, g) : ''}`}
       ${v.policeSpec && v.specEdit && !v.modEdit ? '<p class="faint">On its police spec, so its mods and lights can’t change here: switch police spec off, apply, change them, then switch it back on.</p>' : ''}</li>`;
   }
   function cars(g) {
@@ -268,7 +310,7 @@
     return `<div class="gr-top">${K.figs([['Cars', `${g.vehicles.length} of ${g.maxVehicles}`], ['Free spots', g.freeSpots + g.spots.filter((s) => s.free && s.ambient).length], ['Properties owned', g.properties.filter((p) => p.owned).length], ['Item rows free', g.itemsFree.toLocaleString()]])}
       <label class="check gr-exp"><input type="checkbox" data-ctl="gr" data-exp="1" ${expOn() ? 'checked' : ''}><span><b>Experimental garage edits</b> ${expPill()}<small class="faint">Safehouse parking, cars never parked in a game save, owners, moves and red tags. Keep a backup; Savit keeps one for you.</small></span></label></div>
       ${cars(g)}${properties(g)}${adding(g)}${policeAdd(g)}${standouts(g)}${tracker(g)}
-      <p class="faint">Coming as the rest of Save Garage's garage is ported here: replacing a car, shared cars and part swaps.</p>`;
+      <p class="faint">Coming as the rest of Save Garage's garage is ported here: shared cars and part swaps.</p>`;
   }
 
   edArea({ id: 'garage', name: 'Garage', parts: ['garage'], render });

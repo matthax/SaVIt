@@ -47,7 +47,7 @@ const AREAS = [
   { id: 'money', name: 'Money', parts: ['money'], render: areaMoney },
   { id: 'character', name: 'Character', parts: ['player', 'levels', 'growth'], render: (r) => areaParts(r, { player: 'Lucia and Jason' }) },
   { id: 'weapons', name: 'Weapons and ammo', parts: ['guns'], render: (r) => areaParts(r, { guns: 'Weapons' }) },
-  { id: 'wardrobe', name: 'Wardrobe', parts: ['items', 'outfits'], render: areaWardrobe },
+  { id: 'wardrobe', name: 'Wardrobe', parts: ['outfits'], render: (r) => areaParts(r, { outfits: 'Saved outfits' }) },
   { id: 'garage', name: 'Garage', parts: ['garage'], render: areaGarage },
   { id: 'completion', name: 'Completion', parts: ['completion'], render: (r) => areaParts(r, { completion: 'The 100% checklist' }) },
   { id: 'world', name: 'World', parts: ['world', 'fog', 'teleport', 'radio', 'contacts'], render: areaWorld },
@@ -103,7 +103,8 @@ function paintArea() {
   document.querySelectorAll('#edAreas button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.area === a.id)));
   if (!r || a.parts.some((p) => !(p in r))) { box.innerHTML = '<p class="muted">Reading the save…</p>'; loadParts(S.sel.slot, a.parts); return; }
   const y = box.closest('.view')?.scrollTop;
-  box.innerHTML = a.render(r);
+  // a page bug in one area shows itself there, with the rest of the tab still working
+  try { box.innerHTML = a.render(r); } catch (e) { console.error(e); box.innerHTML = `<div class="note-box bad">This area couldn't be drawn: ${esc(e.message || String(e))}. The other areas still work; please report it.</div>`; }
   if (y !== undefined) box.closest('.view').scrollTop = y;
 }
 function paintBar() {
@@ -161,7 +162,6 @@ function genericPanel(title, v) {
   return `<section class="panel"><h3>${esc(title)}<small>read from the save</small></h3><details><summary>What Savit read</summary><pre class="mono raw">${esc(JSON.stringify(v, null, 1).slice(0, 20000))}</pre></details></section>`;
 }
 function areaParts(r, names) { return Object.entries(names).map(([p, t]) => (bad(r[p]) ? partNote(t, r[p]) : genericPanel(t, r[p]))).join(''); }
-function areaWardrobe(r) { return areaParts(r, { items: 'Wardrobe and gear', outfits: 'Saved outfits' }); }
 function areaGarage(r) { return areaParts(r, { garage: 'Garage' }); }
 function areaWorld(r) { return areaParts(r, { world: 'Time, health and armour', fog: 'Map', teleport: 'Where you load in', radio: 'Radio', contacts: 'Phone contacts' }); }
 

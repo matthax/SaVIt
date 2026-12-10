@@ -1,1 +1,8 @@
-/* the wardrobe area of the Edit tab */
+/* Wardrobe area: the every-garment switch with its two options, then the garments by kind. */
+.wd-all { display: grid; gap: 8px; padding: 10px 12px; border: 1px dashed var(--haze2); border-radius: 10px; margin-bottom: 12px; }
+.wd-all > label span small { display: block; }
+.wd-opts { display: flex; gap: 18px; flex-wrap: wrap; padding-left: 26px; }
+.wd-opts small { display: block; }
+.wd-cats { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+.wd-cats .chip { cursor: pointer; font: inherit; font-size: 12.5px; }
+.wd-cats .chip.on { background: var(--haze); color: var(--text); border-color: var(--sodium); }

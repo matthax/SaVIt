@@ -286,10 +286,10 @@ const K = {
     });
     return `<label class="k-sel${q ? ' queued' : ''}"><span class="k-l">${esc(label)}${exp ? ` ${expPill()}` : ''}</span><select data-ctl="${esc(key)}">${options.map(([v, t]) => `<option value="${esc(String(v))}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>${hint ? `<small class="faint">${hint}</small>` : ''}</label>`;
   },
-  // a list to pick from: items [{id, label, sub, done, exp, note, group}]. put(ids) returns the ops. Searchable when long; only
+  // a list to pick from: items [{id, label, sub, done, exp, note, group}]; exp: the whole list is experimental (no pill per row). put(ids) returns the ops. Searchable when long; only
   // the first `limit` matches are drawn, so catalogs of thousands stay quick.
-  pick({ key, area, items, put, text, all = 'Pick all', limit = 300, cols = 240, search = items.length > 16, empty = 'Nothing here.' }) {
-    PICKS.set(key, { key, area, items, put, text, limit, cols });
+  pick({ key, area, items, put, text, exp = false, all = 'Pick all', limit = 300, cols = 240, search = items.length > 16, empty = 'Nothing here.' }) {
+    PICKS.set(key, { key, area, items, put, text, exp, limit, cols });
     CTL.set(key, (el, ev) => {
       const d = PICKS.get(key), q = queued(key), ids = new Set(q?.val || []);
       if (ev.type === 'input' && el.type === 'search') { ED.search[key] = el.value; return paintPick(key); }
@@ -326,7 +326,7 @@ function paintPick(key) { const box = document.querySelector(`#pk-${CSS.escape(k
 function setPick(d, ids) {
   if (!ids.length) { dequeue(d.key); paintPick(d.key); return; }
   const chosen = ids.map((id) => d.items.find((x) => x.id === id)).filter(Boolean);
-  enqueue(d.key, { area: d.area, val: ids, exp: chosen.some((x) => x.exp), edit: d.put(ids),
+  enqueue(d.key, { area: d.area, val: ids, exp: d.exp || chosen.some((x) => x.exp), edit: d.put(ids),
     label: d.text ? d.text(chosen) : chosen.length > 3 ? `${chosen.length} picked` : chosen.map((x) => x.label).join(', ') });
   paintPick(d.key);
 }

@@ -311,7 +311,7 @@ async function render() {
 // ---- save view ----
 function scale(score) {
   const at = (x) => ((Math.max(PROFILE.min, Math.min(PROFILE.max, x)) - PROFILE.min) / (PROFILE.max - PROFILE.min)) * 100;
-  const marks = (S.detail.summary.profileMarks || []).map((m) => `<div class="mark" style="left:${at(m.score)}%"><i>${esc(m.tier)} ${m.score > 0 ? '+' : ''}${m.score}</i></div>`).join('');
+  const marks = (S.detail.summary.profileMarks || []).map((m) => `<div class="mark${at(m.score) > 90 ? ' end' : ''}" style="left:${at(m.score)}%"><i>${esc(m.tier)} ${m.score > 0 ? '+' : ''}${m.score}</i></div>`).join('');
   return `<div class="scale" role="img" aria-label="Criminal profile ${score ?? 'unknown'} on a scale from -100 to +4"><div class="bar"></div>${marks}${score === null ? '' : `<div class="you" style="left:${at(score)}%"></div>`}</div>`;
 }
 function charPanel(c) {
@@ -342,8 +342,19 @@ function mapSvg(current) {
     if (g) { if (!g.labels.includes(s.label)) g.labels.push(s.label); g.on ||= s.on; } else groups.push({ ...s, labels: [s.label] });
   }
   const bar = [10, 25, 50, 100, 250, 500, 1000, 2500, 5000].find((m) => m * k > 60) || 5000;
-  const dots = groups.map((p) => `<g class="sv${p.on ? ' on' : ''}"><circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.on ? 6 : 4.5}"/><text x="${X(p.x) + 9}" y="${Y(p.y) - 6}">${esc(p.labels.join(', '))}</text></g>`)
-    .concat(places.map((p) => `<g class="pl"><rect x="${X(p.x) - 4}" y="${Y(p.y) - 4}" width="8" height="8" transform="rotate(45 ${X(p.x)} ${Y(p.y)})"/><text x="${X(p.x) + 8}" y="${Y(p.y) + 15}">${esc(p.label)}</text></g>`)).join('');
+  // labels: right and above, then below, then on the left, whichever doesn't cover one already placed
+  const taken = [], spot = (x, y, t, below = false) => {
+    const w = t.length * 6.4 + 4, tries = [[x + 9, y - 6], [x + 9, y + 15], [x - 9 - w, y - 6], [x - 9 - w, y + 15]];
+    if (below) tries.unshift(tries.splice(1, 1)[0]);
+    const box = ([lx, ly]) => [lx, ly - 11, lx + w, ly + 3];
+    const free = tries.find((c) => { const b = box(c); return b[0] >= 0 && b[2] <= W && !taken.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]); }) || tries[0];
+    taken.push(box(free)); return free;
+  };
+  const ordered = [...groups].sort((a, b) => Number(b.on) - Number(a.on));   // the save on screen gets the best spot
+  const dots = ordered.map((p) => { const t = p.labels.join(', '), [lx, ly] = spot(X(p.x), Y(p.y), t);
+    return `<g class="sv${p.on ? ' on' : ''}"><circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.on ? 6 : 4.5}"/><text x="${lx}" y="${ly}">${esc(t)}</text></g>`; })
+    .concat(places.map((p) => { const [lx, ly] = spot(X(p.x), Y(p.y), p.label, true);
+      return `<g class="pl"><rect x="${X(p.x) - 4}" y="${Y(p.y) - 4}" width="8" height="8" transform="rotate(45 ${X(p.x)} ${Y(p.y)})"/><text x="${lx}" y="${ly}">${esc(p.label)}</text></g>`; })).join('');
   return `<svg class="map" viewBox="0 0 ${W} ${H}" role="img" aria-label="Where each slot was saved, north up"><text x="${W - 26}" y="20">N</text>
     <g class="bar"><line x1="16" y1="${H - 14}" x2="${16 + bar * k}" y2="${H - 14}"/><text x="16" y="${H - 20}">${bar} m</text></g>${dots}</svg>`;
 }
@@ -789,7 +800,7 @@ function viewCompare() {
         const show = (x) => (x === undefined ? '<span class="muted">—</span>' : x && typeof x === 'object' ? esc(JSON.stringify(x, (k, v) => (typeof v === 'bigint' ? `${v}` : v)).slice(0, 120)) : valHtml(x));
         return `<tr><td class="path">${esc(p)}${ann ? ` <span class="ann">${esc(ann)}</span>` : ''}</td><td class="a">${show(c.a)}</td><td class="b">${show(c.b)}</td></tr>`;
       }).join('');
-      return rows ? `<div class="panel" style="margin-top:10px;padding:10px 0 0"><div style="padding:0 14px 6px"><b class="mono">${s.id}</b> <span class="k known">${esc(nm)}</span> <span class="muted">${s.changes.length} changes</span></div><table class="diff"><tr><th>Path</th><th>A</th><th>B</th></tr>${rows}</table></div>` : '';
+      return rows ? `<div class="panel" style="margin-top:10px;padding:10px 0 0"><div style="padding:0 14px 6px"><b class="mono">${s.id}</b> <span class="k known">${esc(nm)}</span> <span class="muted">${plural(s.changes.length, 'change', 'changes')}</span></div><table class="diff"><colgroup><col><col class="v"><col class="v"></colgroup><tr><th>Path</th><th>A</th><th>B</th></tr>${rows}</table></div>` : '';
     }).join('');
     body = `<p class="muted diff-head">${res.total.toLocaleString()} differences in ${res.sections.length} sections${res.truncated ? ' (stopped at 20,000)' : ''}</p>${blocks || '<p class="muted">The game data is identical.</p>'}`;
   }

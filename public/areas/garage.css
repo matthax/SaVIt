@@ -11,7 +11,7 @@
 .gr-car-x { margin-left: auto; }
 .gr-car-b { display: flex; gap: 10px 18px; align-items: center; flex-wrap: wrap; margin-top: 8px; }
 .gr-plate { display: inline-flex; gap: 8px; align-items: center; }
-.gr-plate input { width: 9.5ch; font: 600 14px var(--mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase; padding: 4px 8px; }
+.gr-plate input { box-sizing: content-box; width: calc(8ch + .72em); font: 600 14px var(--mono, ui-monospace, monospace); letter-spacing: .08em; text-transform: uppercase; padding: 4px 8px; }
 .gr-plate input:invalid { border-color: var(--bad, #e5484d); }
 .gr-plate-ro b { font-family: var(--mono, ui-monospace, monospace); letter-spacing: .08em; }
 .gr-ups { display: flex; gap: 12px; flex-wrap: wrap; }

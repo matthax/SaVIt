@@ -478,7 +478,7 @@
     const g = r.garage;
     if (bad(g)) return partNote('Garage', g);
     return `<div class="gr-top">${K.figs([['Cars', `${g.vehicles.length} of ${g.maxVehicles}`], ['Free spots', g.freeSpots + g.spots.filter((s) => s.free && s.ambient).length], ['Properties owned', g.properties.filter((p) => p.owned).length], ['Item rows free', g.itemsFree.toLocaleString()]])}
-      <label class="check gr-exp"><input type="checkbox" data-ctl="gr" data-exp="1" ${expOn() ? 'checked' : ''}><span><b>Experimental garage edits</b> ${expPill()}<small class="faint">Safehouse parking, cars never parked in a game save, owners, moves and red tags. Keep a backup; Savit keeps one for you.</small></span></label></div>
+      <label class="check gr-exp"><input type="checkbox" data-ctl="gr" data-exp="1" ${expOn() ? 'checked' : ''}><span><b>Experimental garage edits</b> ${expPill()} <small class="faint">Safehouse parking, cars never parked in a game save, owners, moves and red tags. Keep a backup; Savit keeps one for you.</small></span></label></div>
       ${cars(g)}${properties(g)}${adding(g)}${policeAdd(g)}${standouts(g)}${shared(g)}${tracker(g)}`;
   }
 

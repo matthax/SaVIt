@@ -31,7 +31,7 @@
   }
 
   // ---- guns
-  const gunItem = (g, extra = '') => ({ id: g.id, label: g.label, sub: [g.kind, extra, g.discovered === false ? 'not yet in the compendium' : '', g.rows ? `${g.rows} item rows` : ''].filter(Boolean).join(', '), group: g.kind || 'Melee and other' });
+  const gunItem = (g, extra = '') => ({ id: g.id, label: g.label, sub: [extra, g.discovered === false ? 'not yet in the compendium' : '', g.rows ? `${g.rows} item rows` : ''].filter(Boolean).join(', '), group: g.kind || 'Melee and other' });
   function guns(G) {
     const c = G.characters.find((x) => x.key === W.who); if (!c) return '';
     if (c.problem) return K.panel('Guns', chars[W.who], K.note(`Can't add guns here: ${esc(c.problem)}.`));

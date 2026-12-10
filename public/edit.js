@@ -356,12 +356,14 @@ ED.search = {};
 const visible = (d) => { const s = (ED.search[d.key] || '').trim().toLowerCase(); return s ? d.items.filter((x) => `${x.label} ${x.sub || ''} ${x.group || ''} ${x.id}`.toLowerCase().includes(s)) : d.items; };
 function pickRows(key) {
   const d = PICKS.get(key), ids = new Set(queued(key)?.val || []), vis = visible(d), shown = vis.slice(0, d.limit);
-  let g = null;
-  const rows = shown.map((x) => {
-    const head = x.group !== undefined && x.group !== g ? `<h4 class="pick-group">${esc((g = x.group))}</h4>` : '';
-    return `${head}<label class="pick-row${x.done ? ' done' : ''}${x.disabled && !ids.has(x.id) ? ' off' : ''}"><input type="checkbox" data-ctl="${esc(key)}" data-id="${esc(x.id)}" ${x.done || ids.has(x.id) ? 'checked' : ''} ${x.done || (x.disabled && !ids.has(x.id)) ? 'disabled' : ''}>
+  const row = (x) => `<label class="pick-row${x.done ? ' done' : ''}${x.disabled && !ids.has(x.id) ? ' off' : ''}"><input type="checkbox" data-ctl="${esc(key)}" data-id="${esc(x.id)}" ${x.done || ids.has(x.id) ? 'checked' : ''} ${x.done || (x.disabled && !ids.has(x.id)) ? 'disabled' : ''}>
       <span><b>${esc(x.label)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>${x.exp ? expPill(typeof x.exp === 'string' ? x.exp : undefined) : ''}${x.note ? `<span class="faint">${esc(x.note)}</span>` : ''}</label>`;
-  }).join('');
+  // grouped lists: a small group is one block in the grid, so groups of one or two sit side by side; a big one spans the width
+  const secs = [];
+  for (const x of shown) { const l = secs[secs.length - 1]; if (l && l.g === x.group) l.xs.push(x); else secs.push({ g: x.group, xs: [x] }); }
+  const rows = secs.some((x) => x.g !== undefined)
+    ? secs.map((x) => `<div class="pick-sec${x.xs.length > 4 ? ' wide' : ''}">${x.g !== undefined ? `<h4 class="pick-group">${esc(x.g)}</h4>` : ''}<div class="pick-sec-rows">${x.xs.map(row).join('')}</div></div>`).join('')
+    : shown.map(row).join('');
   return rows + (vis.length > shown.length ? `<p class="faint pick-more">${(vis.length - shown.length).toLocaleString()} more: search to narrow the list.</p>` : '') + (!vis.length ? '<p class="muted">Nothing matches.</p>' : '');
 }
 function paintPick(key) { const box = document.querySelector(`#pk-${CSS.escape(key)} .pick-grid`); if (box) box.innerHTML = pickRows(key); }

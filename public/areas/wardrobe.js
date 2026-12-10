@@ -63,7 +63,7 @@
     const free = ch ? it.itemMax - ch.items : null;
     return K.panel('Clothing', `${chars[w]} lacks ${miss.length.toLocaleString()} garments`, `
       <div class="wd-all">
-        <label class="check"><input type="checkbox" data-ctl="wd" data-all="1" ${allQ ? 'checked' : ''}><span><b>Give ${chars[w]} every garment</b> (${all.length.toLocaleString()}) ${expPill()}<small class="faint">Each is one inventory row${free !== null ? `; ${free.toLocaleString()} rows are free` : ''}.</small></span></label>
+        <label class="check"><input type="checkbox" data-ctl="wd" data-all="1" ${allQ ? 'checked' : ''}><span><b>Give ${chars[w]} every garment</b> (${all.length.toLocaleString()}) ${expPill()} <small class="faint">Each is one inventory row${free !== null ? `; ${free.toLocaleString()} rows are free` : ''}.</small></span></label>
         <div class="wd-opts"><label class="check"><input type="checkbox" data-ctl="wd" data-opt="story" ${D.story ? 'checked' : ''}><span>Include story items <small class="faint">adding one before its mission may clash with it</small></span></label>
           <label class="check"><input type="checkbox" data-ctl="wd" data-opt="watches" ${D.watches ? 'checked' : ''}><span>Include luxury watches <small class="faint">owning one first may stop a gang hideout's watch counting</small></span></label></div></div>
       ${allQ ? '<p class="muted">Every garment is queued; untick it to pick garments one by one.</p>' : `
@@ -114,7 +114,7 @@
   };
   const shareWhy = (m) => SHARE_WHY[m] || m;
   const oeKey = (w, slot) => `wd:oe:${w}:${slot}`;
-  const pieceName = (k) => k.labelParts?.[0] || k.label || k.name || 'Unnamed piece';
+  const pieceName = (k) => k.labelParts?.[0] || k.label || k.name || 'Costume piece';
   function oeOps(w, slot, target) {
     const ops = [{ merge: ['outfitEditor', w, 'slots'], value: { [slot]: target } }];
     if (OE.ack[w]) ops.push({ merge: ['outfitEditor', w], value: { acknowledgeUnverified: true } });
@@ -284,7 +284,7 @@
     const pcs = ck?.pieces?.[w]?.[s.slot] || {}, probs = ck?.problems?.[w]?.[s.slot];
     const err = ck?.error && (!ck.error.field || ck.error.field === `${w}:${s.slot}`) ? ck.error : null;
     const byId = new Map([...c.slots.flatMap((x) => x.kits), ...c.current.kits].map((k) => [k.id, k]));
-    const nm = (id) => (byId.has(id) ? pieceName(byId.get(id)) : D.byId?.get(id)?.name || 'Unnamed piece');
+    const nm = (id) => (byId.has(id) ? pieceName(byId.get(id)) : D.byId?.get(id)?.name || 'Costume piece');
     const stName = new Map(c.states.map((x) => [x.hash, x.name]));
     const trunk = new Set([...(X.trunkPieces || [])]), mask = new Set(X.maskPieces || []), bare = new Set(X.barePieces || []);
     const rows = (t?.kits || []).map(([id, st]) => {
@@ -312,9 +312,9 @@
       ${hasBare ? K.note('A recent GTA VI update, the one that fixed invisible character models, can stop a bare or no-clothing look from showing in the game, or drop it from the wardrobe. Keep a backup.', 'warn') : ''}
       ${hasMask ? K.note('Saved Outfits takes masks and some face pieces off when the outfit is put on. Wear it from a car trunk to keep them.') : ''}
       <div class="oe-opts">
-        <label class="check"><input type="checkbox" data-ctl="oe" data-act="allow" ${t?.allowUnwritten ? 'checked' : ''} ${t === null ? 'disabled' : ''}><span>Allow garments the game hasn’t written for ${chars[w]} ${expPill()}<small class="faint">this outfit only; the game may hide the outfit or drop the piece on a load</small></span></label>
+        <label class="check"><input type="checkbox" data-ctl="oe" data-act="allow" ${t?.allowUnwritten ? 'checked' : ''} ${t === null ? 'disabled' : ''}><span>Allow garments the game hasn’t written for ${chars[w]} ${expPill()} <small class="faint">this outfit only; the game may hide the outfit or drop the piece on a load</small></span></label>
         <label class="check"><input type="checkbox" data-ctl="oe" data-char="ack" ${OE.ack[w] ? 'checked' : ''}><span>Accept ways of wearing and names the game uses but wasn’t seen with here <small class="faint">every outfit of ${chars[w]}’s</small></span></label>
-        <label class="check"><input type="checkbox" data-ctl="oe" data-char="unt" ${OE.unt[w] ? 'checked' : ''}><span>Allow pieces with an untested way of wearing ${expPill()}<small class="faint">every outfit of ${chars[w]}’s</small></span></label></div>
+        <label class="check"><input type="checkbox" data-ctl="oe" data-char="unt" ${OE.unt[w] ? 'checked' : ''}><span>Allow pieces with an untested way of wearing ${expPill()} <small class="faint">every outfit of ${chars[w]}’s</small></span></label></div>
       ${!q ? '' : err ? K.note(`This can’t be written: ${esc(OE_WHY[err.code] || err.code)}${err.detail ? ` (${esc(nm(err.detail))})` : ''}.`, 'bad')
         : probs ? (probs.filter((x) => !['unwritten_garment', 'untested_state'].includes(x)).length && !OE.ack[w] ? K.note(`Needs a tick before it can be written: ${esc(probs.map((x) => OE_WHY[x] || x).join('; '))}.`, 'warn') : '<p class="ok-text">Checked on this save: it can be written.</p>')
         : '<p class="faint">Checking on this save…</p>'}

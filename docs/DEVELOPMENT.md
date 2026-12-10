@@ -1,0 +1,39 @@
+[Savit](../README.md) › [Docs](README.md) › Development
+
+# Development
+
+```powershell
+npm test
+```
+
+runs the engine tests on synthetic saves (and on your real saves, read only, when it finds them), the money tests, the
+self-test and the link check. `test/selftest.mjs`, `test/edits.mjs` and `test/vault.mjs` take a folder of saves and
+only read it. Tests that need Save Garage's private reference saves, or a save in a state yours aren't in, are skipped
+and say why.
+
+- `lib/` is the app: the save format (`codec.mjs`, `lz4.mjs`, `jsav.mjs`), the vault, the server.
+- `lib/sg/` is Save Garage's engine in JavaScript, one module per Python module with the same names, so the two can be
+  read side by side. [lib/sg/PORTING.md](../lib/sg/PORTING.md) has the conventions. `data/sg/` holds its data tables,
+  converted from the Python by `scripts/pydata.mjs`.
+- `public/` is the page: plain HTML, CSS and JavaScript, no build step.
+
+How to propose a change: [CONTRIBUTING.md](../CONTRIBUTING.md).
+
+## Pictures
+
+- **Screenshots.** Run a second copy on a copy of your saves (`node server.mjs --port 5179 --saves <copy> --data <scratch>`),
+  then `node scripts/shots.mjs http://localhost:5179 docs/screenshots`. It drives Edge or Chrome headless (or the browser
+  in `SAVIT_BROWSER`) at 1440×900 and writes the README's pictures. It queues and cancels one money edit; nothing is
+  written to the saves.
+- **The banner and badges.** `node scripts/art.mjs` draws `docs/img/banner.svg` and `docs/img/badges/*.svg` in the
+  app's colours.
+- **Links.** `node scripts/check_links.mjs` checks every relative link and picture in the Markdown files, headings
+  included. `npm test` runs it.
+
+## Releases
+
+`node scripts/release.mjs 0.6.0` checks the tree is clean and CHANGELOG.md has a section for the version, sets it in
+package.json, runs the tests, commits and tags (`--trailer "Key: value"` adds a trailer to the commit). Pushing the tag
+(`git push origin main v0.6.0`) runs the release workflow, which builds `savit.exe` with Node 26, smoke-tests it, and
+publishes it with the Node zip, checksums and the changelog section. `npm run build:exe` builds the exe locally (Node
+26.9 or newer).

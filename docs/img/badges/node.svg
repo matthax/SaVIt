@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="235" height="22" viewBox="0 0 235 22" role="img" aria-label="or Node: 22.15+, no dependencies">
+  <clipPath id="r"><rect width="235" height="22" rx="6"/></clipPath>
+  <g clip-path="url(#r)"><rect width="65" height="22" fill="#201b2d"/><rect x="65" width="170" height="22" fill="#5fd4b0"/></g>
+  <text x="9" y="15" font-family="'Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="500" fill="#a197b4" textLength="47" lengthAdjust="spacingAndGlyphs">or Node</text>
+  <text x="74" y="15" font-family="'Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="700" fill="#16131f" textLength="152" lengthAdjust="spacingAndGlyphs">22.15+, no dependencies</text>
+</svg>

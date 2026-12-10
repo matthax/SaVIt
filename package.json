@@ -15,7 +15,7 @@
   "scripts": {
     "start": "node server.mjs --open",
     "background": "node server.mjs --daemon --open",
-    "test": "node --test \"test/sg/*.test.mjs\" && node test/money.mjs && node server.mjs --selftest",
+    "test": "node --test \"test/sg/*.test.mjs\" && node test/money.mjs && node server.mjs --selftest && node scripts/check_links.mjs",
     "test:sg": "node --test \"test/sg/*.test.mjs\"",
     "test:money": "node test/money.mjs",
     "test:self": "node test/selftest.mjs",

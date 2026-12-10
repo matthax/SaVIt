@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="130" height="22" viewBox="0 0 130 22" role="img" aria-label="licence: GPL-3.0">
+  <clipPath id="r"><rect width="130" height="22" rx="6"/></clipPath>
+  <g clip-path="url(#r)"><rect width="65" height="22" fill="#201b2d"/><rect x="65" width="65" height="22" fill="#b9a6e6"/></g>
+  <text x="9" y="15" font-family="'Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="500" fill="#a197b4" textLength="47" lengthAdjust="spacingAndGlyphs">licence</text>
+  <text x="74" y="15" font-family="'Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="700" fill="#16131f" textLength="47" lengthAdjust="spacingAndGlyphs">GPL-3.0</text>
+</svg>

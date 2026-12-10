@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="175" height="22" viewBox="0 0 175 22" role="img" aria-label="saves: GTA VI story, PC">
+  <clipPath id="r"><rect width="175" height="22" rx="6"/></clipPath>
+  <g clip-path="url(#r)"><rect width="51" height="22" fill="#201b2d"/><rect x="51" width="124" height="22" fill="#ff7a9a"/></g>
+  <text x="9" y="15" font-family="'Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="500" fill="#a197b4" textLength="33" lengthAdjust="spacingAndGlyphs">saves</text>
+  <text x="60" y="15" font-family="'Segoe UI Variable Display','Segoe UI',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="700" fill="#16131f" textLength="106" lengthAdjust="spacingAndGlyphs">GTA VI story, PC</text>
+</svg>

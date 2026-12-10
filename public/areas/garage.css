@@ -38,3 +38,7 @@
 .gr-sh-f { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin-top: 4px; }
 .gr-name { display: flex; gap: 4px; }
 [data-area="garage"] textarea, .gr-top ~ .k-panel textarea { width: 100%; max-width: 560px; min-height: 64px; resize: vertical; font-family: var(--mono); font-size: 12px; }
+/* parts from other cars, in the mod shop fold */
+.gr-ps { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); display: grid; gap: 8px; }
+.gr-ps h5 { margin: 0; font-size: 13px; display: flex; gap: 8px; align-items: center; }
+.gr-ps-q { margin: 0; padding-left: 18px; color: var(--sodium); }

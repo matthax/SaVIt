@@ -4,7 +4,7 @@
    Save Garage, and some of it only runs with its "experimental" switch, which here is the switch at the top. */
 'use strict';
 (() => {
-  const G = { cls: null, open: new Set(), find: {} };
+  const G = { cls: null, open: new Set(), find: {}, ps: {}, psFrom: {} };
   const WHY = { not_parked: 'only for a car parked in a garage', layout: "its rows aren't laid out as the game writes them", impounded: 'impounded',
     parking: "in a safehouse's parking: needs experimental edits", no_record: 'it has no record', share_not_parked: 'only for a parked car' };
   const why = (w) => WHY[w] || String(w || '').replace(/_/g, ' ');
@@ -114,13 +114,83 @@
     const v = R.garage.vehicles.find((x) => carId(x) === el.dataset.car), slot = el.dataset.slot, k = `gr:mods:${carId(v)}`;
     const set = { ...(queued(k)?.val || {}) }, now = v.mods.slots[slot]?.part ?? null, to = el.value || null;
     if (to === now) delete set[slot]; else set[slot] = to;
-    const n = Object.keys(set).length;
-    if (!n) dequeue(k);
-    else enqueue(k, { area: 'garage', exp: true, needsExp: true, val: set, label: `${v.label}: ${n === 1 ? 'a mod slot' : `${n} mod slots`} changed`, edit: { push: ['garage', 'mods'], value: { key: v.key, set } } });
+    putMods(v, set);
+    const sw = { ...(queued(`gr:swap:${carId(v)}`)?.val || {}) };   // the slot is a mod pick now, not a part from another car
+    if (Object.hasOwn(sw, slot)) { delete sw[slot]; putSwaps(v, sw); }
     paintArea();
   });
+  // one queued edit per car for its mod-shop picks ({slot: part|null}) and one for its parts from other cars
+  // ({slot: {part, name, grade, from}}); an empty set takes the edit out
+  function putMods(v, set) {
+    const k = `gr:mods:${carId(v)}`, n = Object.keys(set).length;
+    if (!n) return dequeue(k);
+    enqueue(k, { area: 'garage', exp: true, needsExp: true, val: set, label: `${v.label}: ${n === 1 ? 'a mod slot' : `${n} mod slots`} changed`, edit: { push: ['garage', 'mods'], value: { key: v.key, set } } });
+  }
+  function putSwaps(v, sw) {
+    const k = `gr:swap:${carId(v)}`, ps = Object.entries(sw);
+    if (!ps.length) return dequeue(k);
+    enqueue(k, { area: 'garage', exp: true, needsExp: true, val: sw, label: `${v.label}: ${ps.length === 1 ? `${ps[0][1].name} from another car` : `${ps.length} parts from other cars`}`,
+      edit: { push: ['garage', 'partSwaps'], value: { key: v.key, set: Object.fromEntries(ps.map(([sl, x]) => [sl, x.part])) } } });
+  }
+
+  // ---- parts from other cars (garage.partSwaps, Save Garage's PARTS FROM OTHER CARS; experimental, not tested on a
+  // PS5): pick a car to take parts from, then a part for any slot this car has, each graded by the engine (fits: the car
+  // has the slot and the bones the part hangs on; may not show: the slot, but its mount isn't known on this car)
+  const psCat = (model, donor) => {
+    const k = `${model}|${donor || ''}`;
+    if (G.ps[k] === undefined) {
+      G.ps[k] = null;
+      api('GET', `/api/sg/partswap?model=${model}${donor ? `&donor=${donor}` : ''}`).then((r) => { G.ps[k] = r; }, (e) => { G.ps[k] = { error: e.message }; }).finally(paintArea);
+    }
+    return G.ps[k];
+  };
+  const GRADE = { fits: 'fits', mayNotShow: 'may not show' };
+  CTL.set('gr-ps', (el, ev) => {
+    if (ev.type !== 'change') return;
+    const d = el.dataset, v = R.garage.vehicles.find((x) => carId(x) === d.car);
+    if (d.from !== undefined) { G.psFrom[carId(v)] = el.value; return paintArea(); }
+    const sw = { ...(queued(`gr:swap:${carId(v)}`)?.val || {}) }, from = G.psFrom[carId(v)];
+    if (!el.value) delete sw[d.slot];
+    else {
+      const p = (psCat(v.model, from)?.parts || []).find((x) => x.slot === d.slot && x.part === el.value);
+      sw[d.slot] = { part: el.value, name: p?.name || `Part ${el.value}`, grade: p?.grade || null, from };
+      const set = { ...(queued(`gr:mods:${carId(v)}`)?.val || {}) };   // the slot is a part from another car now
+      if (Object.hasOwn(set, d.slot)) { delete set[d.slot]; putMods(v, set); }
+    }
+    putSwaps(v, sw);
+    paintArea();
+  });
+  function partSwap(v, g) {
+    const cat = psCat(v.model), id = carId(v), sw = queued(`gr:swap:${id}`)?.val || {}, exp = expOn();
+    if (!cat) return '<p class="faint">Loading the parts other cars have…</p>';
+    if (cat.error) return '';                                       // a model without such slots
+    const label = (m) => g.catalogue.find((c) => c.model === m)?.label || cat.donors.find((x) => x.model === m)?.label || m;
+    const from = G.psFrom[id] || '', dc = from ? psCat(v.model, from) : null;
+    const dis = exp ? '' : 'disabled title="Turn on experimental garage edits"';
+    const picked = Object.entries(sw).map(([sl, x]) => `<li>${esc(cat.slots.find((s) => s.slot === sl)?.label || sl)}: <b>${esc(x.name)}</b> <span class="faint">from the ${esc(label(x.from))}${x.grade === 'mayNotShow' ? ', may not show' : ''}</span></li>`).join('');
+    let parts = '';
+    if (from && !dc) parts = '<p class="faint">Loading its parts…</p>';
+    else if (dc?.parts) {
+      const by = new Map();
+      for (const p of dc.parts) if (p.grade !== 'unsupported') { if (!by.has(p.slot)) by.set(p.slot, []); by.get(p.slot).push(p); }
+      const cant = dc.parts.filter((p) => p.grade === 'unsupported').length;
+      parts = `<div class="gr-mods">${cat.slots.filter((s) => by.has(s.slot)).map((s) => `<label class="gr-mod${sw[s.slot] ? ' queued' : ''}"><span class="faint">${esc(s.label)}</span>
+        <select data-ctl="gr-ps" data-car="${esc(id)}" data-slot="${esc(s.slot)}" ${dis}><option value="">Leave it</option>${by.get(s.slot).map((p) => `<option value="${p.part}" ${sw[s.slot]?.part === p.part ? 'selected' : ''}>${esc(p.name || `Part ${p.part}`)} (${GRADE[p.grade] || p.grade})</option>`).join('')}</select></label>`).join('') || '<p class="muted">None of its parts go in a slot this car has.</p>'}</div>
+        ${cant ? `<p class="faint">${plural(cant, 'part', 'parts')} of the ${esc(label(from))} ${cant === 1 ? 'is' : 'are'} for slots this car doesn’t have, so ${cant === 1 ? 'it isn’t' : 'they aren’t'} offered.</p>` : ''}`;
+    }
+    return `<div class="gr-ps"><h5>Parts from other cars ${expPill()}</h5>
+      <p class="faint">${esc(cat.note)} “Fits” means this car has the slot and the mounts the part hangs on; “may not show” means it has the slot, but the mount isn’t known on this car.</p>
+      ${picked ? `<ul class="gr-ps-q">${picked}</ul>` : ''}
+      <label class="gr-sel"><span class="faint">Take parts from</span><select data-ctl="gr-ps" data-from data-car="${esc(id)}" ${dis}><option value="">Pick a car</option>${cat.donors.map((x) => `<option value="${x.model}" ${x.model === from ? 'selected' : ''}>${esc(x.label)} (${x.fits} of ${plural(x.parts, 'part', 'parts')} fit)</option>`).join('')}</select></label>
+      ${parts}</div>`;
+  }
   // a car's folds (the mod shop) stay open across repaints
-  CTL.set('gr-fold', (el, ev) => { if (ev.type === 'toggle') { if (el.open) G.open.add(el.dataset.fold); else G.open.delete(el.dataset.fold); } });
+  CTL.set('gr-fold', (el, ev) => {
+    if (ev.type !== 'toggle') return;
+    const f = el.dataset.fold, was = G.open.has(f);
+    if (el.open) G.open.add(f); else G.open.delete(f);
+    if (el.open && !was && f.startsWith('mods:')) paintArea();     // the mod shop's parts from other cars load when it opens
+  });
   function modShop(v, g) {
     const slots = g.mods.models?.[v.model] || [], set = queued(`gr:mods:${carId(v)}`)?.val || {}, exp = expOn(), fold = `mods:${carId(v)}`;
     if (!slots.length) return '';
@@ -130,17 +200,19 @@
       const opts = [...new Set([...s.options, ...(cur.part ? [cur.part] : [])])];
       const byGroup = new Map();
       for (const h of opts) { const gr = g.mods.groups?.[h] || ''; if (!byGroup.has(gr)) byGroup.set(gr, []); byGroup.get(gr).push(h); }
-      const opt = (h) => `<option value="${h}" ${h === val ? 'selected' : ''}>${esc(nm(h))}${s.stock.includes(h) ? ' (stock)' : ''}</option>`;
+      const other = cur.other ? g.catalogue.find((c) => c.model === cur.other)?.label || 'another car' : null;
+      const opt = (h) => `<option value="${h}" ${h === val ? 'selected' : ''}>${esc(nm(h))}${s.stock.includes(h) ? ' (stock)' : ''}${other && h === cur.part ? ` (from the ${esc(other)})` : ''}</option>`;
       const body = byGroup.size > 1 ? [...byGroup].map(([gr, hs]) => (gr ? `<optgroup label="${esc(gr.replace(/^uni_/, '').replace(/_/g, ' '))}">${hs.map(opt).join('')}</optgroup>` : hs.map(opt).join(''))).join('') : opts.map(opt).join('');
       const locked = cur.locked ? 'disabled title="Locked: the game ties this part to the car"' : exp ? '' : 'disabled title="Turn on experimental garage edits"';
       return `<label class="gr-mod${Object.hasOwn(set, s.slot) ? ' queued' : ''}"><span class="faint">${esc(s.label)}${s.new ? ' (new)' : ''}</span>
         <select data-ctl="gr-mod" data-car="${esc(carId(v))}" data-slot="${esc(s.slot)}" ${locked}>${s.nullable || val === null ? `<option value="" ${val === null ? 'selected' : ''}>None</option>` : ''}${body}</select></label>`;
     };
-    const n = Object.keys(set).length;
+    const n = new Set([...Object.keys(set), ...Object.keys(queued(`gr:swap:${carId(v)}`)?.val || {})]).size;
     return `<details class="gr-fold" data-ctl="gr-fold" data-fold="${esc(fold)}" ${G.open.has(fold) ? 'open' : ''}><summary>Mod shop: ${slots.length} slots${n ? `, ${n} changing` : ''} ${expPill()}</summary>
       ${exp ? '' : '<p class="faint">Turn on experimental garage edits at the top to change parts.</p>'}
       <div class="gr-mods">${slots.map(sel).join('')}</div>
-      ${slots.some((s) => s.new) && g.mods.newNote ? `<p class="faint">${esc(g.mods.newNote)}</p>` : ''}</details>`;
+      ${slots.some((s) => s.new) && g.mods.newNote ? `<p class="faint">${esc(g.mods.newNote)}</p>` : ''}
+      ${G.open.has(fold) ? partSwap(v, g) : ''}</details>`;
   }
 
   // ---- police: lights and siren of a parked police car (one queued edit per car with what changes), its police spec
@@ -407,8 +479,7 @@
     if (bad(g)) return partNote('Garage', g);
     return `<div class="gr-top">${K.figs([['Cars', `${g.vehicles.length} of ${g.maxVehicles}`], ['Free spots', g.freeSpots + g.spots.filter((s) => s.free && s.ambient).length], ['Properties owned', g.properties.filter((p) => p.owned).length], ['Item rows free', g.itemsFree.toLocaleString()]])}
       <label class="check gr-exp"><input type="checkbox" data-ctl="gr" data-exp="1" ${expOn() ? 'checked' : ''}><span><b>Experimental garage edits</b> ${expPill()}<small class="faint">Safehouse parking, cars never parked in a game save, owners, moves and red tags. Keep a backup; Savit keeps one for you.</small></span></label></div>
-      ${cars(g)}${properties(g)}${adding(g)}${policeAdd(g)}${standouts(g)}${shared(g)}${tracker(g)}
-      <p class="faint">Coming as the rest of Save Garage's garage is ported here: part swaps between models.</p>`;
+      ${cars(g)}${properties(g)}${adding(g)}${policeAdd(g)}${standouts(g)}${shared(g)}${tracker(g)}`;
   }
 
   edArea({ id: 'garage', name: 'Garage', parts: ['garage'], render });

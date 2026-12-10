@@ -87,6 +87,158 @@
         text: (x) => `${chars[w]}: saved outfits added, ${x.length > 3 ? x.length : x.map((y) => y.label).join(', ')}` })}`, { exp: O.risk !== 'tested' });
   }
 
+  // ---- the Outfit editor (outfiteditor.mjs, edits.outfitEditor.<who> {slots: {slot: target | null}, acknowledgeUnverified,
+  // allowUntested}): one saved outfit piece by piece. The queued target is the draft; POST /api/sg/outfit-check gives each
+  // piece's status on this save while it's edited.
+  const OE = { slot: {}, ack: {}, unt: {}, find: '', check: null, checking: null, file: null };
+  const BASE_STATE = '44e21c90';
+  const OE_WHY = {
+    not_compatible: 'made for the other character’s body', hides_outfit: 'a PS5 showed this piece hiding the whole outfit',
+    bad_state: 'a way of wearing the game never writes', garment_dropped: 'a PS5 dropped this piece from the wardrobe after a load',
+    unverified_garment: 'nothing shows the game writing this piece for them: tick “Allow garments the game hasn’t written” to write it anyway',
+    unowned_garment: 'a costume piece they don’t own and can’t be given, away from its game outfit: tick “Allow garments the game hasn’t written” to write it anyway',
+    unwritten_garment: 'not written by the game for them (allowed for this outfit)', untested_state: 'a way of wearing nobody has tested (allowed)',
+    unknown_state: 'a way of wearing not seen on this piece: tick “Accept ways of wearing and names…” to write it',
+    unknown_label: 'a mission title the game has, never seen naming an outfit: tick “Accept ways of wearing and names…”',
+    slot_clash: 'two pieces at one wardrobe slot (a PS5 hid an outfit like that)', bad_label: 'a name the game doesn’t use',
+    unverified_flag: 'a flag value nothing shows the game giving this outfit', too_many_kits: 'more than 60 pieces',
+    unnamed_outfit: 'an outfit with pieces needs a name', slot_worn: 'the outfit being worn now', slot_unknown: 'a slot Savit doesn’t know, which can only be emptied',
+    outfits_layout: 'the saved outfits aren’t laid out the way the game writes them', bad_hash: 'a piece or name that isn’t a hash', bad_request: 'the edit isn’t one the editor understands',
+  };
+  const oeKey = (w, slot) => `wd:oe:${w}:${slot}`;
+  const pieceName = (k) => k.labelParts?.[0] || k.label || k.name || 'Unnamed piece';
+  function oeOps(w, slot, target) {
+    const ops = [{ merge: ['outfitEditor', w, 'slots'], value: { [slot]: target } }];
+    if (OE.ack[w]) ops.push({ merge: ['outfitEditor', w], value: { acknowledgeUnverified: true } });
+    if (OE.unt[w]) ops.push({ merge: ['outfitEditor', w], value: { allowUntested: true } });
+    return ops;
+  }
+  function oeQueue(w, s, target) {
+    const k = oeKey(w, s.slot), nm = (t) => (t === null ? 'emptied' : `${t.kits.length} piece${t.kits.length === 1 ? '' : 's'}`);
+    enqueue(k, { area: 'wardrobe', exp: true, val: target, label: `${chars[w]}'s outfit slot ${s.n}: ${s.empty ? 'empty' : `${s.pieces} pieces`} to ${nm(target)}`, edit: oeOps(w, s.slot, target) });
+  }
+  const recOf = (s) => (s.empty ? null : { kits: s.kits.map((k) => [k.id, k.state]), label: s.label, flag: s.flag });
+  const draftOf = (w, s) => { const q = queued(oeKey(w, s.slot)); return q ? q.val : recOf(s); };
+  const stateFor = (c, id) => c.shown[id]?.[0] || c.modelStates?.[id] || (c.untested?.includes(id) ? c.guessStates?.[id] : null) || BASE_STATE;
+  function oeCheck(w) {
+    const ed = buildEdits().outfitEditor, key = JSON.stringify(ed || null);
+    if (!ed || OE.check?.key === key || OE.checking === key) return;
+    OE.checking = key;
+    api('POST', '/api/sg/outfit-check', { src: `slot:${S.sel.slot}`, edit: ed })
+      .then((r) => { OE.check = { key, ...r }; }).catch((e) => { OE.check = { key, error: { code: e.message } }; })
+      .finally(() => { OE.checking = null; if (D.who === w) paintArea(); });
+  }
+  CTL.set('oe', (el, ev) => {
+    const d = el.dataset, w = D.who, c = R.outfitEditor.characters.find((x) => x.key === w);
+    const s = c.slots.find((x) => x.slot === (d.slot || OE.slot[w]));
+    if (ev.type === 'input' && d.find !== undefined) { OE.find = el.value; return paintArea(); }
+    if (ev.type === 'change' && d.char) { OE[d.char][w] = el.checked; for (const x of c.slots) { const q = queued(oeKey(w, x.slot)); if (q) oeQueue(w, { ...x, n: c.slots.indexOf(x) + 1 }, q.val); } return paintArea(); }
+    if (ev.type === 'change' && d.file !== undefined) {
+      const f = el.files?.[0]; if (!f) return;
+      f.text().then((txt) => api('POST', '/api/sg/outfit-import', { file: JSON.parse(txt) })).then((r) => {
+        if (r.who !== w) { D.who = r.who; }
+        const cc = R.outfitEditor.characters.find((x) => x.key === r.who), sl = cc.slots.find((x) => x.slot === OE.slot[r.who]) || cc.slots.find((x) => x.empty && x.listed && !x.unknown);
+        if (!sl) return toast(`${chars[r.who]} has no free outfit slot to import into.`, { err: true });
+        OE.slot[r.who] = sl.slot;
+        oeQueue(r.who, { ...sl, n: cc.slots.indexOf(sl) + 1 }, r.target);
+        toast(`Imported into ${chars[r.who]}'s outfit slot ${cc.slots.indexOf(sl) + 1}. It's checked against this save before it's written.`);
+        paintArea();
+      }).catch((e) => toast(`That file isn't an outfit file: ${e.message}`, { err: true }));
+      return;
+    }
+    if (ev.type === 'click' && d.pick) { OE.slot[w] = d.pick; OE.find = ''; return paintArea(); }
+    if (!s) return;
+    const n = c.slots.indexOf(s) + 1, cur = draftOf(w, s), base = cur || { kits: [], label: c.labels.find((l) => l.hash === s.label && l.hash !== '00000000') ? s.label : 'cbe62f7c', flag: 0 };
+    const put = (t) => { oeQueue(w, { ...s, n }, t); paintArea(); };
+    if (ev.type === 'click' && d.act === 'reset') { dequeue(oeKey(w, s.slot)); return paintArea(); }
+    if (ev.type === 'click' && d.act === 'empty') return put(null);
+    if (ev.type === 'click' && d.act === 'wear') return put({ ...base, kits: c.current.kits.map((k) => [k.id, k.state]), flag: 0 });
+    if (ev.type === 'click' && d.act === 'bare') return put({ kits: c.barePreset.kits, label: c.barePreset.label, flag: 0 });
+    if (ev.type === 'click' && d.act === 'add') { OE.find = ''; return put({ ...base, kits: [...base.kits.filter(([g]) => g !== d.id), [d.id, stateFor(c, d.id)]] }); }
+    if (ev.type === 'click' && d.act === 'drop') return put({ ...base, kits: base.kits.filter(([g]) => g !== d.id) });
+    if (ev.type === 'click' && d.act === 'export') {
+      const t = cur || { kits: [], label: '00000000', flag: 0 };
+      const file = { format: 'save-garage-outfit', version: 1, character: w, slot: s.slot, label: t.label, labelName: c.labels.find((l) => l.hash === t.label)?.name || null, flag: t.flag, kits: t.kits };
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 1)], { type: 'application/json' }));
+      a.download = `${w}-outfit-${n}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      return;
+    }
+    if (ev.type === 'change' && d.state) return put({ ...base, kits: base.kits.map(([g, st]) => (g === d.state ? [g, el.value] : [g, st])) });
+    if (ev.type === 'change' && d.act === 'label') return put({ ...base, label: el.value });
+    if (ev.type === 'change' && d.act === 'allow') { const t = { ...base }; if (el.checked) t.allowUnwritten = true; else delete t.allowUnwritten; return put(t); }
+  });
+
+  function outfitEditor(X) {
+    const w = D.who, c = X.characters.find((x) => x.key === w);
+    if (!c) return '';
+    if (c.problem) return K.panel('Outfit editor', chars[w], K.note(`Can’t edit ${chars[w]}’s saved outfits here: ${esc(OE_WHY[c.problem] || c.problem)}${c.problemDetail ? ` (${esc(c.problemDetail)})` : ''}.`));
+    const used = c.slots.filter((s) => !s.empty).length;
+    const worn = c.current.slot;
+    if (!OE.slot[w] || !c.slots.some((s) => s.slot === OE.slot[w])) OE.slot[w] = (c.slots.find((s) => !s.empty) || c.slots[0]).slot;
+    const chips = c.slots.map((s, i) => {
+      const q = queued(oeKey(w, s.slot)), t = q ? q.val : null;
+      const what = q ? (t === null ? 'emptied' : `${t.kits.length} pieces, edited`) : s.empty ? 'empty' : s.leftover && !s.pieces ? 'a name only' : `${s.labelName || 'Outfit'}, ${s.pieces}`;
+      return `<button type="button" class="oe-chip${OE.slot[w] === s.slot ? ' on' : ''}${q ? ' queued' : ''}" data-ctl="oe" data-pick="${s.slot}" ${s.slot === worn ? 'title="Being worn now: can’t be edited"' : ''}><b>${i + 1}</b><small>${esc(what)}${s.listed ? '' : ', not listed in the game'}${s.slot === worn ? ', worn now' : ''}</small></button>`;
+    }).join('');
+    const s = c.slots.find((x) => x.slot === OE.slot[w]), n = c.slots.indexOf(s) + 1;
+    const body = s.slot === worn ? K.note(`${chars[w]} is wearing this outfit right now, so it can’t be edited. Change into another in the game first.`)
+      : editor(X, c, s, n);
+    return K.panel('Outfit editor', `${chars[w]}: ${used} of ${c.slots.length} outfit slots hold an outfit`, `
+      <p class="faint">Make or change ${chars[w]}’s saved outfits piece by piece. Savit writes a piece only where the game has been seen writing it for ${w === 'lucia' ? 'her' : 'him'}: in this save, in a game outfit, or on a PS5. Anything else needs a tick below, and the game may then hide the outfit or drop the piece.</p>
+      <div class="oe-chips" role="group" aria-label="Outfit slots">${chips}</div>${body}`, { exp: true });
+  }
+
+  function editor(X, c, s, n) {
+    const w = c.key, q = queued(oeKey(w, s.slot)), t = draftOf(w, s);
+    if (s.unknown) {
+      return `${K.note(`Savit doesn’t know what wrote outfit slot ${n} (${s.pieces} pieces and no name), so it can only empty it.`, 'warn')}
+        <div class="row"><button type="button" data-ctl="oe" data-act="empty">Empty slot ${n}</button>${q ? '<button type="button" class="quiet" data-ctl="oe" data-act="reset">Put back the original</button>' : ''}</div>`;
+    }
+    oeCheck(w);
+    const ck = OE.check && OE.check.key === JSON.stringify(buildEdits().outfitEditor || null) ? OE.check : null;
+    const pcs = ck?.pieces?.[w]?.[s.slot] || {}, probs = ck?.problems?.[w]?.[s.slot];
+    const err = ck?.error && (!ck.error.field || ck.error.field === `${w}:${s.slot}`) ? ck.error : null;
+    const byId = new Map([...c.slots.flatMap((x) => x.kits), ...c.current.kits].map((k) => [k.id, k]));
+    const nm = (id) => (byId.has(id) ? pieceName(byId.get(id)) : D.byId?.get(id)?.name || 'Unnamed piece');
+    const stName = new Map(c.states.map((x) => [x.hash, x.name]));
+    const trunk = new Set([...(X.trunkPieces || [])]), mask = new Set(X.maskPieces || []), bare = new Set(X.barePieces || []);
+    const rows = (t?.kits || []).map(([id, st]) => {
+      const p = pcs[id], bad = p?.find((x) => !['unwritten_garment', 'untested_state'].includes(x)), sts = [...new Set([st, ...(c.shown[id] || []), stateFor(c, id), BASE_STATE])];
+      return `<li class="oe-piece${bad ? ' bad' : p?.length ? ' warn' : ''}"><span><b>${esc(nm(id))}</b><small class="faint">${esc(id)}${byId.get(id)?.slotName ? `, ${esc(byId.get(id).slotName.replace(/^slotid_wardrobe_/, '').replace(/_/g, ' '))}` : ''}${mask.has(id) ? ', mask: comes off in Saved Outfits' : trunk.has(id) ? ', comes off in Saved Outfits' : ''}</small>
+        ${p?.length ? `<small class="${bad ? 'bad-text' : 'warn-text'}">${esc(p.map((x) => OE_WHY[x] || x).join('; '))}</small>` : ''}</span>
+        <select data-ctl="oe" data-state="${esc(id)}" aria-label="How ${esc(nm(id))} is worn">${sts.map((x) => `<option value="${x}" ${x === st ? 'selected' : ''}>${esc((stName.get(x) || x).replace(/_/g, ' '))}</option>`).join('')}</select>
+        <button type="button" class="small quiet" data-ctl="oe" data-act="drop" data-id="${esc(id)}" aria-label="Take ${esc(nm(id))} out">Remove</button></li>`;
+    }).join('');
+    const have = new Set((t?.kits || []).map(([g]) => g)), f = OE.find.trim().toLowerCase();
+    const found = f.length > 1 && D.catalog ? D.catalog.items.filter((e) => e.c.includes(CODE[w]) && !have.has(e.id) && `${e.name} ${e.id}`.toLowerCase().includes(f)).slice(0, 24) : [];
+    const labels = c.labels.filter((l) => l.name);
+    const hasMask = (t?.kits || []).some(([g]) => trunk.has(g)), hasBare = (t?.kits || []).some(([g]) => bare.has(g));
+    return `<div class="oe-ed">
+      <div class="row oe-acts">
+        <button type="button" class="small" data-ctl="oe" data-act="wear">Start from what ${chars[w]} wears now</button>
+        ${c.barePreset ? `<button type="button" class="small" data-ctl="oe" data-act="bare">Remove all clothing</button>` : ''}
+        <button type="button" class="small" data-ctl="oe" data-act="empty" ${t === null ? 'disabled' : ''}>Empty the slot</button>
+        <button type="button" class="small quiet" data-ctl="oe" data-act="export" ${t === null ? 'disabled' : ''}>Save to a file</button>
+        <label class="small btn-file quiet">Load from a file<input type="file" accept=".json,application/json" data-ctl="oe" data-file hidden></label>
+        ${q ? '<button type="button" class="small quiet" data-ctl="oe" data-act="reset">Put back the original</button>' : ''}</div>
+      ${t === null ? `<p class="muted">Slot ${n} ${q ? 'will be emptied' : 'is empty'}. Start from what ${chars[w]} wears, or add pieces below.</p>` : `
+      <label class="k-sel oe-name"><span class="k-l">Name in the game</span><select data-ctl="oe" data-act="label">${labels.map((l) => `<option value="${l.hash}" ${l.hash === t.label ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}${labels.some((l) => l.hash === t.label) ? '' : `<option value="${esc(t.label)}" selected>${esc(t.label)}</option>`}</select></label>
+      <ol class="oe-pieces">${rows || '<li class="muted">No pieces: a named outfit with nothing on.</li>'}</ol>`}
+      <div class="oe-add"><input type="search" placeholder="Add a piece: search ${chars[w]}’s clothes" value="${esc(OE.find)}" data-ctl="oe" data-find aria-label="Search clothes to add">
+        ${found.length ? `<ul class="oe-found">${found.map((e) => `<li><button type="button" class="small quiet" data-ctl="oe" data-act="add" data-id="${e.id}">${esc(e.name)}</button></li>`).join('')}</ul>` : f.length > 1 && D.catalog ? '<p class="muted">Nothing matches.</p>' : ''}</div>
+      ${hasBare ? K.note('A recent GTA VI update, the one that fixed invisible character models, can stop a bare or no-clothing look from showing in the game, or drop it from the wardrobe. Keep a backup.', 'warn') : ''}
+      ${hasMask ? K.note('Saved Outfits takes masks and some face pieces off when the outfit is put on. Wear it from a car trunk to keep them.') : ''}
+      <div class="oe-opts">
+        <label class="check"><input type="checkbox" data-ctl="oe" data-act="allow" ${t?.allowUnwritten ? 'checked' : ''} ${t === null ? 'disabled' : ''}><span>Allow garments the game hasn’t written for ${chars[w]} ${expPill()}<small class="faint">this outfit only; the game may hide the outfit or drop the piece on a load</small></span></label>
+        <label class="check"><input type="checkbox" data-ctl="oe" data-char="ack" ${OE.ack[w] ? 'checked' : ''}><span>Accept ways of wearing and names the game uses but wasn’t seen with here <small class="faint">every outfit of ${chars[w]}’s</small></span></label>
+        <label class="check"><input type="checkbox" data-ctl="oe" data-char="unt" ${OE.unt[w] ? 'checked' : ''}><span>Allow pieces with an untested way of wearing ${expPill()}<small class="faint">every outfit of ${chars[w]}’s</small></span></label></div>
+      ${!q ? '' : err ? K.note(`This can’t be written: ${esc(OE_WHY[err.code] || err.code)}${err.detail ? ` (${esc(nm(err.detail))})` : ''}.`, 'bad')
+        : probs ? (probs.filter((x) => !['unwritten_garment', 'untested_state'].includes(x)).length && !OE.ack[w] ? K.note(`Needs a tick before it can be written: ${esc(probs.map((x) => OE_WHY[x] || x).join('; '))}.`, 'warn') : '<p class="ok-text">Checked on this save: it can be written.</p>')
+        : '<p class="faint">Checking on this save…</p>'}
+    </div>`;
+  }
+
   // ---- the Barber (barber.mjs, edits.barber.<who>.<kind>: an offer id): hair, colour, beard, brows and lashes
   const B_LABEL = { style: 'Hairstyle', colour: 'Hair colour', beard: 'Beard', beardColour: 'Beard colour', brows: 'Brows', lashes: 'Lashes' };
   const B_WHY = { barber_no_hair: 'no look of theirs holds a hairstyle Savit knows', barber_layout: 'their looks aren’t laid out the way Savit expects', items_layout: 'the inventory can’t be read' };
@@ -245,12 +397,13 @@
     R = r;
     if (!D.catalog) loadCatalog();
     return `${switcher()}${clothing()}${K.part(r, 'outfits', 'Saved outfits', outfits)}
+      ${K.part(r, 'outfitEditor', 'Outfit editor', outfitEditor)}
       ${K.part(r, 'barber', 'Barber', barber)}
       ${K.part(r, 'tattoos', 'Tattoos', tattoos)}
       <div class="cols wd-cols">${K.part(r, 'storyHair', 'Story hairstyles', storyHair)}${K.part(r, 'nails', 'Nails', nailsPanel)}</div>
       ${K.part(r, 'wardrobe', 'Take things out', removing)}
-      <p class="faint">Coming as the rest of Save Garage's wardrobe is ported: the outfit editor.</p>`;
+      <p class="faint">Coming as the rest of Save Garage's wardrobe is ported: ready-made modded looks and outfit share codes.</p>`;
   }
 
-  edArea({ id: 'wardrobe', name: 'Wardrobe', parts: ['items', 'outfits', 'wardrobe', 'barber', 'tattoos', 'storyHair', 'nails'], render });
+  edArea({ id: 'wardrobe', name: 'Wardrobe', parts: ['items', 'outfits', 'outfitEditor', 'wardrobe', 'barber', 'tattoos', 'storyHair', 'nails'], render });
 })();

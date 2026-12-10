@@ -20,3 +20,24 @@
 .wd-barber { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .wd-barber select { width: 100%; }
 .wd-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25); vertical-align: -1px; }
+
+/* the Outfit editor */
+.oe-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+.oe-chip { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; min-width: 92px; padding: 6px 10px; text-align: left; }
+.oe-chip b { font-size: 13px; }
+.oe-chip small { font-size: 11px; opacity: .75; max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.oe-chip.on { outline: 2px solid var(--sodium); }
+.oe-chip.queued small { color: var(--sodium); opacity: 1; }
+.oe-acts { flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.btn-file { cursor: pointer; display: inline-flex; align-items: center; }
+.oe-name { max-width: 360px; margin-bottom: 8px; }
+.oe-pieces { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 4px; }
+.oe-piece { display: grid; grid-template-columns: 1fr minmax(120px, 190px) auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 6px; background: rgba(255, 255, 255, .03); }
+.oe-piece > span { display: flex; flex-direction: column; min-width: 0; }
+.oe-piece small { font-size: 11px; }
+.oe-piece.bad { box-shadow: inset 3px 0 0 var(--flamingo); }
+.oe-piece.warn { box-shadow: inset 3px 0 0 var(--sodium); }
+.oe-add input { width: 100%; max-width: 420px; }
+.oe-found { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.oe-opts { display: grid; gap: 4px; margin: 10px 0; }
+@media (max-width: 640px) { .oe-piece { grid-template-columns: 1fr; } }

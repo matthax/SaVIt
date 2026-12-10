@@ -209,7 +209,7 @@ async function edApply() {
 const COPY_WHY = { not_in_save: 'that save doesn’t have it', not_carried: 'not carried there', not_found: 'not found in this save', not_offered: 'not offered there',
   raw: 'Save data edits name this save’s own rows', own_save: 'repairs and removals name this save’s own things', slot_in_use: 'no empty outfit slot there',
   standout_needs_spot: 'needs a spot picked in that save', bad_request: 'not something Savit can copy', outfits_layout: 'its outfits aren’t laid out as expected',
-  autosave_too_big: 'the save would get too big', empty: 'the slot is empty', 'does not verify': 'the save doesn’t verify' };
+  outfit_slots: 'edited outfits name this save’s slots: save one to a file and load it in the other save', autosave_too_big: 'the save would get too big', empty: 'the slot is empty', 'does not verify': 'the save doesn’t verify' };
 const copyWhy = (w) => COPY_WHY[w] || (String(w).startsWith('tracker_') ? 'the tracker removal isn’t open there' : `that save refused it (${w})`);
 const copyLabel = (x) => `${String(x.label || x.part).replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())}${x.count > 1 ? ` (${x.count})` : ''}`;
 async function edCopy() {

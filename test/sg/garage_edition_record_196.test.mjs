@@ -5,7 +5,7 @@
 // has a record and is asked for without one is no_record_asked, and (EDITION ADD-ON CARS) an add-on's car goes into a
 // save that shows no sign of that add-on only with Experimental on, as edition_not_owned (detail: the add-on), and read()
 // marks those rows editionMissing. Left out: the Page class (save-garage's ui/app.js run under Node, and its
-// ui/i18n/*.json strings): Savit's page is its own. test_copies_keep_the_opt_in needs copyedits (not ported): todo. The
+// ui/i18n/*.json strings): Savit's page is its own. The
 // owner's first save A0 runs on realSaves() instead, on the saves that show the add-ons (A0 has the Ultimate Edition's
 // Dominator Buggy and the Vintage Vice City Pack's garage), skipping when none does.
 import { test } from 'node:test';

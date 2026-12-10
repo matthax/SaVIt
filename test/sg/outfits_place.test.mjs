@@ -310,4 +310,17 @@ run('place refusals', ({ outfits: O }) => {
   assert.equal(T.code(() => O.apply(b, { lucia: [JASON[0].id] })), 'not_offered');
 });
 
-run('copy takes what fits', () => {}, 'needs copyedits');
+const copyedits = await import('../../lib/sg/copyedits.mjs');
+run('copy takes what fits', () => {
+  // copyedits keeps as many outfits as the other save has room for (empty slots, up to 10 filled); places and clears
+  // stay behind
+  const dst = T.save({ lucia: T.full_outfits(), lucia_owned: T.OWN });
+  let skipped = [];
+  assert.deepEqual(copyedits._outfits(dst, { lucia: LEONIDA_ALL.map((o) => o.id) }, skipped), {});
+  assert.deepEqual(skipped, [{ part: 'outfits', label: 'Saved outfits (Lucia)', why: 'slot_in_use', count: LEONIDA_ALL.length }]);
+  skipped = [];
+  const rest = new Map([...T.full_outfits()].filter(([s]) => s !== 0x563e915a && s !== 0x6d89bedc));
+  const two = T.save({ lucia: rest, lucia_owned: T.OWN });
+  assert.deepEqual(copyedits._outfits(two, { lucia: { add: 'all', place: { [LEONIDA[0].id]: '9c0b9d3b' } } }, skipped),
+    { lucia: ['l-563e915a'] });                                                  // two empty, but 9 filled: room for one
+});

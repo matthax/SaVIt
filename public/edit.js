@@ -115,7 +115,7 @@ function paintBar() {
   const exp = [...p.values()].filter((x) => x.exp).length;
   bar.innerHTML = `<details class="ed-list" ${ED.open.bar ? 'open' : ''}><summary><b>${plural(n, 'change', 'changes')}</b> queued for ${esc(sl.label)}${exp ? `, <span class="exp-text">${exp} experimental</span>` : ''}${stale ? ' <span class="chip warn-text" title="Look the changes over: the values they start from may have moved">The game saved since</span>' : ''}</summary>
       <ul>${[...p.entries()].map(([k, x]) => `<li><span>${esc(x.label)}</span>${x.exp ? '<em class="exp">experimental</em>' : ''}<button class="quiet small" data-unq="${esc(k)}" title="Take this change out of the queue">Remove</button></li>`).join('')}</ul></details>
-    <div class="row"><button class="quiet" id="edClear">Clear all</button><button class="primary" id="edApply" ${canWrite() ? '' : 'disabled title="Quit the game to the desktop first"'}>Review and apply…</button></div>`;
+    <div class="row"><button class="quiet" id="edClear">Clear all</button><button id="edCopy" ${canWrite() ? 'title="Make the same changes in other saves"' : 'disabled title="Quit the game to the desktop first"'}>Copy to other saves…</button><button class="primary" id="edApply" ${canWrite() ? '' : 'disabled title="Quit the game to the desktop first"'}>Review and apply…</button></div>`;
 }
 
 // ---- shared bits for areas ----
@@ -204,6 +204,47 @@ async function edApply() {
   });
 }
 
+// ---- copy the queue to other saves (Save Garage's copyedits) ----
+// why a change was left out of a copy, in words
+const COPY_WHY = { not_in_save: 'that save doesn’t have it', not_carried: 'not carried there', not_found: 'not found in this save', not_offered: 'not offered there',
+  raw: 'Save data edits name this save’s own rows', own_save: 'repairs and removals name this save’s own things', slot_in_use: 'no empty outfit slot there',
+  standout_needs_spot: 'needs a spot picked in that save', bad_request: 'not something Savit can copy', outfits_layout: 'its outfits aren’t laid out as expected',
+  autosave_too_big: 'the save would get too big', empty: 'the slot is empty', 'does not verify': 'the save doesn’t verify' };
+const copyWhy = (w) => COPY_WHY[w] || (String(w).startsWith('tracker_') ? 'the tracker removal isn’t open there' : `that save refused it (${w})`);
+const copyLabel = (x) => `${String(x.label || x.part).replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())}${x.count > 1 ? ` (${x.count})` : ''}`;
+async function edCopy() {
+  const from = S.sel.slot, sl = slotOf(from), edits = buildEdits(from), n = pend(from).size;
+  const others = S.slots.filter((x) => x.exists && x.slot !== from);
+  if (!others.length) { toast('No other saves to copy to'); return; }
+  const pick = await ask(`Copy ${plural(n, 'change', 'changes')} to other saves`, `
+    <p class="muted">Each change is matched by what it is in the other save: the same wallet, stat, ammo type or car. What a save can’t take is left out, and you see that before anything is written.</p>
+    <div class="copy-pick">${others.map((x) => `<label class="k-check"><input type="checkbox" name="${esc(x.slot)}"><span><b>${esc(x.label)}</b> <small class="faint">${esc(x.title || '')}</small></span></label>`).join('')}</div>`, 'Check what fits');
+  const to = pick && others.map((x) => x.slot).filter((s) => pick[s]);
+  if (!to?.length) return;
+  await run('Copy', async () => {
+    const r = await api('POST', '/api/sg/copy', { from, to, edits, sha: sl.sha });
+    const ready = r.targets.filter((t) => !t.error && t.count);
+    const row = (t) => `<li><b>${esc(t.label)}</b>: ${t.error ? `<span class="warn-text">${esc(copyWhy(t.error))}</span>` : t.count ? plural(t.count, 'change', 'changes') : '<span class="faint">nothing to change, it already matches</span>'}
+      ${t.skipped?.length ? `<ul class="faint">${t.skipped.map((x) => `<li>Left out: ${esc(copyLabel(x))}, ${esc(copyWhy(x.why))}</li>`).join('')}</ul>` : ''}</li>`;
+    const html = `<ul class="copy-res">${r.targets.map(row).join('')}</ul>
+      <p class="muted">Each save gets a new version on disk and is checkpointed first, so History can bring it back. The queue for ${esc(sl.label)} stays as it is.</p>`;
+    if (!ready.length) { await ask('Nothing to copy', html, 'Close'); return; }
+    if (!(await ask(`Copy to ${plural(ready.length, 'save', 'saves')}?`, html, `Copy to ${plural(ready.length, 'save', 'saves')}`))) return;
+    const done = [], failed = [];
+    for (const t of ready) {
+      try { const w = await api('POST', '/api/sg/apply', { slot: t.slot, edits: t.edits, sha: t.sha }); if (!w.unchanged) done.push({ ...t, before: w.before, version: w.version }); }
+      catch (e) { failed.push(`${t.label}: ${e.message}`); }
+    }
+    const undo = done.some((x) => x.before) ? () => run('Undo', async () => {
+      for (const x of done) if (x.before) await api('POST', '/api/restore', { id: x.before, target: x.slot, makeNewest: false });
+      toast('Put back as they were'); await loadSlots(); render();
+    }) : null;
+    if (done.length) toast(`Copied to ${done.map((x) => `${x.label} (v${x.version})`).join(', ')}`, { undo });
+    if (failed.length) toast(`Not copied: ${failed.join('; ')}`, { err: true });
+    await loadSlots(); render();
+  });
+}
+
 // ---- events ----
 document.addEventListener('click', (e) => {
   const t = e.target.closest('button'); if (!t || !t.closest('.ed')) return;
@@ -212,6 +253,7 @@ document.addEventListener('click', (e) => {
   if (d.unq) { dequeue(d.unq); paintArea(); return; }
   if (t.id === 'edClear') { clearQueue(); paintBar(); paintAreaCounts(); paintArea(); return; }
   if (t.id === 'edApply') return edApply();
+  if (t.id === 'edCopy') return edCopy();
   if (d.moneyMax) { const el = t.parentElement.querySelector('[data-money]'); el.value = JSON.parse(el.dataset.money).max; onMoney(el); return; }
 });
 document.addEventListener('change', (e) => {

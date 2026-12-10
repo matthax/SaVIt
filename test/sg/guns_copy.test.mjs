@@ -161,19 +161,19 @@ test('refusals: not carried, named twice, unknown key, item limit', () => {
   }
 });
 
-gtest('copyedits translates verified, experimental and copy picks between saves', needs('copyedits'), () => {
+gtest('copyedits translates verified, experimental and copy picks between saves', needs('copyedits'), async () => {
   const copyedits = lib('copyedits');
   const b = copySave();
   const dst = make_save({ comp_weapons: [RIFLE, COMBATMG, SHOTGUN, GRENADE] });
   const edits = { guns: { lucia: [hx('weaponspec_pistol_service_default')], experimental: { jason: [fl.hexid(RIFLE)] },
     copy: { jason: [fl.hexid(RIFLE)] } } };                         // dst Lucia lacks the rifle: skipped, not_in_save
-  const [copied, skipped] = copyedits.translate(b, dst, edits);
+  const [copied, skipped] = await copyedits.translate(b, dst, edits);
   assert.deepEqual(copied.guns.lucia, [hx('weaponspec_pistol_service_default')]);
   assert.deepEqual(copied.guns.experimental.jason, [fl.hexid(RIFLE)]);
   assert.ok(!('copy' in copied.guns));
   assert.equal(skipped[0].why, 'not_in_save');
   assert.equal(copyedits.count(copied), 2);
-  const [copied2, skipped2] = copyedits.translate(b, b, { guns: { copy: { jason: 'all' }, experimental: { jason: 'all' } } });
+  const [copied2, skipped2] = await copyedits.translate(b, b, { guns: { copy: { jason: 'all' }, experimental: { jason: 'all' } } });
   assert.deepEqual(skipped2, []);
   assert.deepEqual(copied2.guns.copy.jason.filter((x) => copied2.guns.experimental.jason.includes(x)), []);
 });

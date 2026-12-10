@@ -123,11 +123,11 @@ gtest('special ammo added and read back', ITEMS, () => {
   assert.deepEqual([m[M.K_SLOT].$data[i], m[M.K_QTY].$data[i], m[M.K_FLAG][i]], [J('slotid_ammo'), 10, false]);
 });
 
-gtest('copyedits drops what the other save carries', needs('items', 'copyedits'), () => {
+gtest('copyedits drops what the other save carries', needs('items', 'copyedits'), async () => {
   const copyedits = lib('copyedits');
   const dst = ammo_save([[J('ammo_rifle'), 150]], [[J('ammo_pistol'), 50]]);
   const edits = { missingAmmo: { lucia: [fl.hexid(J('ammo_rifle')), fl.hexid(J('ammo_sporting'))], jason: 'all' } };
-  const [copied, skipped] = copyedits.translate(base(), dst, edits);
+  const [copied, skipped] = await copyedits.translate(base(), dst, edits);
   assert.deepEqual(skipped, []);
   assert.deepEqual(copied.missingAmmo.lucia, [fl.hexid(J('ammo_sporting'))]);   // rifle dropped: dst carries it
   assert.ok(!copied.missingAmmo.jason.includes(fl.hexid(J('ammo_pistol'))));

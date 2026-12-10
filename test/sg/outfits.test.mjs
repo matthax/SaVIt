@@ -513,7 +513,30 @@ run('clear: refusals', ({ outfits: O }) => {
 });
 
 // ---------------------------------------------------------------- Copy
-run('copy: copyedits keeps the outfits the other save can take', () => {}, 'needs copyedits');
+const copyedits = await import('../../lib/sg/copyedits.mjs');
+run('copy: copyedits keeps the outfits the other save can take', ({ outfits: O }) => {
+  const dst = T.save({ lucia: own_outfit(), lucia_owned: OWN });
+  const choice = { lucia: D.OUTFITS.filter((o) => o.who === 'lucia' && !o.story).map((o) => o.id), jason: [by('jason', 'SWAT').id] };
+  let skipped = [];
+  const out = copyedits._outfits(dst, choice, skipped);
+  // her own outfit and nine more make the 10 the game lists: the first nine of hers; the rest find no room
+  assert.deepEqual(out.lucia, O.ORDER.lucia.slice(0, 9));
+  assert.deepEqual(out.jason, [by('jason', 'SWAT').id]);
+  assert.deepEqual(skipped, [{ part: 'outfits', label: 'Saved outfits (Lucia)', why: 'slot_in_use', count: choice.lucia.length - 9 }]);
+  assert.equal(copyedits.count({ outfits: out }), 10);
+  const [done] = O.apply(dst, out);
+  skipped = [];
+  assert.deepEqual(copyedits._outfits(done, choice, skipped), {});               // what it has already is dropped
+  assert.deepEqual(skipped, [{ part: 'outfits', label: 'Saved outfits (Lucia)', why: 'slot_in_use', count: choice.lucia.length - 9 }]);
+  skipped = [];
+  assert.deepEqual(copyedits._outfits(dst, { jason: 'all' }, skipped), { jason: O.ORDER.jason.slice(0, 10) });
+  assert.ok(!O.ORDER.jason.slice(0, 20).some((i) => O.BY_ID[i].story));          // the story outfits come last
+  const bad = T.save({ app: T.appearance(new Map([[0x1116fccb, [[[1, 2]], OUTFIT, 0]]])) });   // a game slot named
+  skipped = [];
+  assert.deepEqual(copyedits._outfits(bad, choice, skipped), {});
+  assert.deepEqual(skipped, [{ part: 'outfits', label: 'Saved outfits', why: 'outfits_layout' }]);
+  assert.ok(copyedits.PARTS.includes('outfits'));
+});
 
 // ---------------------------------------------------------------- GameOutfits
 // 1.50.0: ready-made outfits built from the game's own wardrobe definition (tools/gen_gamewardrobe.py, src 'game')

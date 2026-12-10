@@ -6,3 +6,12 @@
 .wd-cats { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
 .wd-cats .chip { cursor: pointer; font: inherit; font-size: 12.5px; }
 .wd-cats .chip.on { background: var(--haze); color: var(--text); border-color: var(--sodium); }
+
+/* story hairstyles and nails, side by side */
+.wd-cols { align-items: start; }
+.wd-cols .panel { margin-top: 0; }
+.wd-cols .k-sel select { max-width: 100%; }
+.wd-cols .check { margin-top: 10px; }
+.wd-nails { display: grid; gap: 12px; }
+.wd-nails .k-sel select { width: 100%; max-width: 460px; }
+.wd-nails > p { margin: 0; }

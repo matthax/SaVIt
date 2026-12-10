@@ -87,6 +87,68 @@
         text: (x) => `${chars[w]}: saved outfits added, ${x.length > 3 ? x.length : x.map((y) => y.label).join(', ')}` })}`, { exp: O.risk !== 'tested' });
   }
 
+  // ---- Lucia's story hairstyles (storyhair.mjs, edits.storyHair.lucia {style, colour}); Fix has its look repair
+  const HAIR = 'wd:hair:lucia';
+  function queueHair(style) {
+    if (!style) { dequeue(HAIR); return; }
+    const H = R.storyHair, st = H.styles.find((x) => x.id === style), c = H.characters[0];
+    const colour = D.storyColour ? 'story' : 'keep';
+    enqueue(HAIR, { area: 'wardrobe', exp: !st.tested, val: style,
+      label: `Lucia's hair: ${c.styleName || 'her hair'} to ${st.name}${colour === 'story' ? ', with her story colour' : ''}`,
+      edit: { merge: ['storyHair', 'lucia'], value: { style, colour } } });
+  }
+  CTL.set('wdh', (el, ev) => {
+    if (ev.type !== 'change') return;
+    if (el.dataset.hairStyle !== undefined) queueHair(el.value);
+    if (el.dataset.hairColour !== undefined) { D.storyColour = el.checked; if (queued(HAIR)) queueHair(queued(HAIR).val); }
+    paintArea();
+  });
+  function storyHair(H) {
+    const c = H.characters?.[0];
+    if (D.who !== 'lucia') return K.panel('Story hairstyles', 'Lucia only', '<p class="muted">The story hairstyles are Lucia’s. Switch to Lucia above to pick one.</p>');
+    if (!c || c.problem) {
+      const why = { no_hair: 'no look of hers holds a hairstyle Savit knows', hair_layout: 'her looks aren’t laid out the way Savit expects' }[c?.problem] || c?.problem || 'unknown';
+      return K.panel('Story hairstyles', 'Lucia', K.note(`Can’t change her hair in this save: ${esc(why)}${c?.problemReason ? ` (${esc(c.problemReason)})` : ''}.`));
+    }
+    const q = queued(HAIR), cur = q ? q.val : '';
+    const opts = [...H.styles].sort((a, b) => b.tested - a.tested || a.name.localeCompare(b.name));
+    const option = (s) => `<option value="${esc(s.id)}" ${s.id === cur ? 'selected' : ''}>${esc(s.name)}${s.id === c.style ? ' (now)' : ''}</option>`;
+    const pick = q && H.styles.find((s) => s.id === q.val);
+    return K.panel('Story hairstyles', `Lucia wears ${esc(c.styleName || c.style)}, ${esc(c.colourName || c.colour || 'her colour')}`, `
+      <p class="faint">Hairstyles the story gives Lucia that no barber sells. Every look of hers that has hair gets the new style (${plural(c.records, 'look', 'looks')} here); nothing is added or taken out.</p>
+      <label class="k-sel${q ? ' queued' : ''}"><span class="k-l">Hairstyle${pick && !pick.tested ? ` ${expPill('Not tried in the game yet')}` : ''}</span>
+        <select data-ctl="wdh" data-hair-style><option value="">Keep it as it is</option>
+          <optgroup label="Tried in the game">${opts.filter((s) => s.tested).map(option).join('')}</optgroup>
+          <optgroup label="Not tried in the game yet">${opts.filter((s) => !s.tested).map(option).join('')}</optgroup></select></label>
+      <label class="check"><input type="checkbox" data-ctl="wdh" data-hair-colour ${D.storyColour ? 'checked' : ''}><span>With her story hair colour <small class="faint">the dark brown the story gives her; otherwise her colour now stays</small></span></label>
+      ${c.otherState?.length ? `<p class="faint">${plural(c.otherState.length, 'look wears', 'looks wear')} its hair a special way: those get the style with their colour kept.</p>` : ''}
+      ${c.skipped?.length ? `<details><summary class="faint">${plural(c.skipped.length, 'look', 'looks')} left as they are</summary><ul class="faint">${c.skipped.map((s) => `<li>${esc(s.record || '?')}: ${esc(s.reason)}</li>`).join('')}</ul></details>` : ''}`);
+  }
+
+  // ---- the nail salon (nails.mjs, edits.nails.<who>.{manicure, pedicure}: a polish id to keep, or 'none')
+  function nailsPanel(N) {
+    const w = D.who, c = N.characters?.[w];
+    if (!c) return '';
+    if (c.problem) return K.panel('Nails', chars[w], K.note(`Can’t read the nails here: ${esc(c.problem)}.`));
+    const LABEL = { manicure: 'Fingernails', pedicure: 'Toenails' };
+    const kinds = Object.entries(c.kinds);
+    if (!kinds.some(([, k]) => k.count)) {
+      return K.panel('Nails', chars[w], `<p class="muted">${w === 'jason' ? 'Jason has no nail polish in a game save.' : 'Natural nails: Lucia hasn’t bought a manicure or pedicure. Buy one at the nail salon in the game; then you can switch between the ones she owns here.'}</p>`);
+    }
+    const body = kinds.map(([kind, k]) => {
+      if (!k.count) return `<p class="faint">${LABEL[kind]}: natural, no polish bought.</p>`;
+      const nm = (r) => r.name || `Polish ${r.id}`;
+      const now = k.applied ? nm(k.rows.find((r) => r.id === k.applied)) : k.count > 1 ? `${k.count} owned, none applied` : nm(k.rows[0]);
+      const opts = [['', `Leave as it is (${now})`], ...k.rows.map((r) => [r.id, `Keep only ${nm(r)}${r.applied ? ' (applied)' : ''}`]), ['none', 'Take the polish off (natural)']];
+      return K.select({ key: `wd:nails:${w}:${kind}`, area: 'wardrobe', exp: true, label: LABEL[kind], value: '', options: opts,
+        put: (v) => ({ merge: ['nails', w], value: { [kind]: v } }),
+        text: (_, v) => `${chars[w]}'s ${LABEL[kind].toLowerCase()}: ${v === 'none' ? 'polish taken off' : `keep only ${nm(k.rows.find((r) => r.id === v))}`}`,
+        hint: k.count > 1 ? `${k.count} polishes at this slot; a game save holds one.` : '' });
+    }).join('');
+    return K.panel('Nails', `${chars[w]}'s manicure and pedicure`, `<p class="faint">Keeps the one polish you pick and takes the others out, or takes it off. For a save that got every polish at once and left the salon stuck. Only polish ${chars[w]} owns is offered.</p>
+      <div class="wd-nails">${body}</div>`, { exp: true });
+  }
+
   // ---- taking things out
   function removing(Wd) {
     const w = D.who, rc = Wd.clothing?.[w], rm = Wd.removable?.[w];
@@ -108,9 +170,11 @@
   function render(r) {
     R = r;
     if (!D.catalog) loadCatalog();
-    return `${switcher()}${clothing()}${K.part(r, 'outfits', 'Saved outfits', outfits)}${K.part(r, 'wardrobe', 'Take things out', removing)}
-      <p class="faint">Coming as the rest of Save Garage's wardrobe is ported: the outfit editor, barber, tattoos, nails and Lucia's story hair.</p>`;
+    return `${switcher()}${clothing()}${K.part(r, 'outfits', 'Saved outfits', outfits)}
+      <div class="cols wd-cols">${K.part(r, 'storyHair', 'Story hairstyles', storyHair)}${K.part(r, 'nails', 'Nails', nailsPanel)}</div>
+      ${K.part(r, 'wardrobe', 'Take things out', removing)}
+      <p class="faint">Coming as the rest of Save Garage's wardrobe is ported: the outfit editor, barber and tattoos.</p>`;
   }
 
-  edArea({ id: 'wardrobe', name: 'Wardrobe', parts: ['items', 'outfits', 'wardrobe'], render });
+  edArea({ id: 'wardrobe', name: 'Wardrobe', parts: ['items', 'outfits', 'wardrobe', 'storyHair', 'nails'], render });
 })();

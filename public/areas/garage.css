@@ -18,3 +18,11 @@
 .gr-sel { display: inline-flex; gap: 8px; align-items: center; }
 .check.sm { font-size: 13px; }
 @media (max-width: 900px) { .gr-top { grid-template-columns: 1fr; } }
+/* a car's folds: the mod shop */
+.gr-fold { margin-top: 8px; }
+.gr-fold > summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.gr-fold[open] > summary { color: var(--text); margin-bottom: 6px; }
+.gr-mods { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 10px; }
+.gr-mod { display: grid; gap: 2px; }
+.gr-mod select { width: 100%; }
+.gr-mod.queued select { outline: 1px solid var(--sodium); }

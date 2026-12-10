@@ -127,6 +127,40 @@
       ${c.skipped?.length ? `<details><summary class="faint">${plural(c.skipped.length, 'look', 'looks')} left as they are</summary><ul class="faint">${c.skipped.map((s) => `<li>${esc(s.record || '?')}: ${esc(s.reason)}</li>`).join('')}</ul></details>` : ''}`, { exp: true });
   }
 
+  // ---- Tattoos (tattoos.mjs, edits.tattoos {add, remove: [{owner, item}]}): the parlours' tattoos, row and kit together
+  const TAT_WHY = { tattoo_layout: 'the inventory or the looks aren’t laid out the way the game writes them' };
+  function tattoos(Tt) {
+    const w = D.who, c = Tt.characters?.[w], her = w === 'lucia' ? 'her' : 'his';
+    if (Tt.problem || !c) return K.panel('Tattoos', '', K.note(`Can’t read tattoos in this save: ${esc(TAT_WHY[Tt.problem] || Tt.problem || 'no data')}${Tt.detail ? ` (${esc(Tt.detail)})` : ''}.`));
+    if (c.problem) return K.panel('Tattoos', chars[w], K.note(`Can’t change ${chars[w]}’s tattoos in this save: ${esc(c.detail || TAT_WHY[c.problem] || c.problem)}.`));
+    const name = (o) => (o.name ? (o.style ? `${o.name} (${o.style})` : o.name) : `No name (${o.id})`);
+    const GROUPS = ['Retired: on no parlour’s list now', 'Seen in a game save', 'Not seen in a game save yet', 'No name in the game’s text'];
+    const group = (o) => (o.retired ? 0 : !o.name ? 3 : o.seen ? 1 : 2);
+    const pool = Tt.offer.filter((o) => o.who === w).sort((a, z) => group(a) - group(z));
+    const owned = Object.keys(c.have).length;
+    const add = K.pick({ key: `wd:tat:${w}:add`, area: 'wardrobe', exp: true, cols: 230, all: 'Pick all shown',
+      items: pool.map((o) => {
+        const hv = c.have[o.id];
+        return { id: o.id, label: name(o), group: GROUPS[group(o)], done: !!(hv?.owned && hv?.worn),
+          note: hv?.owned && !hv.worn ? 'owned with no look: adds the look' : hv?.worn && !hv.owned ? 'worn with no row: adds the row' : '' };
+      }),
+      put: (ids) => ids.map((id) => ({ push: ['tattoos', 'add'], value: { owner: w, item: id } })),
+      text: (x) => `${chars[w]}: tattoos added, ${x.length > 3 ? x.length : x.map((y) => y.label).join(', ')}${owned + x.length > Tt.seenMost || c.lookKits + x.length > Tt.kitsMost ? ' (more than any game save has held: they may not show)' : ''}` });
+    const mine = Object.entries(c.have).map(([id, hv]) => ({ id, hv, o: Tt.offer.find((o) => o.id === id), other: false }));
+    const theirs = Object.entries(c.otherHave).map(([id, hv]) => ({ id, hv, o: Tt.offer.find((o) => o.id === id), other: true }));
+    const state = (hv) => (hv.owned && hv.worn ? '' : hv.owned ? 'owned, in no look' : 'in a look, not owned');
+    const rm = [...mine, ...theirs].length ? K.pick({ key: `wd:tat:${w}:rm`, area: 'wardrobe', exp: true, cols: 230, all: 'Pick all',
+      items: [...mine, ...theirs].map(({ id, hv, o, other }) => ({ id, label: o ? name(o) : hv.name || `Tattoo ${id}`, sub: state(hv),
+        group: other ? `Not one ${chars[w]}’s parlours sell` : `${chars[w]}’s` })),
+      put: (ids) => ids.map((id) => ({ push: ['tattoos', 'remove'], value: { owner: w, item: id } })),
+      text: (x) => `${chars[w]}: tattoos taken off, ${x.length > 3 ? x.length : x.map((y) => y.label).join(', ')}` }) : `<p class="muted">${chars[w]} has no tattoos.</p>`;
+    return K.panel('Tattoos', `${chars[w]}: ${plural(owned, 'tattoo', 'tattoos')} of ${pool.length.toLocaleString()}`, `
+      <p class="faint">Any tattoo ${chars[w]}’s parlours sell, written the way the game writes a bought one: the inventory row and the tattoo in every look that carries ${her} tattoos${c.looks.length ? ` (${c.looks.length === 1 ? 'the base look' : `${c.looks.length} looks`})` : ''}. The game stores no body part for a tattoo, so they’re listed by name.</p>
+      ${K.note(`Keep it to a handful. No look in a game save has held more than ${Tt.seenMost} tattoos, or ${Tt.kitsMost} pieces in all (${chars[w]}’s base look has ${c.lookKits} now), and a player who put them all on at once saw none of them.`, 'warn')}
+      <h4 class="wp-h">Add</h4>${add}
+      <h4 class="wp-h">Take off</h4>${rm}`, { exp: true });
+  }
+
   // ---- Lucia's story hairstyles (storyhair.mjs, edits.storyHair.lucia {style, colour}); Fix has its look repair
   const HAIR = 'wd:hair:lucia';
   function queueHair(style) {
@@ -212,10 +246,11 @@
     if (!D.catalog) loadCatalog();
     return `${switcher()}${clothing()}${K.part(r, 'outfits', 'Saved outfits', outfits)}
       ${K.part(r, 'barber', 'Barber', barber)}
+      ${K.part(r, 'tattoos', 'Tattoos', tattoos)}
       <div class="cols wd-cols">${K.part(r, 'storyHair', 'Story hairstyles', storyHair)}${K.part(r, 'nails', 'Nails', nailsPanel)}</div>
       ${K.part(r, 'wardrobe', 'Take things out', removing)}
-      <p class="faint">Coming as the rest of Save Garage's wardrobe is ported: the outfit editor and tattoos.</p>`;
+      <p class="faint">Coming as the rest of Save Garage's wardrobe is ported: the outfit editor.</p>`;
   }
 
-  edArea({ id: 'wardrobe', name: 'Wardrobe', parts: ['items', 'outfits', 'wardrobe', 'barber', 'storyHair', 'nails'], render });
+  edArea({ id: 'wardrobe', name: 'Wardrobe', parts: ['items', 'outfits', 'wardrobe', 'barber', 'tattoos', 'storyHair', 'nails'], render });
 })();

@@ -44,7 +44,29 @@ Not ported from Save Garage, on purpose:
 
 - **3D views** of outfits and cars. Save Garage loads models exported from the game from its own website; Savit
   fetches nothing from anyone else's server. Merge Cars is here without them: Savit lists every car's parts by slot.
-- **PS5 and Xbox plumbing:** console pairing, decryption, cloud sync and the firewall helper. Savit is for PC saves.
+- **The online parts of PS5 and Xbox support:** GarlicSaves, PS5 pairing and Data Transfer, the Xbox cloud and the
+  firewall helper. The file side of it is here (below).
+
+## Saves from other platforms (experimental)
+
+Save Garage opens saves from a PS5, an Xbox and the PC ports, and writes them back for each. Savit has the same, as
+files on this computer: nothing is sent anywhere.
+
+- **Open one** (Settings, Saves from other platforms): a decrypted PS5 save (`SARC0003`, `memory.dat`), the encrypted
+  save file Garlic Manager gives from a jailbroken PS5, a GarlicSaves `chives.dat`, an Xbox `Save Game Data` or an
+  Xbox cloud-save download (its `reconstructed/` or `wgs/` folder), a VIctory export or a `7952987A` backup, as a file or
+  a zip. Savit lists the saves in it; **Add to the vault** makes each a checkpoint, and Restore puts it into any slot.
+  A save that came in its container keeps the game's own encrypted bytes: only the container's version, checksum and
+  integrity trailer change (PS5 and PC saves differ in nothing else). A decrypted save gets a header made for its slot.
+- **Export…** on a slot or a checkpoint makes a file for another platform: the PS5 save file for Garlic Manager (the
+  Autosave filled to its 2 MiB `memory.dat`), the decrypted save for tools that encrypt it for a PS5 again, the Xbox
+  blobs, or the slot's folder for VIctory, Whiplash or another PC port. Pick the slot it goes to there. Saves for a PS5
+  and the PC ports are dated now, so the game lists them as the newest.
+
+Savit reads zips itself, with Save Garage's checks: no name that could leave its folder, no links, no encrypted
+entries, nothing twice. A zip from Windows PowerShell 5's `Compress-Archive` joins folders with a backslash, which those
+checks refuse; zip the folder with File Explorer, 7-Zip or PowerShell 7 instead. None of this is tested on the
+platforms themselves by Savit, so keep the original of anything it replaces.
 
 ## Explore and compare
 

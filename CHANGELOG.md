@@ -8,6 +8,13 @@ Savit's versions, newest first. Each release on GitHub carries its section of th
   longer counted as experimental. The plates Save Garage hasn't seen the game keep (the placeholder plate, or a record
   the game sometimes saves as the placeholder) are marked Experimental with the reason, and a plate that ends in a blank
   says the game will show the car's registered plate instead.
+- **Saves from other platforms (experimental).** Save Garage's PS5, Xbox and PC-port support, the file side of it:
+  Settings opens a decrypted PS5 save, a Garlic Manager save file, a GarlicSaves chives.dat, Xbox blobs or a cloud-save
+  download, or a VIctory export or backup, and adds its saves to the vault as checkpoints. **Export…** on a slot or a
+  checkpoint writes a save for a PS5, an Xbox or another PC port. Saves that come in their container keep the game's
+  own encrypted bytes. Nothing goes online: GarlicSaves, PS5 pairing and the Xbox cloud stay Save Garage's.
+- **Large replies are compressed again.** A mangled pattern had stopped Savit from gzipping big API replies since
+  0.2.0.
 - **A real map for where you load in.** The World area's plot of dots is now Save Garage's picture of Leonida from
   above, with the game's county, town and area names (more of them as you zoom in). Drag to move, scroll or use the
   buttons to zoom, jump to the whole map or to where the player is, and click to drop a marker as before.

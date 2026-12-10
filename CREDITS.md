@@ -23,6 +23,11 @@ The World area's map of Leonida is Save Garage's: the picture from above and the
 `ui/map`) and the ground grid that gives a marker its height (`data/sg/ground.bin.gz`), which its tools made from map
 data derived from the game's files. Savit draws them in a flat map of its own; the 3D maps stay Save Garage's.
 
+Saves from other platforms (`lib/platforms.mjs`) is a port of Save Garage's `engine/platforms.py` and the parts of its
+`engine/xboxsave.py` that go with it, files only. Save Garage adapted parts of those from ViceHex by spk-c and from
+gta6-ps5-to-victory by [Noamb15](https://github.com/Noamb15/gta6-ps5-to-victory) (MIT); that licence's notice is
+carried in `lib/platforms.mjs`.
+
 ## Savit
 
 - The vault, background capture, exact restores (an LZ4 encoder that reproduces the game's output), the PC save

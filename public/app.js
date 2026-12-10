@@ -426,13 +426,13 @@ function viewSave() {
     const failed = Object.entries(d.checks).filter(([, v]) => !v).map(([k]) => k);
     sub = `${esc(label(d.slot))} (<span class="mono">${d.slot}</span>), saved ${esc(when(d.savedAt))}, ${pct(d.percent)} complete. Version v${d.version} on disk.`;
     chips = failed.length ? `<span class="chip bad-text">Checks failed: ${esc(failed.join(', '))}</span>` : '<span class="chip ok-text" title="Header checksum, integrity tag, padding, sizes and companion file all check out">Verified</span>';
-    acts = '<button id="cpNow">Checkpoint now</button>';
+    acts = `<button id="cpNow">Checkpoint now</button><button data-export="slot:${d.slot}">Export…</button>`;
   } else {
     const c = d.cp;
     sub = `Checkpoint #${c.id} of ${esc(label(c.slot))}, saved in game ${esc(when(c.savedAt))}, ${pct(c.percent)} complete.${Math.abs(c.takenAt / 1000 - c.savedAt) > 180 ? ` Copied into the vault ${esc(when(c.takenAt / 1000))}.` : ''}`;
     chips = `${srcChip(c.source)}${c.trashed ? ' <span class="chip bad-text">In the trash</span>' : ''}`;
     acts = `<button class="primary" data-restore="${c.id}" ${canWrite() ? '' : 'disabled title="Quit the game to the desktop first"'}>Restore…</button>
-      <button data-cmp="${c.id}">Compare with ${esc(label(c.slot))} now</button><button data-explore="cp:${c.id}">Explore</button>
+      <button data-cmp="${c.id}">Compare with ${esc(label(c.slot))} now</button><button data-explore="cp:${c.id}">Explore</button><button data-export="cp:${c.id}">Export…</button>
       <button data-note="${c.id}">${c.note ? 'Edit note' : 'Add note'}</button>${c.trashed ? `<button data-untrash="${c.id}">Take out of trash</button>` : `<button class="danger" data-trash="${c.id}">Move to trash</button>`}`;
   }
   const r = d.summary.relationship, ch = d.summary.characters;
@@ -465,8 +465,70 @@ document.addEventListener('click', (e) => {
   if (d.cmp) { const c = S.byId.get(Number(d.cmp)); return startCompare(`cp:${d.cmp}`, `slot:${c.slot}`); }
   if (d.cmpPrev) { const c = S.byId.get(Number(d.cmpPrev)), prev = previousOf(c); return prev ? startCompare(`cp:${prev.id}`, `cp:${c.id}`) : toast('This is the first checkpoint of its slot'); }
   if (d.explore) { S.ex.src = d.explore; S.ex.i = null; S.ex.json = null; S.tab = 'explorer'; setTabs(); return render(); }
+  if (d.export) return exportSave(d.export);
 });
 const previousOf = (c) => S.cps.filter((x) => x.slot === c.slot && !x.trashed && (x.savedAt < c.savedAt || (x.savedAt === c.savedAt && x.id < c.id))).sort((a, b) => b.savedAt - a.savedAt || b.id - a.id)[0];
+
+// ---- saves from other platforms (lib/platforms.mjs, experimental) ----
+const PLAT = { ps5: 'PS5', xbox: 'Xbox Series', victory: 'VIctory', whiplash: 'Whiplash', pcport: 'a PC port' };
+const PLAT_KIND = { jsav: 'a decrypted PS5 save', asav: 'a save file', slayer: 'a GarlicSaves chives.dat', 'xbox-zip': 'Xbox saves', profile: 'a VIctory export',
+  backup: 'a backup of the 7952987A folder', 'ps5-zip': 'a PS5 save folder', files: 'save files' };
+const slotName = (s) => (s === 'SARC0015' ? 'Autosave' : /^SARC\d{4}$/.test(s || '') ? `Manual ${Number(s.slice(4)) + 1}` : s || '?');
+function platList() {
+  const P = S.plat; if (!P) return '';
+  const i = P.info, head = `<p style="margin:10px 0 6px"><b>${esc(P.name)}</b>: ${esc(PLAT_KIND[i.kind] || 'not a save Savit knows')}${i.platform ? ` from ${esc(PLAT[i.platform] || i.platform)}` : ''}${i.saves.length ? `, ${plural(i.saves.length, 'save', 'saves')}` : ''}.</p>`;
+  if (!i.saves.length) return `${head}<p class="bad-text">${esc(i.whyText || 'No GTA VI story saves in it.')}</p>`;
+  const rows = i.saves.map((s) => {
+    const cp = P.added[s.id], act = cp ? `<button class="small" data-open="${cp}">Open checkpoint #${cp}</button>`
+      : s.supported ? `<button class="small primary" data-plat-add="${s.id}">Add to the vault</button>` : `<span class="bad-text">${esc(s.whyText || "Can't be opened")}</span>`;
+    return `<tr><td>${esc(slotName(s.slot))} <span class="faint mono">${esc(s.slot || '')}</span></td><td>${esc(s.title || '—')}</td><td>${s.time ? esc(when(s.time)) : '—'}</td><td>${s.percent == null ? '—' : pct(s.percent)}</td><td>${act}</td></tr>`;
+  }).join('');
+  return `${head}<table class="plat-saves"><thead><tr><th>Slot there</th><th>Title</th><th>Saved</th><th>Complete</th><th></th></tr></thead><tbody>${rows}</tbody></table>`;
+}
+document.addEventListener('change', (e) => {
+  if (e.target.id !== 'platFile' || !e.target.files[0]) return;
+  const f = e.target.files[0];
+  run('Open', async () => {
+    const buf = await f.arrayBuffer(), r = await fetch(`/api/platform/inspect?name=${encodeURIComponent(f.name)}`, { method: 'POST', headers: { 'x-vi': '1', 'content-type': 'application/octet-stream' }, body: buf });
+    const info = await r.json(); if (!r.ok) throw new Error(info.error || r.statusText);
+    S.plat = { name: f.name, buf, info, added: {} };
+    $('#platOut').innerHTML = platList();
+  });
+});
+document.addEventListener('click', (e) => {
+  const t = e.target.closest('[data-plat-add]'); if (!t || !S.plat) return;
+  const P = S.plat, id = Number(t.dataset.platAdd);
+  run('Add to the vault', async () => {
+    const r = await fetch(`/api/platform/import?name=${encodeURIComponent(P.name)}&id=${id}`, { method: 'POST', headers: { 'x-vi': '1', 'content-type': 'application/octet-stream' }, body: P.buf });
+    const j = await r.json(); if (!r.ok) throw new Error(j.error || r.statusText);
+    P.added[id] = j.checkpoint.id;
+    $('#platOut').innerHTML = platList();
+    toast(j.checkpoint.existing ? `Already in the vault as checkpoint #${j.checkpoint.id}` : `Added to the vault as checkpoint #${j.checkpoint.id}${j.made ? ', with a header made for it' : ''}. Restore puts it into a slot.`);
+  });
+});
+// A save written for another platform: made here and downloaded, nothing sent anywhere.
+const PLAT_TARGETS = [
+  ['ps5', 'PS5, for Garlic Manager', 'The file a PS5 keeps in its save image (SARC0003, or memory.dat for the Autosave), encrypted the way the game writes it, to put in place with Garlic Manager on a jailbroken PS5.'],
+  ['ps5-file', 'PS5, decrypted', 'The save itself, for tools that encrypt it for a PS5 again, such as GarlicSaves or Save Garage.'],
+  ['xbox', 'Xbox Series', 'The Save Game Data and Save Game Header the Xbox build keeps, in a zip.'],
+  ['pc-folder', 'VIctory, Whiplash or another PC port', 'The slot\'s folder with a newer version, in a zip: with the game closed, copy its 7952987A folder into the game\'s data folder.'],
+];
+function exportSave(src) {
+  const slot = src.startsWith('slot:') ? src.slice(5) : S.byId.get(Number(src.slice(3)))?.slot, what = src.startsWith('slot:') ? label(slot) : `checkpoint #${src.slice(3)}`;
+  return run('Export', async () => {
+    const opts = PLAT_TARGETS.map(([v, t, d], i) => `<label class="folder"><input type="radio" name="to" value="${v}" ${i ? '' : 'checked'}><span><b>${esc(t)}</b><small>${esc(d)}</small></span></label>`).join('');
+    const slots = Array.from({ length: 16 }, (_, i) => `SARC${String(i).padStart(4, '0')}`).map((s) => `<option value="${s}" ${s === slot ? 'selected' : ''}>${esc(slotName(s))} (${s})</option>`).join('');
+    const v = await ask(`Export ${what} for another platform`, `<p class="muted" style="margin-top:0"><span class="pill-exp">Experimental</span> Made on this computer as a file to download; nothing is sent anywhere. Savit hasn't tested these on the platforms themselves: keep a copy of the save it replaces there.</p>${opts}
+      <label class="folder"><span><b>The slot it goes to there</b><select name="slot" style="margin-top:4px">${slots}</select></span></label>`, 'Download');
+    if (!v) return;
+    const r = await fetch(`/api/platform/export?src=${encodeURIComponent(src)}&to=${encodeURIComponent(v.to)}&slot=${encodeURIComponent(v.slot)}`);
+    if (!r.ok) { const j = await r.json().catch(() => ({})); throw new Error(j.error || r.statusText); }
+    const name = (/filename="([^"]+)"/.exec(r.headers.get('content-disposition') || '') || [])[1] || 'save', url = URL.createObjectURL(await r.blob());
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+    toast(`Made ${name}`);
+  });
+}
 
 // ---- actions ----
 function checkpointNow() {
@@ -674,7 +736,7 @@ function paintSide() {
     <div class="acts">
       ${c.trashed ? `<button class="primary" data-untrash="${c.id}">Take out of trash</button>` : `<button class="primary" data-restore="${c.id}" ${canWrite() ? '' : 'disabled title="Quit the game to the desktop first"'}>Restore…</button>`}
       <button data-open="${c.id}">Open</button><button data-cmp-prev="${c.id}" ${prev ? '' : 'disabled'}>What changed</button>
-      <button data-explore="cp:${c.id}">Explore</button><button data-note="${c.id}">${c.note ? 'Edit note' : 'Add note'}</button>
+      <button data-explore="cp:${c.id}">Explore</button><button data-export="cp:${c.id}">Export…</button><button data-note="${c.id}">${c.note ? 'Edit note' : 'Add note'}</button>
       ${c.trashed ? '' : `<button class="danger" data-trash="${c.id}">Trash</button>`}</div>
     <div class="figs" style="margin-top:6px">
       <div class="fig money"><span>Jason's wallet</span><b>${money(j.cash)}</b></div><div class="fig money"><span>Lucia's wallet</span><b>${money(l.cash)}</b></div>
@@ -851,6 +913,11 @@ function viewSettings() {
     <div class="panel"><h3>Import saves</h3>
       <p>Adds every story save under a folder: old backups, another loader's saves, or loose files. Saves already in the vault are skipped.</p>
       <form class="row" id="importForm"><input id="importDir" style="width:520px" placeholder="C:\\path\\to\\backups"><button type="submit" class="primary">Import</button></form></div>
+    <div class="panel" id="platPanel"><h3>Saves from other platforms <span class="pill-exp" title="Save Garage marks it experimental, and Savit hasn't tested it on those platforms: keep the original">Experimental</span></h3>
+      <p>Open a save from a PS5, an Xbox, VIctory, Whiplash or another PC port: a decrypted PS5 save (SARC0003, memory.dat), a PS5 save file from Garlic Manager, a GarlicSaves chives.dat, an Xbox Save Game Data or a cloud-save download, or a VIctory export or 7952987A backup, zipped or not. Its saves go into the vault as checkpoints, and Restore puts one into any slot. To send a save the other way, use Export… on a slot or a checkpoint.</p>
+      <p class="muted">The file is read by Savit on this computer and goes nowhere else.</p>
+      <div class="row"><input type="file" id="platFile" aria-label="A save file or zip from another platform"></div>
+      <div id="platOut">${platList()}</div></div>
     <div class="panel"><h3>About</h3>
       <p>Savit ${esc(s.version)}. Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>): a modified version, not made or supported by NotHGM.</p>
       <div class="row"><button data-go="credits">Credits</button><a href="https://github.com/matthax/savit" target="_blank" rel="noopener">github.com/matthax/savit</a></div></div>

@@ -44,6 +44,7 @@ you sign in to Windows. [Running it](docs/RUNNING.md) has the details and the co
 | **Keeps every save** | The game keeps only the newest version of each slot. Savit copies every version as it's written, shows your playthrough as a strip of checkpoints by play session, and puts any of them back, byte for byte. |
 | **Edits anything in it** | Money, Character, Weapons and ammo, Wardrobe, Garage, Completion, World, Stats, Save data and Fix. Changes wait in a queue; Review shows what they'll do before anything is written, and Undo puts the save back. |
 | **Explores and compares** | Every section of a save as a JSON tree, and any two saves or checkpoints side by side, field by field. |
+| **Takes saves across platforms** | Opens a save from a PS5, an Xbox or another PC port into the vault, and exports any save for them, as files on your computer. Experimental. |
 
 Everything in each area, and what was left out of Save Garage on purpose: [Features](docs/FEATURES.md).
 

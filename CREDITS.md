@@ -1,0 +1,28 @@
+# Credits
+
+**Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)**
+
+Savit's save editing is a port of [Save Garage](https://github.com/NotHGM/save-garage)'s engine to JavaScript. What
+the save holds, where, and what the game accepts was worked out by NotHGM and the Save Garage community: the
+research, the reference saves, the recipes and the tests on real consoles are theirs. Their own credits, unchanged,
+are in [CREDITS-save-garage.md](CREDITS-save-garage.md); everyone named there is part of what Savit can do.
+
+Savit is a modified version of Save Garage, not the official one, and NotHGM doesn't make, check or support it.
+Please don't take Savit's problems to Save Garage: open an issue here instead.
+
+Save Garage itself started from, and includes, work by others under the same licence: gta6-save-editor by
+CoreyLyu76 (the money editor), GarlicTransfer by earthonion, GTA-VI-61-CheatCodes-Unlocker by EizoVoid (the cheat
+mapping, in `data/sg/cheatdata.json`), ViceHex by spk-c, and gta6-ps5-to-victory by Noamb15 (MIT). The parts of those
+that Savit carries came through Save Garage's engine; see its NOTICE (included in Savit's [NOTICE](NOTICE)).
+
+## Savit
+
+- The vault, background capture, exact restores (an LZ4 encoder that reproduces the game's output), the PC save
+  container (ASAV) and the web app.
+- Built with Node.js and nothing else: `node:sqlite`, `node:zlib` (zstd) and `node:http`.
+
+## Licence
+
+GNU General Public License version 3, with the additional terms in [NOTICE](NOTICE) for the material from Save
+Garage. Grand Theft Auto VI is a trademark of Take-Two Interactive; Savit is a fan-made tool, not made, approved or
+endorsed by Rockstar Games or Take-Two Interactive.

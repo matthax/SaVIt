@@ -1,0 +1,49 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Tests (Node ${{ matrix.node }}, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+        node: ['22', '26']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Engine tests (synthetic saves; the real-save checks skip here)
+        run: node --test "test/sg/*.test.mjs"
+      - name: Money tests
+        run: node test/money.mjs
+      - name: Every module and data table loads
+        run: node server.mjs --selftest
+
+  exe:
+    name: Build and test savit.exe
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+      - name: Build
+        run: node scripts/build-exe.mjs
+      - name: Smoke test
+        run: node scripts/smoke-exe.mjs dist/savit.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: savit-exe-${{ github.sha }}
+          path: dist/savit.exe
+          retention-days: 7

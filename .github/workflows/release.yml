@@ -1,0 +1,82 @@
+name: Release
+
+# Push a tag vX.Y.Z (scripts/release.mjs makes the commit and the tag) and this builds Savit for Windows, tests the
+# executable, and publishes a GitHub release with:
+#   Savit-X.Y.Z-windows-x64.exe   one file, Node included: download and double-click
+#   Savit-X.Y.Z-node.zip          the app for people who have Node 22.15+ (start.cmd)
+#   SHA256SUMS.txt                checksums of both
+# The release notes are the version's section of CHANGELOG.md.
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to (re)build, e.g. v0.5.0'
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '26'
+
+      - name: Version matches the tag
+        id: v
+        run: |
+          $tag = '${{ github.event.inputs.tag || github.ref_name }}'
+          $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ($tag -ne "v$ver") { throw "tag $tag but package.json says $ver" }
+          "version=$ver" >> $env:GITHUB_OUTPUT
+          "tag=$tag" >> $env:GITHUB_OUTPUT
+
+      - name: Tests
+        run: |
+          node --test "test/sg/*.test.mjs"
+          if ($LASTEXITCODE) { exit 1 }
+          node test/money.mjs
+          if ($LASTEXITCODE) { exit 1 }
+
+      - name: Build savit.exe
+        run: node scripts/build-exe.mjs
+
+      - name: Smoke test savit.exe
+        run: node scripts/smoke-exe.mjs dist/savit.exe
+
+      - name: Package
+        run: |
+          $v = '${{ steps.v.outputs.version }}'
+          New-Item -ItemType Directory -Force out | Out-Null
+          Copy-Item dist/savit.exe "out/Savit-$v-windows-x64.exe"
+          $stage = "stage/savit-$v"
+          New-Item -ItemType Directory -Force $stage | Out-Null
+          Copy-Item -Recurse server.mjs, start.cmd, package.json, README.md, CHANGELOG.md, LICENSE, NOTICE, CREDITS.md, CREDITS-save-garage.md, lib, public, data $stage
+          Compress-Archive -Path $stage -DestinationPath "out/Savit-$v-node.zip"
+          Get-ChildItem out -File | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content out/SHA256SUMS.txt
+          node scripts/release-notes.mjs $v > notes.md
+          Get-Content out/SHA256SUMS.txt
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = '${{ steps.v.outputs.tag }}'
+          $files = (Get-ChildItem out -File).FullName
+          $extra = @()
+          if ('${{ steps.v.outputs.version }}' -match '-') { $extra += '--prerelease' }
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) { gh release upload $tag @files --clobber }
+          else { gh release create $tag @files --title "Savit ${{ steps.v.outputs.version }}" --notes-file notes.md @extra }
+          if ($LASTEXITCODE) { exit 1 }

@@ -1,20 +1,44 @@
 {
   "name": "savit",
   "version": "0.4.0",
-  "description": "Savit: a save manager for GTA VI on PC under larp. A compact vault of every save, exact restores, save editing, a local web UI.",
-  "license": "GPL-3.0-or-later",
+  "description": "Savit: a save manager and editor for GTA VI on PC. A compact vault of every save, exact restores, and the whole Save Garage editor in a local web app.",
+  "license": "GPL-3.0-only",
   "private": true,
   "type": "module",
   "main": "server.mjs",
-  "bin": { "savit": "server.mjs" },
-  "engines": { "node": ">=22.15.0" },
+  "bin": {
+    "savit": "server.mjs"
+  },
+  "engines": {
+    "node": ">=22.15.0"
+  },
   "scripts": {
     "start": "node server.mjs --open",
     "background": "node server.mjs --daemon --open",
+    "test": "node --test \"test/sg/*.test.mjs\" && node test/money.mjs && node server.mjs --selftest",
+    "test:sg": "node --test \"test/sg/*.test.mjs\"",
+    "test:money": "node test/money.mjs",
     "test:self": "node test/selftest.mjs",
     "test:edits": "node test/edits.mjs",
     "test:vault": "node test/vault.mjs",
-    "test:money": "node test/money.mjs"
+    "build:exe": "node scripts/build-exe.mjs",
+    "smoke:exe": "node scripts/smoke-exe.mjs",
+    "release": "node scripts/release.mjs"
   },
-  "files": ["server.mjs", "start.cmd", "lib", "public", "data", "README.md"]
+  "files": [
+    "server.mjs",
+    "start.cmd",
+    "lib",
+    "public",
+    "data",
+    "README.md",
+    "LICENSE",
+    "NOTICE",
+    "CREDITS.md",
+    "CREDITS-save-garage.md"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/matthax/savit.git"
+  }
 }

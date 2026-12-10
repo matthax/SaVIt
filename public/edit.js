@@ -45,13 +45,15 @@ function buildEdits(slot = S.sel.slot) { const e = {}; for (const x of pend(slot
 // The areas, in the order the tab shows them. public/areas/*.js replace an area's parts and render with edArea().
 const AREAS = [
   { id: 'money', name: 'Money', parts: ['money'], render: areaMoney },
-  { id: 'character', name: 'Character', parts: ['player', 'levels', 'growth'], render: areaCharacter },
+  { id: 'character', name: 'Character', parts: ['player', 'levels', 'growth'], render: (r) => areaParts(r, { player: 'Lucia and Jason' }) },
   { id: 'weapons', name: 'Weapons and ammo', parts: ['guns', 'ammo', 'consumables', 'gunGear'], render: areaWeapons },
   { id: 'wardrobe', name: 'Wardrobe', parts: ['items', 'outfits'], render: areaWardrobe },
   { id: 'garage', name: 'Garage', parts: ['garage'], render: areaGarage },
   { id: 'completion', name: 'Completion', parts: ['completion', 'gyms'], render: areaCompletion },
   { id: 'world', name: 'World', parts: ['world', 'fog', 'teleport', 'radio', 'contacts'], render: areaWorld },
   { id: 'stats', name: 'Stats', parts: ['stats'], render: areaStats },
+  { id: 'data', name: 'Save data', parts: ['savedata'], render: (r) => areaParts(r, { savedata: 'Save data' }) },
+  { id: 'fix', name: 'Fix', parts: ['fixInventory', 'lookRepair', 'storyFixes'], render: (r) => areaParts(r, { fixInventory: 'Inventory repair', lookRepair: 'Look repair', storyFixes: 'Story fixes' }) },
 ];
 const areaOf = (id) => AREAS.find((a) => a.id === id) || AREAS[0];
 function edArea(def) { const i = AREAS.findIndex((a) => a.id === def.id); if (i >= 0) AREAS[i] = { ...AREAS[i], ...def }; else AREAS.push(def); }
@@ -154,83 +156,6 @@ function onMoney(el) {
   paintArea();
 }
 
-// ---- Character: Savit's own edits until the Save Garage player modules land ----
-function areaCharacter(r) {
-  const d = S.detail;
-  if (!d || d.kind !== 'slot' || d.slot !== S.sel.slot || !d.summary) { if (!d) loadDetail().then(paintArea); return '<p class="muted">Reading the save…</p>'; }
-  const ch = d.summary.characters, rel = d.summary.relationship, L = d.summary.limits || { skill: 99, meter: 100, profileLevel: 3 };
-  const who = (k) => {
-    const c = ch[k], q = (n) => queued(`char:${k}:${n}`);
-    const profOpts = [['4', 'Professional, +4'], ['-25', 'Hardened, −25'], ['-42', 'Psycho, −42'], ['-100', 'Lowest, −100']];
-    const pq = q('profile'), lq = q('profileLevel'), sq = q('skills'), mq = q('meter');
-    return `<section class="panel who-card"><h3>${esc(c.name)}<small>${c.profile === null ? 'no criminal profile yet' : `criminal profile ${c.profile.toFixed(1)}`}</small></h3>
-      ${scale(pq ? pq.val : c.profile)}
-      <div class="row"><label class="row">Criminal profile <select data-char="${k}:profile">
-        <option value="">Keep ${c.profile === null ? '' : `(${c.profile.toFixed(1)})`}</option>${profOpts.map(([v, t]) => `<option value="${v}" ${pq && String(pq.val) === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
-      <div class="row"><label class="row">Breaking points <select data-char="${k}:profileLevel"><option value="">Keep (${c.profileLevel ?? '—'})</option>
-        ${[0, 1, 2, 3].filter((n) => n <= L.profileLevel).map((n) => `<option value="${n}" ${lq && lq.val === n ? 'selected' : ''}>${n}${n === 0 ? ', no hold' : ''}</option>`).join('')}</select></label></div>
-      <div class="skillbars">${c.skills.map((s) => {
-        const to = sq?.val?.[s.slot] ?? s.value;
-        return `<label class="sk"><span>Skill ${s.slot}</span><input type="range" min="${s.value}" max="${L.skill}" value="${to}" data-skill2="${k}:${s.slot}" ${s.value >= L.skill ? 'disabled' : ''}><b>${to}</b></label>`;
-      }).join('')}</div>
-      <div class="row"><button class="small" data-skills-max="${k}">All skills to ${L.skill}</button>
-        <label class="check"><input type="checkbox" data-meter="${k}" ${mq ? 'checked' : ''} ${c.meter >= L.meter ? 'disabled' : ''}> Fill the special meter (${c.meter ?? '—'} of ${L.meter})</label></div>
-      <p class="faint">Skills only go up, as in Save Garage. The game's own names for them aren't known yet, so they're numbered by their slot.</p></section>`;
-  };
-  const rq = queued('char:relationship');
-  const relHtml = !rel ? '' : `<section class="panel"><h3>Relationship<small>Jason and Lucia</small></h3>
-    ${rel.disabled || rel.locked ? `<p class="muted">${rel.locked ? 'The story has locked the relationship at this point' : 'The relationship is switched off at this point in the story'} (value ${rel.value}).</p>`
-      : `<div class="row"><label class="row">Value <input type="number" min="${rel.lowerCap}" max="${rel.cap}" step="1" value="${rq?.kind === 'set' ? rq.val : rel.value}" data-rel="1"></label><span class="faint">${rel.lowerCap} to ${rel.cap} at this point in the story</span></div>`}
-    <label class="check"><input type="checkbox" data-relforce="1" ${rq?.kind === 'force' ? 'checked' : ''}> Override: ${rel.locked ? 'unlock it, ' : ''}set it to ${rel.cap} and level ${L.relForceLevel || 4} ${expPill('The game may set it back when the save loads')}</label></section>`;
-  return `<div class="cols">${who('jason')}${who('lucia')}</div><div class="cols">${relHtml}</div>`;
-}
-function onChar(el) {
-  const d = S.detail, ch = d.summary.characters, L = d.summary.limits || { skill: 99, meter: 100 };
-  if (el.dataset.char) {
-    const [k, what] = el.dataset.char.split(':'), key = `char:${k}:${what}`, c = ch[k];
-    if (el.value === '') return dequeue(key), paintArea();
-    const v = Number(el.value);
-    if (what === 'profile') {
-      if (v === c.profile) return dequeue(key), paintArea();
-      enqueue(key, { area: 'character', label: `${c.name}'s criminal profile: ${c.profile ?? '—'} to ${v}`, val: v, edit: { push: ['savit'], value: { type: 'profile', character: k, score: v } } });
-    } else {
-      if (v === c.profileLevel) return dequeue(key), paintArea();
-      enqueue(key, { area: 'character', label: `${c.name}'s breaking points: ${c.profileLevel} to ${v}`, val: v, edit: { push: ['savit'], value: { type: 'profileLevel', character: k, level: v } } });
-    }
-    return paintArea();
-  }
-  if (el.dataset.meter) {
-    const k = el.dataset.meter, c = ch[k], key = `char:${k}:meter`;
-    if (!el.checked) return dequeue(key);
-    return enqueue(key, { area: 'character', label: `${c.name}'s special meter: ${c.meter} to ${L.meter}`, val: L.meter, edit: { push: ['savit'], value: { type: 'meter', character: k, value: L.meter } } });
-  }
-  if (el.dataset.skill2) {
-    const [k, slot] = el.dataset.skill2.split(':'); el.nextElementSibling.textContent = el.value;
-    setSkills(k, { ...(queued(`char:${k}:skills`)?.val || {}), [slot]: Number(el.value) });
-  }
-  if (el.dataset.rel || el.dataset.relforce) {
-    const rel = d.summary.relationship, key = 'char:relationship';
-    if (el.dataset.relforce) {
-      if (!el.checked) return dequeue(key), paintArea();
-      enqueue(key, { area: 'character', kind: 'force', exp: true, label: `Relationship override: ${rel.value} to ${rel.cap}, level ${rel.level} to ${L.relForceLevel || 4}${rel.locked ? ', unlocked' : ''}`, edit: { push: ['savit'], value: { type: 'relationshipForce' } } });
-      return paintArea();
-    }
-    const v = Math.round(Number(el.value));
-    if (!Number.isFinite(v) || v === rel.value) return dequeue(key);
-    if (v < rel.lowerCap || v > rel.cap) { toast(`The relationship goes from ${rel.lowerCap} to ${rel.cap} at this point`, { err: true }); el.value = rel.value; return; }
-    enqueue(key, { area: 'character', kind: 'set', val: v, label: `Relationship: ${rel.value} to ${v}`, edit: { push: ['savit'], value: { type: 'relationship', value: v } } });
-    paintArea();
-  }
-}
-function setSkills(k, want) {
-  const c = S.detail.summary.characters[k], key = `char:${k}:skills`;
-  const up = c.skills.filter((s) => want[s.slot] !== undefined && want[s.slot] > s.value);
-  if (!up.length) return dequeue(key);
-  const val = Object.fromEntries(up.map((s) => [s.slot, want[s.slot]]));
-  enqueue(key, { area: 'character', val, label: up.length > 3 ? `${c.name}'s skills: ${up.length} raised` : `${c.name}'s ${up.map((s) => `skill ${s.slot} ${s.value} to ${val[s.slot]}`).join(', ')}`,
-    edit: up.map((s) => ({ push: ['savit'], value: { type: 'skill', character: k, slot: s.slot, value: val[s.slot] } })) });
-}
-
 // ---- Completion ----
 function areaCompletion(r) {
   return `${gymsPanel(r.gyms)}${bad(r.completion) ? partNote('The 100% checklist', r.completion) : genericPanel('The 100% checklist', r.completion)}`;
@@ -293,14 +218,11 @@ document.addEventListener('click', (e) => {
   if (t.id === 'edClear') { clearQueue(); paintBar(); paintAreaCounts(); paintArea(); return; }
   if (t.id === 'edApply') return edApply();
   if (d.moneyMax) { const el = t.parentElement.querySelector('[data-money]'); el.value = JSON.parse(el.dataset.money).max; onMoney(el); return; }
-  if (d.skillsMax) { const k = d.skillsMax, top = S.detail.summary.limits?.skill ?? 99; setSkills(k, Object.fromEntries(S.detail.summary.characters[k].skills.map((s) => [s.slot, top]))); paintArea(); return; }
 });
 document.addEventListener('change', (e) => {
   const el = e.target; if (!el.closest?.('.ed')) return;
   if (el.dataset.money) return onMoney(el);
-  if (el.dataset.char || el.dataset.meter || el.dataset.skill2 || el.dataset.rel || el.dataset.relforce) return onChar(el);
 });
-document.addEventListener('input', (e) => { const el = e.target; if (el.dataset?.skill2 && el.nextElementSibling) el.nextElementSibling.textContent = el.value; });
 document.addEventListener('toggle', (e) => { if (e.target.classList?.contains('ed-list')) ED.open.bar = e.target.open; }, true);
 
 // ---- credits ----

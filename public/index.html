@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <title>VI Save Manager</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="#" id="home"><img src="icon.svg" alt="" width="26" height="26"><span>VI Save Manager</span></a>
+    <div id="status" class="status" aria-live="polite"></div>
+  </header>
+
+  <section class="strip" aria-label="Your playthrough: every checkpoint by session. Click one to open it.">
+    <canvas id="strip"></canvas>
+    <div id="stripTip" class="strip-tip" hidden></div>
+    <p id="stripEmpty" class="strip-empty" hidden></p>
+  </section>
+
+  <div class="body">
+    <aside class="slots" aria-label="Save slots">
+      <div class="slots-head"><h2>Slots</h2><span>15 manual and the autosave</span></div>
+      <div id="slots" class="slot-list"></div>
+    </aside>
+    <main>
+      <nav class="tabs" id="tabs" role="tablist">
+        <button role="tab" data-tab="save">Save</button>
+        <button role="tab" data-tab="history">History</button>
+        <button role="tab" data-tab="explorer">Explorer</button>
+        <button role="tab" data-tab="compare">Compare</button>
+        <button role="tab" data-tab="settings">Settings</button>
+      </nav>
+      <section id="view" class="view"></section>
+    </main>
+  </div>
+
+  <div id="modal" class="modal" hidden><div class="box" id="modalBox" role="dialog" aria-modal="true"></div></div>
+  <div id="toast" class="toast" role="status" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "name": "vi-save-manager",
+  "version": "0.2.0",
+  "description": "Checkpoints and inspects GTA VI story saves under larp: a compact vault of every save, exact restores, a local web UI.",
+  "license": "GPL-3.0-or-later",
+  "private": true,
+  "type": "module",
+  "main": "server.mjs",
+  "bin": { "vi-save-manager": "server.mjs" },
+  "engines": { "node": ">=22.15.0" },
+  "scripts": {
+    "start": "node server.mjs --open",
+    "background": "node server.mjs --daemon --open",
+    "test:self": "node test/selftest.mjs",
+    "test:edits": "node test/edits.mjs",
+    "test:vault": "node test/vault.mjs"
+  },
+  "files": ["server.mjs", "start.cmd", "lib", "public", "data", "README.md"]
+}

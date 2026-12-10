@@ -51,7 +51,7 @@ const AREAS = [
   { id: 'garage', name: 'Garage', parts: ['garage'], render: areaGarage },
   { id: 'completion', name: 'Completion', parts: ['completion', 'gyms'], render: areaCompletion },
   { id: 'world', name: 'World', parts: ['world', 'fog', 'teleport', 'radio', 'contacts'], render: areaWorld },
-  { id: 'stats', name: 'Stats', parts: ['stats'], render: areaStats },
+  { id: 'stats', name: 'Stats', parts: ['stats'], render: (r) => areaParts(r, { stats: 'Stats' }) },
   { id: 'data', name: 'Save data', parts: ['savedata'], render: (r) => areaParts(r, { savedata: 'Save data' }) },
   { id: 'fix', name: 'Fix', parts: ['fixInventory', 'lookRepair', 'storyFixes'], render: (r) => areaParts(r, { fixInventory: 'Inventory repair', lookRepair: 'Look repair', storyFixes: 'Story fixes' }) },
 ];
@@ -180,14 +180,14 @@ function areaWeapons(r) { return areaParts(r, { guns: 'Weapons', ammo: 'Ammo', c
 function areaWardrobe(r) { return areaParts(r, { items: 'Wardrobe and gear', outfits: 'Saved outfits' }); }
 function areaGarage(r) { return areaParts(r, { garage: 'Garage' }); }
 function areaWorld(r) { return areaParts(r, { world: 'Time, health and armour', fog: 'Map', teleport: 'Where you load in', radio: 'Radio', contacts: 'Phone contacts' }); }
-function areaStats(r) { return areaParts(r, { stats: 'Stats' }); }
 
 // ---- review and apply ----
+const LOG_WHAT = { stat_total: 'The game-wide total, Lucia plus Jason', stat: 'A stat' };
 function logHtml(log) {
   const ft = (v) => (v === undefined || v === null || v === '' ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v));
   return `<ul class="log">${log.map((x) => {
     const from = ft(x.from), to = ft(x.to);
-    return `<li>${esc(x.label || x.what)}${from || to ? ` <span class="faint">${esc(from)}${from && to ? ' to ' : ''}${esc(to)}</span>` : ''}${x.experimental ? ' <em class="exp">experimental</em>' : ''}</li>`;
+    return `<li>${esc(x.label || LOG_WHAT[x.what] || x.what)}${from || to ? ` <span class="faint">${esc(from)}${from && to ? ' to ' : ''}${esc(to)}</span>` : ''}${x.experimental ? ' <em class="exp">experimental</em>' : ''}</li>`;
   }).join('')}</ul>`;
 }
 async function edApply() {

@@ -1,0 +1,37 @@
+name: Something went wrong
+description: An error, a save that didn't load, an edit that didn't stick, or a page that looks broken.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Please don't attach save files or vault.db. If a save is needed, it will be asked for privately.
+  - type: input
+    id: version
+    attributes:
+      label: Savit version
+      description: Settings shows it, or run `savit.exe --version`.
+      placeholder: "0.5.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: how
+    attributes:
+      label: How do you run Savit?
+      options:
+        - savit.exe
+        - The Node zip or a clone, with start.cmd or node server.mjs
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead. Copy any error message as text.
+    validations:
+      required: true
+  - type: textarea
+    id: edit
+    attributes:
+      label: For an edit
+      description: The changes in the queue when you applied, and whether you loaded the save in the game afterwards.

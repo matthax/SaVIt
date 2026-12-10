@@ -821,6 +821,9 @@ function viewSettings() {
     <div class="panel"><h3>Import saves</h3>
       <p>Adds every story save under a folder: old backups, another loader's saves, or loose files. Saves already in the vault are skipped.</p>
       <form class="row" id="importForm"><input id="importDir" style="width:520px" placeholder="C:\\path\\to\\backups"><button type="submit" class="primary">Import</button></form></div>
+    <div class="panel"><h3>About</h3>
+      <p>Savit ${esc(s.version)}. Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>): a modified version, not made or supported by NotHGM.</p>
+      <div class="row"><button data-go="credits">Credits</button><a href="https://github.com/matthax/savit" target="_blank" rel="noopener">github.com/matthax/savit</a></div></div>
   </div>`;
 }
 document.addEventListener('change', (e) => {

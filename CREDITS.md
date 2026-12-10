@@ -20,6 +20,7 @@ that Savit carries came through Save Garage's engine; see its NOTICE (included i
 - The vault, background capture, exact restores (an LZ4 encoder that reproduces the game's output), the PC save
   container (ASAV) and the web app.
 - Built with Node.js and nothing else: `node:sqlite`, `node:zlib` (zstd) and `node:http`.
+- The slot files and their companion layout: ViceHex. Research into the PC save format: Neon Tide.
 
 ## Licence
 

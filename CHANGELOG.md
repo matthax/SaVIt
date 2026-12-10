@@ -4,9 +4,31 @@ Savit's versions, newest first. Each release on GitHub carries its section of th
 
 ## Unreleased
 
-- The save editing engine of Save Garage, ported to JavaScript (`lib/sg`), so Savit edits what Save Garage edits.
-- `savit.exe`: Savit in one file, Node included, built by the release workflow.
-- `--version` and `--selftest`.
+## 0.5.0
+
+Savit now edits what Save Garage edits. Its engine is ported to JavaScript in `lib/sg`, one module per Python module.
+Features Save Garage calls experimental are marked Experimental here too.
+
+- **`savit.exe`**: Savit in one file with Node included, for Windows without Node. Built by the release workflow,
+  with `SHA256SUMS.txt`. Also `--version` and `--selftest`.
+- **The Edit tab.** Changes wait in a queue that survives a restart. Review shows what the edit does, worked out on the
+  save, before anything is written, and the save is checkpointed first. Queued edits can be copied to other saves, and
+  Apply again finishes lines an older edit left short.
+- **Character**: the relationship, the criminal profile, skills and the special meter, as before, in the new tab.
+- **Weapons and ammo**: add guns (tested, untested, or copied from the other character), kits and parts, ammo counts
+  and the ammo types a character has none of.
+- **Wardrobe**: the Outfit editor (saved outfits piece by piece, share codes and files, your own photo of each slot),
+  ready-made looks, Wear by hash, the Barber, Tattoos, the nail salon and story hairstyles.
+- **Garage**: plates, upgrades, owners, a mod shop per parked car (parts from other cars too), police looks, replace a
+  car with another model, take a car out, and shared cars as codes and files.
+- **Completion**: the 100% checklist, collectibles, gang operations, hideout watches, optional tasks (read only) and
+  missed events.
+- **World**, **Stats** and **Save data** areas, and **Fix**: repair an inventory another tool damaged, looks, story
+  hair, story flags and social posts.
+- The page's address follows the view, so a link or a reload opens the same save and area.
+- A README with screenshots, a contributing guide, issue forms, and About in Settings.
+
+Not ported, on purpose: Save Garage's 3D views, Merge Cars, and its PS5 and Xbox plumbing.
 
 ## 0.4.0
 

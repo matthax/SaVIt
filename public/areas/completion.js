@@ -208,6 +208,39 @@
       i.canAdd ? K.check({ key: 'cp:heist:intel', area: 'completion', exp: true, label: 'Add the heist intel', text: 'Heist prep: intel added', put: () => ({ merge: ['completion', 'heistPrep'], value: { intel: true } }) }) : `<p class="faint">Intel ${i.have ? 'already in hand' : `can be added ${esc(why[i.why] || i.why || '')}`}.</p>`];
     return K.panel('Heist prep', Hp.heists.map((h) => `${h.name}: ${h.state.replace(/_/g, ' ')}`).join('; '), bits.join(''), { exp: true });
   }
+  // ---- missed events (socialposts.mjs): a time-limited side activity that can no longer be started. The 1010 collab
+  // comes back by marking its post read (tested in game); No Paws Clause by putting back what the save held before Chase
+  // was met (experimental); Bad Driver! is detected only. edits.completion.missedEvents {key: 'read' | 'delivered' | true}
+  const ME_HELP = { collab1010: 'A Chapter 3 side task: photograph five murals, enter the code 1010 at the garage behind Slator Towing, and win a one-off ’95 Grotti Cheetah and its garage.',
+    noPawsClause: 'A night-time encounter from Chapter 3 on: give Chase, a man in a fox costume, a ride away from the police on Miramar Drive in Crosstown. The reward is the Furry DW-9 or cash, and the Furverts’ hideout.',
+    badDriver: 'A Chapter 4 task: find Felipe at the bar in Millport before Power Play.' };
+  const ME_STATE = { not_reached: 'Not reached in this save yet.', opened: 'The post is already read in this save.', done: 'Done in this save.',
+    done_likely: 'Probably done in this save.', missed: 'Missed in this save.', open: 'Not missed: it can still turn up.', unknown: 'This save can’t tell yet.',
+    unopened: 'The post is in the save but hasn’t been opened yet.' };
+  const ME_DONE = { noPawsClause: 'Done in this save: Chase survived the encounter.' };
+  const ME_EXP = { noPawsClause: 'Re-offering puts back what the save held before you met Chase: the five flags the game wrote when the police killed him and the three records that mark the encounter as over are removed, and the one that waits for it is restored. The news article and the furry account’s post stay. The encounter may come back at night on Miramar Drive; whether it does, and whether the reward is given again, isn’t known yet.' };
+  function missed(M) {
+    if (M.problem) return K.panel('Missed events', '', K.note('The social media posts in this save aren’t laid out the way the game writes them, so nothing is offered.'));
+    const rows = M.events.map((ev) => {
+      const post = ev.kind === 'post', can = !!ev.canReoffer, exp = ev.status === 'experimental';
+      let body;
+      if (can && post) {
+        body = `<p>${esc(ev.state === 'missed' ? 'Missed: the post was never opened, and its chapter is over.' : ME_STATE[ev.state] || '')}</p>`
+          + K.select({ key: `cp:me:${ev.key}`, area: 'completion', label: 'Re-offer it', value: '', options: [['', 'Leave it'], ['read', 'Mark the post read (recommended)'], ['delivered', 'Deliver it to both characters, read']],
+            put: (v) => ({ set: ['completion', 'missedEvents', ev.key], value: v }), text: (_, v) => `Re-offer: ${ev.name} (${v === 'read' ? 'post marked read' : 'post delivered and read'})` });
+      } else if (can) {
+        body = `<p>${esc(ME_STATE.missed)}</p>` + K.check({ key: `cp:me:${ev.key}`, area: 'completion', exp, label: 'Re-offer this event', text: `Re-offer: ${ev.name}`,
+          put: () => ({ set: ['completion', 'missedEvents', ev.key], value: true }) }) + (ME_EXP[ev.key] ? `<p class="faint">${esc(ME_EXP[ev.key])}</p>` : '');
+      } else if (ev.state === 'missed') {
+        body = `<p>${esc(ME_STATE.missed)} ${ev.alreadyOn ? 'Re-offered already: the records that mark it as over are cleared.' : post || !exp ? 'There’s no way back from the save yet: what would re-arm it isn’t known.' : 'This part of the save isn’t laid out the way the game writes it, so it’s left alone.'}</p>`;
+      } else body = `<p class="muted">${esc((ev.state === 'done' && ME_DONE[ev.key]) || ME_STATE[ev.state] || ME_STATE.unknown)}</p>`;
+      const tag = can ? (ev.status === 'tested' ? ' <span class="pill ok" title="Tested in the game to the end">Tested</span>' : exp ? ` ${expPill()}` : '') : '';
+      return `<li class="cp-me" data-state="${esc(ev.state)}"><div class="cp-me-h"><b>${esc(ev.name)}</b>${tag}</div><small class="faint">${esc(ME_HELP[ev.key] || '')}</small>${body}</li>`;
+    }).join('');
+    const n = M.events.filter((e) => e.canReoffer).length;
+    return K.panel('Missed events', n ? `${n} can be re-offered` : 'Nothing to re-offer', `<p class="faint">Brings back a time-limited side activity that can no longer be started. Only the event’s own records change, not the murals, car or garage: you play it in the game. The 1010 method was found by eversi1ver on a GTA forum, and Kumima wrote up the steps.</p>
+      <ul class="cp-mes">${rows}</ul>`);
+  }
   function trophies(T) {
     const by = { platinum: 0, gold: 1, silver: 2, bronze: 3 };
     const rows = [...T.trophies].sort((a, b) => (b.settable - a.settable) || by[a.grade] - by[b.grade]).map((t) => {
@@ -228,9 +261,10 @@
       <div class="cols cp-cols">${part('activities', 'Meditation spots', meditation)}${part('challenges', 'Challenges', challenges)}</div>
       ${part('hoops', 'Basketball hoops', hoops)}
       <div class="cols cp-cols">${part('cheats', 'Cheats', cheats)}<div>${part('awards', 'Profile awards', awards)}${part('heistPrep', 'Heist prep', heist)}</div></div>
+      ${part('missedEvents', 'Missed events', missed)}
       ${part('trophies', 'Trophies', trophies)}`;
   }
 
   edArea({ id: 'completion', name: 'Completion', render,
-    parts: ['completion', 'stunts', 'robberies', 'fencing', 'activities', 'activities2', 'hoops', 'compendium', 'vehicleCompendium', 'challenges', 'cheats', 'awards', 'discovery', 'gyms', 'tasks', 'heistPrep', 'trophies'] });
+    parts: ['completion', 'stunts', 'robberies', 'fencing', 'activities', 'activities2', 'hoops', 'compendium', 'vehicleCompendium', 'challenges', 'cheats', 'awards', 'discovery', 'gyms', 'tasks', 'heistPrep', 'missedEvents', 'trophies'] });
 })();

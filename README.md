@@ -48,7 +48,9 @@ Without `--daemon` it runs in the terminal until you press Ctrl+C. To try things
   - **Actions:** restore, open, see what changed since the slot's previous checkpoint, explore, add a note, or move to the trash.
   - **Keys:** the arrow keys move, Enter opens and Delete moves the selected checkpoint to the trash.
 - **Edit.** For Jason and Lucia:
-  - **Wallet:** 0 to 20,000.
+  - **Wallet:** 0 to 20,000. When a character carries nothing, the game drops the cash entry but keeps the wallet; an edit puts cash back in it (experimental).
+  - **Stash** (the safehouse bed stash, shared): up to $20,000 per stash box, filling the boxes the game already made (experimental, as in save-garage).
+  - **Checking** (BuckMe) and **Family Savings**, once the story has opened them: checking fills only its own boxes, in the game's order; savings adds the boxes it lacks. The money stats and the newest ledger entry move with them.
   - **Criminal profile:** the score (-100 to +4) and the breaking-points level (0 to 3). Above 0, that level can hold the tier whatever the score says.
   - **Skills:** raise any skill up to 99, one by one or all at once. Skills only go up.
   - **Special meter:** fill it.
@@ -129,7 +131,10 @@ Header fields:
 | `0x9653b39d` | PlayerAppearance |
 | `0xe528fe31` | `PlayerPed`: `Position {$x,$y,$z}`, `fHealth`, `fMaxHealth`, plus fields not named yet |
 
-**Wallet.** It is the `currency_cash` row in `slotid_currency_cash_20000` that is not under `property_storage` (the stash) or a bank account. The `moneyownednowpocket` and `moneyownednow` stats move with it.
+**Money** (`lib/money.mjs`, after save-garage's `money.py`). Money is `currency_cash` rows in money boxes (`slotid_currency_cash_container`) under an account.
+- **Wallet:** on PC, a box under the account item `0x7b78a969` (in `slotid_banks`), holding one row in `slotid_currency_cash_20000`. The `moneyownednowpocket` and `moneyownednow` stats move with it.
+- **Stash:** boxes under `property_storage`, $20,000 each. On PC a couple of those boxes hold small amounts in `slotid_currency` that the `moneyownednowstash` stat doesn't count; they are left alone.
+- **Checking and savings:** `bank_checking` and `bank_savings`, with the ledgers in section `0x6296c122`.
 
 ## Tests
 
@@ -147,13 +152,18 @@ node test/edits.mjs <slot version folder>
 node test/vault.mjs <folder with saves>
 ```
 
+```powershell
+node test/money.mjs
+```
+
 - **selftest:**
   - decode and verify;
   - companion, manifest and folder names that match the game's;
   - encode round trip;
   - exact rebuild;
   - reseal.
-- **edits:** every edit (cash, profile, breaking points, relationship and its override, skills, meter) changes only its own fields, and out-of-range values are refused.
+- **edits:** every edit (wallet, refilling an empty wallet, stash, profile, breaking points, relationship and its override, skills, meter) changes only what it should, and out-of-range values are refused.
+- **money:** checking, savings, wallets and their stats and ledgers on small synthetic saves, so it needs no game files.
 - **vault:**
   - dedupe;
   - byte-exact restore of every save;

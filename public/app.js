@@ -347,8 +347,8 @@ function editPanel(d) {
   const who = (k) => {
     const c = ch[k], noWallet = c.wallet === null, maxed = c.skills.every((s) => s.value >= L.skill);
     return `<fieldset class="who"><legend>${esc(c.name)}</legend>
-      <div class="row"><label class="row">Wallet <input type="number" id="cash-${k}" min="0" max="20000" step="1" value="${c.wallet ?? ''}" ${noWallet ? `disabled title="${esc(c.name)} carries no cash in this save, so there is no wallet row to change yet"` : ''}></label>
-        <button type="button" class="small" data-max="${k}" ${noWallet ? 'disabled' : ''}>Max</button></div>
+      <div class="row"><label class="row">Wallet <input type="number" id="cash-${k}" min="0" max="20000" step="1" value="${c.wallet ?? ''}" ${noWallet ? `disabled title="${esc(c.name)} has no wallet in this save"` : ''}></label>
+        <button type="button" class="small" data-max="${k}" ${noWallet ? 'disabled' : ''}>Max</button>${c.walletEmpty ? '<span class="faint" title="The game removes the cash entry when a character carries nothing. This adds it back to the wallet.">empty: adding cash is experimental</span>' : ''}</div>
       <div class="row"><label class="row">Criminal profile <select id="prof-${k}">${prof(c.profile)}</select></label><input type="number" id="profc-${k}" hidden min="-100" max="4" step="0.1" value="${c.profile ?? ''}"></div>
       <div class="row"><label class="row">Breaking points <select id="lvl-${k}">${lvl(c.profileLevel)}</select></label></div>
       <div class="row"><label class="check"><input type="checkbox" id="skills-${k}" ${maxed ? 'disabled' : ''}> Raise every skill to ${L.skill}</label>
@@ -362,9 +362,20 @@ function editPanel(d) {
     : `<fieldset class="who"><legend>Relationship</legend><div class="row"><label class="row">Value <input type="number" id="rel" min="${r.lowerCap}" max="${r.cap}" step="1" value="${r.value}"></label>
         <button type="button" class="small" id="relMax">Max</button><span class="faint">${r.lowerCap} to ${r.cap} at this point in the story</span></div>
         <label class="check"><input type="checkbox" id="relForce"> Override (experimental): set ${r.cap} and level ${L.relForceLevel || 4}. The game may reset it on load.</label></fieldset>`;
+  const mon = d.summary.money || {};
+  const acct = (kind, name, none) => {
+    const m = mon[kind];
+    if (!m) return `<div class="row"><span class="muted">${name}: ${none}</span></div>`;
+    return `<div class="row"><label class="row">${name} <input type="number" id="m-${kind}" min="0" max="${m.max}" step="1" value="${m.value}"></label>
+      <button type="button" class="small" data-mmax="${kind}">Max</button><span class="faint">up to ${money(m.max)}${m.experimental ? ', experimental' : ''}${m.tier ? `, BuckMe ${esc(m.tier)}` : ''}</span></div>`;
+  };
+  const moneyBlock = `<fieldset class="who"><legend>Money</legend>
+      ${acct('stash', 'Stash', 'no stash boxes in this save')}
+      ${acct('bank', 'Checking', 'no account boxes yet; the game adds them as the story goes on')}
+      ${acct('savings', 'Savings', 'nothing saved yet; the game opens it later in the story')}</fieldset>`;
   return `<div class="panel"><h3>Edit this save<small>wallet holds up to $20,000</small></h3>
     <div class="note-box warn" id="gameNote" ${canWrite() ? 'hidden' : ''}>The game is running. Save, quit to the desktop, then apply: the game would overwrite the change.</div>
-    <div class="edit-who">${who('jason')}${who('lucia')}${relBlock}</div>
+    <div class="edit-who">${who('jason')}${who('lucia')}${moneyBlock}${relBlock}</div>
     <div class="row" style="margin-top:14px"><button class="primary" id="applyEdit" ${canWrite() ? '' : 'disabled'}>Apply edits…</button>
       <span class="faint">The current save is checkpointed first, so you can always go back.</span></div></div>`;
 }
@@ -409,6 +420,7 @@ document.addEventListener('click', (e) => {
   const d = t.dataset;
   if (d.max) { $(`#cash-${d.max}`).value = 20000; return; }
   if (t.id === 'relMax') { $('#rel').value = S.detail.summary.relationship.cap; return; }
+  if (d.mmax) { $(`#m-${d.mmax}`).value = S.detail.summary.money[d.mmax].max; return; }
   if (t.id === 'cpNow') return checkpointNow();
   if (t.id === 'applyEdit') return applyEdit();
   if (t.id === 'placeDel') return savePlace(true);
@@ -452,6 +464,12 @@ async function applyEdit() {
     }
     if (raised.length) lines.push(maxAll ? `${ch[k].name}'s skills: ${raised.length} raised to ${top}` : `${ch[k].name}'s skill${raised.length > 1 ? 's' : ''} ${raised.join(', ')}`);
     if ($(`#meter-${k}`).checked) { const m = S.detail.summary.limits?.meter ?? 100; edits.push({ type: 'meter', character: k, value: m }); lines.push(`${ch[k].name}'s special meter: ${ch[k].meter} to ${m}`); }
+  }
+  const mon = S.detail.summary.money || {};
+  for (const [kind, name] of [['stash', 'Stash'], ['bank', 'Checking'], ['savings', 'Savings']]) {
+    const el = $(`#m-${kind}`); if (!el || !mon[kind]) continue;
+    const v = Number(el.value);
+    if (el.value !== '' && v !== mon[kind].value) { edits.push({ type: kind, amount: v }); lines.push(`${name}: ${money(mon[kind].value)} to ${money(v)}${mon[kind].experimental ? ' (experimental)' : ''}`); }
   }
   const r = S.detail.summary.relationship;
   if (r && $('#relForce')?.checked) { edits.push({ type: 'relationshipForce' }); lines.push(`Relationship override (experimental): ${r.value} to ${r.cap}, level ${r.level} to ${S.detail.summary.limits?.relForceLevel ?? 4}${r.locked ? ', unlocked' : ''}`); }

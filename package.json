@@ -1,6 +1,6 @@
 {
   "name": "savit",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Savit: a save manager for GTA VI on PC under larp. A compact vault of every save, exact restores, save editing, a local web UI.",
   "license": "GPL-3.0-or-later",
   "private": true,
@@ -13,7 +13,8 @@
     "background": "node server.mjs --daemon --open",
     "test:self": "node test/selftest.mjs",
     "test:edits": "node test/edits.mjs",
-    "test:vault": "node test/vault.mjs"
+    "test:vault": "node test/vault.mjs",
+    "test:money": "node test/money.mjs"
   },
   "files": ["server.mjs", "start.cmd", "lib", "public", "data", "README.md"]
 }

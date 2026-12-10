@@ -3,11 +3,22 @@ import fs from 'node:fs';
 import * as C from '../lib/codec.mjs';
 import * as J from '../lib/jsav.mjs';
 import { applyEdits, summary } from '../lib/model.mjs';
+import * as M from '../lib/money.mjs';
 const [v, psOut] = process.argv.slice(2);
 const raw = fs.readFileSync(`${v}/0`), d = C.decode(raw);
 let fails = 0; const ok = (c, w) => { console.log(`${c ? 'ok  ' : 'FAIL'} ${w}`); if (!c) fails++; };
 
-const j0 = summary(d.jsav).characters.jason, hasWallet = j0.wallet !== null, want = hasWallet ? j0.total - j0.wallet + 20000 : null;
+const j0 = summary(d.jsav).characters.jason, hasWallet = j0.wallet !== null && !j0.walletEmpty, want = hasWallet ? j0.total - j0.wallet + 20000 : null;
+const rowsOf = (jsav, who) => summary(jsav).characters[who].inventory.rows;
+if (j0.walletEmpty) {   // PC: no cash, the wallet box is kept; cash goes back in as a new row
+  const r = applyEdits(d.jsav, [{ type: 'cash', character: 'jason', amount: 5000 }]), j1 = summary(r.jsav).characters.jason;
+  console.log('     ' + r.log.map((x) => x.what).join('; '));
+  ok(j1.wallet === 5000 && !j1.walletEmpty && j1.cash === (j0.cash === 0 ? 5000 : j0.cash) && j1.total === j0.total + (j0.cash === 0 ? 5000 : 0), `empty wallet refilled: wallet ${j1.wallet}, cash stat ${j1.cash}, total ${j1.total}`);
+  ok(rowsOf(r.jsav, 'jason') === rowsOf(d.jsav, 'jason') + 1, 'one money row added');
+  ok(C.decode(C.encode(r.jsav, raw)).intact, 'refilled wallet encodes and verifies');
+  const back = applyEdits(r.jsav, [{ type: 'cash', character: 'jason', amount: 0 }]), j2 = summary(back.jsav).characters.jason;
+  ok(j2.wallet === 0 && j2.cash === j0.cash && j2.total === j0.total, 'and emptied again: back to the stats it started with');
+}
 if (hasWallet) {
   const cash = applyEdits(d.jsav, [{ type: 'cash', character: 'jason', amount: 20000 }]);
   console.log('     ' + cash.log.map((x) => x.what).join('; '));
@@ -19,9 +30,27 @@ if (hasWallet) {
   }
   const s1 = summary(cash.jsav).characters.jason;
   ok(s1.cash === 20000 && s1.wallet === 20000 && s1.total === want, `after cash edit: wallet ${s1.wallet}, cash stat ${s1.cash}, total ${s1.total} (want ${want})`);
-} else {
-  let threw = false; try { applyEdits(d.jsav, [{ type: 'cash', character: 'jason', amount: 100 }]); } catch (x) { threw = /no wallet/.test(x.message); }
-  ok(threw, 'no wallet row in this save (Jason carries $0): cash edit refused with a clear reason');
+}
+
+// ---- the safehouse stash (shared; PC: the small slotid_currency rows under property_storage stay as they are) ----
+const m0 = summary(d.jsav).money;
+if (m0.stash) {
+  const st0 = m0.stash.value, jStash0 = summary(d.jsav).characters.jason.stash, jTotal0 = summary(d.jsav).characters.jason.total;
+  const to = Math.min(m0.stash.max, st0 + 30000);
+  const r = applyEdits(d.jsav, [{ type: 'stash', amount: to }]), s1 = summary(r.jsav);
+  console.log('     ' + r.log.map((x) => x.what).join('; '));
+  ok(s1.money.stash.value === to, `stash ${st0} -> ${s1.money.stash.value}`);
+  ok(jStash0 !== st0 || (s1.characters.jason.stash === to && s1.characters.jason.total === jTotal0 - st0 + to), `stash stat and money owned follow (${s1.characters.jason.stash}, ${s1.characters.jason.total})`);
+  ok(C.decode(C.encode(r.jsav, raw)).intact, 'stash edit encodes and verifies');
+  const zero = applyEdits(r.jsav, [{ type: 'stash', amount: 0 }]);
+  ok(summary(zero.jsav).money.stash.value === 0, 'stash emptied');
+  let threw = false; try { applyEdits(d.jsav, [{ type: 'stash', amount: m0.stash.max + 1 }]); } catch { threw = true; } ok(threw, `refuses a stash past ${m0.stash.max}`);
+  const other = (jsav) => JSON.stringify(M.scan((id) => J.section(jsav, J.indexOf(jsav, id)).toString('latin1')).items.filter((x) => x.kind === 'other'));
+  ok(other(r.jsav) === other(d.jsav), 'the small currency rows by the stash are untouched');
+}
+for (const kind of ['bank', 'savings']) if (!m0[kind]) {
+  let threw = false; try { applyEdits(d.jsav, [{ type: kind, amount: 1000 }]); } catch (x) { threw = /no /.test(x.message); }
+  ok(threw, `no ${kind} boxes in this save yet: refused`);
 }
 
 const prof = applyEdits(d.jsav, [{ type: 'profile', character: 'jason', score: 4 }]);

@@ -39,6 +39,9 @@ if (status) {
   ok(js === 200, 'serves app.js');
   const map = await fetch(`${base}/sg-map/land.webp`).then((r) => r.ok && r.headers.get('content-type')).catch(() => '');
   ok(map === 'image/webp', 'serves the map picture');
+  const plat = await fetch(`${base}/api/platform/inspect?name=x.txt`, { method: 'POST', headers: { 'x-vi': '1', 'content-type': 'application/octet-stream' }, body: 'not a save' })
+    .then((r) => r.json()).catch(() => ({}));
+  ok(plat.kind === 'unknown' && plat.supported === false, 'reads a file from another platform');
   await fetch(`${base}/api/quit`, { method: 'POST', headers: { 'x-vi': '1', 'content-type': 'application/json' }, body: '{}' }).catch(() => {});
 }
 const exited = await new Promise((r) => { const t = setTimeout(() => r(false), 8000); child.on('exit', () => { clearTimeout(t); r(true); }); });

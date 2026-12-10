@@ -158,6 +158,12 @@
   CTL.set('cp', (el, ev) => {
     const d = el.dataset, lines = C.r?.completion?.lines || [];
     if (ev.type === 'change' && d.line) { tick(lines.find((l) => l.key === d.line), el.checked); return paintArea(); }
+    if (ev.type === 'change' && d.again) {
+      const l = lines.find((x) => x.key === d.again), x = againOf(d.again), key = `cp:again:${d.again}`;
+      if (!el.checked || !x) dequeue(key);
+      else enqueue(key, { area: 'completion', exp: EXP_LINES.has(l.key) || !TESTED_LINES.has(l.key), val: true, label: `Apply again: ${pretty(l.label)}`, edit: againOps(x) });
+      return paintArea();
+    }
     if (ev.type === 'change' && d.card) { const o = cardOpt(); if (d.card === 'give') o.give = el.checked; else o.who = el.value; refreshCards(); return paintArea(); }
     if (ev.type === 'change' && d.coll) { collToggle(d.coll, el.checked); return paintArea(); }
     if (ev.type === 'change' && d.back) { const ids = new Set(queued('cp:coll:back')?.val || []); if (el.checked) ids.add(d.back); else ids.delete(d.back); setBack([...ids]); return paintArea(); }
@@ -212,15 +218,30 @@
   }
   function paintHero() { const el = document.getElementById('cp-hero'); if (el) el.outerHTML = hero(); }
 
+  // ---- Apply again (reapply.mjs): {part, choice, changes} of a done line, and the ops that queue its pick so it
+  // combines with the other picks of the same part (lists pushed, the rest merged)
+  const againOf = (key) => { const R = C.r.reapply; return R && !bad(R) ? R[key] || null : null; };
+  const AGAIN_LIST = { robberies: 'lines', fencing: 'lines', activities2: 'lines', collectibles: 'categories', compendium: 'groups' };
+  function againOps(x) {
+    const c = x.choice, P = ['completion', x.part], L = AGAIN_LIST[x.part];
+    if (x.part === 'stunts') return { set: ['completion', 'stunts'], value: { groups: c.groups } };
+    if (!L) return { set: P, value: c };
+    const rest = Object.fromEntries(Object.entries(c).filter(([k, v]) => k !== L && k !== 'level' && !(k === 'unverified_ok' && !v)));
+    return [...c[L].map((v) => ({ push: [...P, L], value: v })), ...(c.level ? [{ merge: [...P, 'level'], value: c.level }] : []), ...(Object.keys(rest).length ? [{ merge: P, value: rest }] : [])];
+  }
+
   // ---- the lines
   function lineRow(l) {
     const p = plan(l), q = p.key ? queued(p.key) : null, done = full(l);
     const pct = Math.min(100, l.percent ?? (l.of ? (l.value / l.of) * 100 : 0));
     const val = l.unit === 'percent' ? `${num(l.value)}%` : l.unit === 'dollars' ? `$${num(l.value)} of $${num(l.of)}` : l.of ? `${num(l.shown ?? l.value)} of ${num(l.of)}` : num(l.value);
-    const box = done ? '<span class="cp-done" aria-label="Done">✓</span>'
+    // a done line an older edit left short: Apply again queues the same pick (reapply.mjs)
+    const again = done ? againOf(l.key) : null, aq = again ? queued(`cp:again:${l.key}`) : null;
+    const box = again ? `<input type="checkbox" data-ctl="cp" data-again="${esc(l.key)}" ${aq ? 'checked' : ''} aria-label="Apply ${esc(pretty(l.label))} again">`
+      : done ? '<span class="cp-done" aria-label="Done">✓</span>'
       : p.key ? `<input type="checkbox" data-ctl="cp" data-line="${esc(l.key)}" ${q ? 'checked' : ''} aria-label="Complete ${esc(pretty(l.label))}">` : '<span class="cp-no" aria-hidden="true"></span>';
-    return `<li class="cp-line${done ? ' done' : ''}${q ? ' q' : ''}"><label class="cp-l">${box}<span class="cp-name">${esc(pretty(l.label))}${p.key && p.exp && !done ? ` ${expPill(EXP_LINES.has(l.key) ? 'An experiment: written from what 100% saves hold, not checked in the game' : 'Not tried on a console yet')}` : ''}
-        ${!done && p.why ? `<small class="faint">${esc(p.why)}</small>` : ''}</span></label>
+    return `<li class="cp-line${done ? ' done' : ''}${q || aq ? ' q' : ''}"><label class="cp-l">${box}<span class="cp-name">${esc(pretty(l.label))}${p.key && p.exp && !done ? ` ${expPill(EXP_LINES.has(l.key) ? 'An experiment: written from what 100% saves hold, not checked in the game' : 'Not tried on a console yet')}` : ''}
+        ${!done && p.why ? `<small class="faint">${esc(p.why)}</small>` : ''}${again ? `<small class="faint">Done, but applying it again writes ${again.changes === 1 ? '1 thing' : `${num(again.changes)} things`} an older edit left out.</small>` : ''}</span></label>
       <span class="cp-val">${val}</span><span class="cp-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="cp-w faint">${l.weight}%</span></li>`;
   }
   function groups() {
@@ -445,5 +466,5 @@
   }
 
   edArea({ id: 'completion', name: 'Completion', render,
-    parts: ['completion', 'stunts', 'robberies', 'fencing', 'activities', 'activities2', 'hoops', 'compendium', 'vehicleCompendium', 'challenges', 'cheats', 'awards', 'discovery', 'gyms', 'tasks', 'heistPrep', 'missedEvents', 'trophies', 'collectibles', 'gangs', 'hideoutWatches', 'sidemissions'] });
+    parts: ['completion', 'stunts', 'robberies', 'fencing', 'activities', 'activities2', 'hoops', 'compendium', 'vehicleCompendium', 'challenges', 'cheats', 'awards', 'discovery', 'gyms', 'tasks', 'heistPrep', 'missedEvents', 'trophies', 'collectibles', 'gangs', 'hideoutWatches', 'sidemissions', 'reapply'] });
 })();

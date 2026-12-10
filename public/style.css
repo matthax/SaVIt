@@ -1,4 +1,4 @@
-/* VI Save Manager. Leonida at night: plum dark, sodium-light orange for what's yours and selected, palm green for
+/* Savit. Leonida at night: plum dark, sodium-light orange for what's yours and selected, palm green for
    money and verified, flamingo for edits and anything destructive. The one loud thing is the playthrough strip. */
 :root {
   --night: #16131f; --dusk: #201b2d; --dusk2: #272135; --haze: #332b47; --haze2: #463b60;
@@ -128,6 +128,17 @@ details[open] > summary { margin-bottom: 8px; }
 /* edit */
 .edit-grid { display: grid; grid-template-columns: auto 1fr; gap: 10px 14px; align-items: center; }
 .edit-grid input[type=number] { width: 110px; }
+.edit-who { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+fieldset.who { border: 1px solid var(--haze); border-radius: 9px; padding: 6px 12px 10px; margin: 0; min-width: 0; display: grid; gap: 9px; align-content: start; }
+fieldset.who legend { padding: 0 6px; font-weight: 600; }
+fieldset.who .row { flex-wrap: wrap; }
+fieldset.who input[type=number] { width: 96px; }
+fieldset.who p { margin: 0; }
+label.check { display: flex; gap: 8px; align-items: baseline; }
+label.check input { flex: none; margin: 0; transform: translateY(2px); }
+.skill-inputs { display: grid; grid-template-columns: repeat(auto-fill, minmax(84px, 1fr)); gap: 6px; }
+.skill-inputs label { display: grid; gap: 3px; font-size: 12.5px; color: var(--muted); }
+fieldset.who .skill-inputs input { width: 100%; }
 
 /* ---- tables ---- */
 table { border-collapse: collapse; width: 100%; }

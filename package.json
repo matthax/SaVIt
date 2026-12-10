@@ -1,12 +1,12 @@
 {
-  "name": "vi-save-manager",
-  "version": "0.2.0",
-  "description": "Checkpoints and inspects GTA VI story saves under larp: a compact vault of every save, exact restores, a local web UI.",
+  "name": "savit",
+  "version": "0.3.0",
+  "description": "Savit: a save manager for GTA VI on PC under larp. A compact vault of every save, exact restores, save editing, a local web UI.",
   "license": "GPL-3.0-or-later",
   "private": true,
   "type": "module",
   "main": "server.mjs",
-  "bin": { "vi-save-manager": "server.mjs" },
+  "bin": { "savit": "server.mjs" },
   "engines": { "node": ">=22.15.0" },
   "scripts": {
     "start": "node server.mjs --open",

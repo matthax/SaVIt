@@ -1,6 +1,6 @@
-# VI Save Manager
+# Savit
 
-Checkpoints for GTA VI story saves under larp. It copies every save the game writes into a compact vault, so you can go back to any point in your playthrough. It also shows what each save holds: money, criminal profile, location, inventory and the raw data.
+A save manager for GTA VI story saves on PC under larp. It copies every save the game writes into a compact vault, so you can go back to any point in your playthrough. It also shows what each save holds (money, criminal profile, relationship, skills, location, inventory and the raw data) and lets you edit it.
 
 It runs locally in your browser. There's nothing to install beyond Node, and no dependencies.
 
@@ -15,7 +15,7 @@ node server.mjs --daemon --open
 ```
 
 - It starts in the background with no window and opens http://localhost:5177.
-- Running it again only opens the page.
+- Running it again only opens the page. After an update, running it replaces the older copy that is still running.
 - To stop it, go to **Settings** and click **Stop the app**.
 - To start it whenever you sign in to Windows, turn on **Start when I sign in to Windows** in Settings. That adds a shortcut to your Startup folder; turning it off removes the shortcut.
 
@@ -24,7 +24,7 @@ node server.mjs --daemon --open
 | Option | Default | Env |
 |---|---|---|
 | `--port <n>` | `5177` | `PORT` |
-| `--data <dir>` | `%LOCALAPPDATA%\vi-save-manager`: the vault, settings, your names and places, and the background log | `VI_DATA` |
+| `--data <dir>` | `%LOCALAPPDATA%\savit`: the vault, settings, your names and places, and the background log. A data folder from before the rename (`vi-save-manager`) moves here on its own. | `VI_DATA` |
 | `--saves <dir>` | Found on its own: the most recently used `%LOCALAPPDATA%\<loader>\data\<id>\saves` that has story slots. You can also pick it in Settings. | `VI_SAVES` |
 | `--open` | Opens the page in your browser. | |
 | `--daemon` | Starts in the background, unless it is already running. | |
@@ -41,12 +41,18 @@ Without `--daemon` it runs in the terminal until you press Ctrl+C. To try things
   - **Criminal profile:** the score, on a scale with the known tiers.
   - **Location:** where you stood and your health, plus a map of where each slot was saved.
     - You can name a spot, like "Safehouse". Saves within 75 m of it then show that name.
-  - The relationship value, skills and inventory.
+  - **Relationship** between Jason and Lucia, with the range the story allows right now.
+  - **Skills** and the special meter, plus inventory.
 - **History.** Every checkpoint, newest first, grouped by play session.
   - **Finding a save:** search titles, notes and places, or filter by slot and kind.
   - **Actions:** restore, open, see what changed since the slot's previous checkpoint, explore, add a note, or move to the trash.
   - **Keys:** the arrow keys move, Enter opens and Delete moves the selected checkpoint to the trash.
-- **Edit.** Changes Jason's or Lucia's wallet (0 to 20,000) and criminal profile score.
+- **Edit.** For Jason and Lucia:
+  - **Wallet:** 0 to 20,000.
+  - **Criminal profile:** the score (-100 to +4) and the breaking-points level (0 to 3). Above 0, that level can hold the tier whatever the score says.
+  - **Skills:** raise any skill up to 99, one by one or all at once. Skills only go up.
+  - **Special meter:** fill it.
+  - **Relationship:** any value in the range the story allows right now. The **override** (experimental) also unlocks it and sets level 4; the game may reset it on load.
   - Each edit is re-parsed and compared, so only the intended values change.
 - **Explorer.** Shows every section of a save as a JSON tree, plus the stats table.
   - Hashes show names from `data/names.txt` plus any you add in the app. Add guesses one per line; each one shows up once its hash matches.
@@ -147,7 +153,7 @@ node test/vault.mjs <folder with saves>
   - encode round trip;
   - exact rebuild;
   - reseal.
-- **edits:** cash and profile edits change only their own fields.
+- **edits:** every edit (cash, profile, breaking points, relationship and its override, skills, meter) changes only its own fields, and out-of-range values are refused.
 - **vault:**
   - dedupe;
   - byte-exact restore of every save;
@@ -155,7 +161,7 @@ node test/vault.mjs <folder with saves>
 
 ## Credits
 
-- **Field map and rebuild rules:** [NotHGM/save-garage](https://github.com/NotHGM/save-garage) (GPL-3.0). Keep this project GPL-3.0-compatible if you share it.
+- **Field map, edit rules and rebuild rules:** [NotHGM/save-garage](https://github.com/NotHGM/save-garage) (GPL-3.0), the PS5 save editor. Keep this project GPL-3.0-compatible if you share it.
 - **Slot files and companion layout:** ViceHex.
 - **Format research:** Neon Tide.
 

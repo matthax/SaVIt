@@ -1,4 +1,4 @@
-// VI Save Manager front end. Plain JS, no build step; talks to the local server, live updates over /api/events.
+// Savit front end. Plain JS, no build step; talks to the local server, live updates over /api/events.
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -300,8 +300,8 @@ function charPanel(c) {
       <div class="fig money"><span>Bank</span><b>${money(c.checking)}</b></div><div class="fig money"><span>Savings</span><b>${money(c.savings)}</b></div></div>
     <h3 style="margin:16px 0 0">Criminal profile<small>${c.profile === null ? 'not set' : `score ${c.profile.toFixed(1)}`}${c.profileLevel > 0 ? `, breaking points level ${c.profileLevel}` : ''}</small></h3>
     ${scale(c.profile)}
-    <details style="margin-top:12px"><summary>Skills and meters</summary><div class="skills">${c.skills.map((s) => `<span>slot ${s.slot}: ${s.value}</span>`).join('')}<span>meter 24: ${c.meter ?? '—'}</span><span>bars 0–3: ${c.bars.join(', ')}</span></div>
-      <p class="faint" style="margin:8px 0 0">Attribute slots from the save; which skill each one is isn't known yet.</p></details>
+    <details style="margin-top:12px"><summary>Skills and meters</summary><div class="skills">${c.skills.map((s) => `<span>skill ${s.slot}: <b>${s.value}</b></span>`).join('')}<span>special meter: <b>${c.meter ?? '—'}</b></span><span>bars 0–3: ${c.bars.join(', ')}</span>${c.looks ? `<span>weight look: ${c.looks.weight}</span><span>muscle look: ${c.looks.muscle}</span>` : ''}</div>
+      <p class="faint" style="margin:8px 0 0">Numbered by their slot in the save: the game's own names for the skills aren't known yet.</p></details>
     <details style="margin-top:8px"><summary>Inventory, ${c.inventory.rows} rows</summary><table><tr><th>Item</th><th>Slot</th><th>Qty</th></tr>${inv}</table></details>
   </div>`;
 }
@@ -340,16 +340,31 @@ function locationPanel(d) {
     <p class="faint" style="margin:8px 0 0">The save stores coordinates, not place names. Saves within ${NEAR} m of a spot you named show its name.</p></div>`;
 }
 function editPanel(d) {
-  const ch = d.summary.characters;
-  const prof = (cur) => [['keep', `Keep (${cur === null ? '—' : cur.toFixed(1)})`], ['4', 'Professional, +4'], ['-25', 'Hardened, −25'], ['-42', 'Psycho, −42'], ['custom', 'Custom…']]
+  const ch = d.summary.characters, r = d.summary.relationship, L = d.summary.limits || { skill: 99, meter: 100, profileLevel: 3 };
+  const prof = (cur) => [['keep', `Keep (${cur === null ? '—' : cur.toFixed(1)})`], ['4', 'Professional, +4'], ['-25', 'Hardened, −25'], ['-42', 'Psycho, −42'], ['-100', 'Lowest, −100'], ['custom', 'Custom…']]
     .map(([v, t]) => `<option value="${v}">${t}</option>`).join('');
-  const who = (k) => `<b>${ch[k].name}</b><div class="row">
-      <label class="row">Wallet <input type="number" id="cash-${k}" min="0" max="20000" step="1" value="${ch[k].wallet ?? ''}" ${ch[k].wallet === null ? 'disabled title="No wallet in this save yet"' : ''}></label>
-      <button type="button" class="small" data-max="${k}" ${ch[k].wallet === null ? 'disabled' : ''}>Max</button>
-      <label class="row">Profile <select id="prof-${k}">${prof(ch[k].profile)}</select></label><input type="number" id="profc-${k}" hidden min="-100" max="4" step="0.1" value="${ch[k].profile ?? ''}"></div>`;
+  const lvl = (cur) => `<option value="keep">Keep (${cur ?? '—'})</option>` + [0, 1, 2, 3].filter((n) => n <= L.profileLevel).map((n) => `<option value="${n}">${n}${n === 0 ? ', no hold' : ''}</option>`).join('');
+  const who = (k) => {
+    const c = ch[k], noWallet = c.wallet === null, maxed = c.skills.every((s) => s.value >= L.skill);
+    return `<fieldset class="who"><legend>${esc(c.name)}</legend>
+      <div class="row"><label class="row">Wallet <input type="number" id="cash-${k}" min="0" max="20000" step="1" value="${c.wallet ?? ''}" ${noWallet ? `disabled title="${esc(c.name)} carries no cash in this save, so there is no wallet row to change yet"` : ''}></label>
+        <button type="button" class="small" data-max="${k}" ${noWallet ? 'disabled' : ''}>Max</button></div>
+      <div class="row"><label class="row">Criminal profile <select id="prof-${k}">${prof(c.profile)}</select></label><input type="number" id="profc-${k}" hidden min="-100" max="4" step="0.1" value="${c.profile ?? ''}"></div>
+      <div class="row"><label class="row">Breaking points <select id="lvl-${k}">${lvl(c.profileLevel)}</select></label></div>
+      <div class="row"><label class="check"><input type="checkbox" id="skills-${k}" ${maxed ? 'disabled' : ''}> Raise every skill to ${L.skill}</label>
+        <label class="check"><input type="checkbox" id="meter-${k}" ${c.meter >= L.meter ? 'disabled' : ''}> Fill the special meter</label></div>
+      <details><summary>Set skills one by one</summary><div class="skill-inputs">${c.skills.map((s) => `<label>Skill ${s.slot}<input type="number" data-skill="${k}:${s.slot}" min="${s.value}" max="${L.skill}" step="1" value="${s.value}"></label>`).join('')}</div>
+        <p class="faint">Skills only go up, as in save-garage.</p></details></fieldset>`;
+  };
+  const relBlock = !r ? '' : r.disabled || r.locked
+    ? `<fieldset class="who"><legend>Relationship</legend><p class="muted">${r.locked ? 'The story has locked the relationship at this point' : 'The relationship is switched off at this point in the story'} (value ${r.value}).</p>
+        <label class="check"><input type="checkbox" id="relForce"> Override (experimental): unlock it, set it to ${r.cap} and level ${L.relForceLevel || 4}</label></fieldset>`
+    : `<fieldset class="who"><legend>Relationship</legend><div class="row"><label class="row">Value <input type="number" id="rel" min="${r.lowerCap}" max="${r.cap}" step="1" value="${r.value}"></label>
+        <button type="button" class="small" id="relMax">Max</button><span class="faint">${r.lowerCap} to ${r.cap} at this point in the story</span></div>
+        <label class="check"><input type="checkbox" id="relForce"> Override (experimental): set ${r.cap} and level ${L.relForceLevel || 4}. The game may reset it on load.</label></fieldset>`;
   return `<div class="panel"><h3>Edit this save<small>wallet holds up to $20,000</small></h3>
     <div class="note-box warn" id="gameNote" ${canWrite() ? 'hidden' : ''}>The game is running. Save, quit to the desktop, then apply: the game would overwrite the change.</div>
-    <div class="edit-grid">${who('jason')}${who('lucia')}</div>
+    <div class="edit-who">${who('jason')}${who('lucia')}${relBlock}</div>
     <div class="row" style="margin-top:14px"><button class="primary" id="applyEdit" ${canWrite() ? '' : 'disabled'}>Apply edits…</button>
       <span class="faint">The current save is checkpointed first, so you can always go back.</span></div></div>`;
 }
@@ -393,6 +408,7 @@ document.addEventListener('click', (e) => {
   const t = e.target.closest('button'); if (!t) return;
   const d = t.dataset;
   if (d.max) { $(`#cash-${d.max}`).value = 20000; return; }
+  if (t.id === 'relMax') { $('#rel').value = S.detail.summary.relationship.cap; return; }
   if (t.id === 'cpNow') return checkpointNow();
   if (t.id === 'applyEdit') return applyEdit();
   if (t.id === 'placeDel') return savePlace(true);
@@ -426,7 +442,20 @@ async function applyEdit() {
       const score = p === 'custom' ? Number($(`#profc-${k}`).value) : Number(p);
       if (score !== ch[k].profile) { edits.push({ type: 'profile', character: k, score }); lines.push(`${ch[k].name}'s criminal profile: ${ch[k].profile} to ${score}`); }
     }
+    const lv = $(`#lvl-${k}`).value;
+    if (lv !== 'keep' && Number(lv) !== ch[k].profileLevel) { edits.push({ type: 'profileLevel', character: k, level: Number(lv) }); lines.push(`${ch[k].name}'s breaking points: ${ch[k].profileLevel} to ${lv}`); }
+    const maxAll = $(`#skills-${k}`).checked, top = S.detail.summary.limits?.skill ?? 99;
+    const raised = [];
+    for (const s of ch[k].skills) {
+      const want = maxAll ? top : Number(document.querySelector(`[data-skill="${k}:${s.slot}"]`).value);
+      if (Number.isInteger(want) && want > s.value) { edits.push({ type: 'skill', character: k, slot: s.slot, value: want }); raised.push(`${s.slot} (${s.value} to ${want})`); }
+    }
+    if (raised.length) lines.push(maxAll ? `${ch[k].name}'s skills: ${raised.length} raised to ${top}` : `${ch[k].name}'s skill${raised.length > 1 ? 's' : ''} ${raised.join(', ')}`);
+    if ($(`#meter-${k}`).checked) { const m = S.detail.summary.limits?.meter ?? 100; edits.push({ type: 'meter', character: k, value: m }); lines.push(`${ch[k].name}'s special meter: ${ch[k].meter} to ${m}`); }
   }
+  const r = S.detail.summary.relationship;
+  if (r && $('#relForce')?.checked) { edits.push({ type: 'relationshipForce' }); lines.push(`Relationship override (experimental): ${r.value} to ${r.cap}, level ${r.level} to ${S.detail.summary.limits?.relForceLevel ?? 4}${r.locked ? ', unlocked' : ''}`); }
+  else if (r && $('#rel') && Number($('#rel').value) !== r.value) { const v = Number($('#rel').value); edits.push({ type: 'relationship', value: v }); lines.push(`Relationship: ${r.value} to ${v}`); }
   if (!edits.length) return toast('Nothing to change: the values match the save');
   const newest = newestSlot();
   const ok = await ask('Apply these edits?', `<ul>${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>

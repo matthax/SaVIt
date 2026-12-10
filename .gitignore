@@ -1,5 +1,5 @@
 node_modules/
-# vaults and logs live in %LOCALAPPDATA%\vi-save-manager, but keep test runs out of git too
+# vaults and logs live in %LOCALAPPDATA%\savit, but keep test runs out of git too
 *.db
 *.db-wal
 *.db-shm

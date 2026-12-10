@@ -17,7 +17,7 @@ const WARDROBE = IC.ITEMS.filter((e) => !GEAR.includes(e.k));
 const PIECES = [...new Set(D.OUTFITS.filter((o) => !o.story).flatMap((o) => o.kits.map(([g]) => g)))].sort();
 const SRC = ['game', 'model', 'colour', 'described', 'tested', 'shop', 'name', 'costume', 'search', 'kind'];
 // the only places that may read the table, all of them views for the page
-const READERS = { 'items.mjs': ['catalog'], 'equip.mjs': ['resolve'], 'outfiteditor.mjs': ['component'], 'garments.mjs': ['build'],
+const READERS = { 'items.mjs': ['catalog'], 'equip.mjs': ['resolve'], 'outfiteditor.mjs': ['component', 'piece_name'], 'garments.mjs': ['build'],
   'hideoutwatches.mjs': ['read'], 'garmentnames_i18n.mjs': ['names', 'coverage'] };
 const run = (name, L, fn) => test(name, { todo: L.todo || false }, () => (L.todo ? undefined : fn(L.mods)));
 const hex = (x) => fl.hexid(x);

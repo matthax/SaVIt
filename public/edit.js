@@ -372,3 +372,4 @@ function setPick(d, ids) {
 }
 const ctlEvent = (ev) => { const el = ev.target.closest?.('[data-ctl]'); if (!el || !el.closest('.ed')) return; const h = CTL.get(el.dataset.ctl); if (h) h(el, ev); };
 for (const t of ['click', 'change', 'input']) document.addEventListener(t, ctlEvent);
+document.addEventListener('toggle', ctlEvent, true);   // <details> opening and closing: toggle doesn't bubble

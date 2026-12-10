@@ -90,7 +90,7 @@
   // ---- the Outfit editor (outfiteditor.mjs, edits.outfitEditor.<who> {slots: {slot: target | null}, acknowledgeUnverified,
   // allowUntested}): one saved outfit piece by piece. The queued target is the draft; POST /api/sg/outfit-check gives each
   // piece's status on this save while it's edited.
-  const OE = { slot: {}, ack: {}, unt: {}, find: '', check: null, checking: null, file: null };
+  const OE = { slot: {}, ack: {}, unt: {}, find: '', check: null, checking: null, share: false, paste: '', imp: null, impErr: null, code: null };
   const BASE_STATE = '44e21c90';
   const OE_WHY = {
     not_compatible: 'made for the other character’s body', hides_outfit: 'a PS5 showed this piece hiding the whole outfit',
@@ -105,6 +105,14 @@
     unnamed_outfit: 'an outfit with pieces needs a name', slot_worn: 'the outfit being worn now', slot_unknown: 'a slot Savit doesn’t know, which can only be emptied',
     outfits_layout: 'the saved outfits aren’t laid out the way the game writes them', bad_hash: 'a piece or name that isn’t a hash', bad_request: 'the edit isn’t one the editor understands',
   };
+  const SHARE_WHY = {
+    share_empty: 'Paste a code first, or open an outfit file.', share_not_code: 'That isn’t an outfit code: codes start with SG1-L- (Lucia) or SG1-J- (Jason).',
+    share_checksum: 'This code doesn’t add up: a character is wrong or missing. Copy the whole code again and paste it.',
+    share_version: 'This code or file was made by a newer version of Savit or Save Garage. Update, then try again.',
+    share_too_long: 'That’s too long to be an outfit code.', share_bad_code: 'This code adds up, but what’s in it isn’t an outfit.',
+    share_bad_file: 'That isn’t an outfit file, or it breaks the format’s rules.', share_too_big: 'That file is too big: an outfit file holds at most 50 outfits.',
+  };
+  const shareWhy = (m) => SHARE_WHY[m] || m;
   const oeKey = (w, slot) => `wd:oe:${w}:${slot}`;
   const pieceName = (k) => k.labelParts?.[0] || k.label || k.name || 'Unnamed piece';
   function oeOps(w, slot, target) {
@@ -128,22 +136,39 @@
       .then((r) => { OE.check = { key, ...r }; }).catch((e) => { OE.check = { key, error: { code: e.message } }; })
       .finally(() => { OE.checking = null; if (D.who === w) paintArea(); });
   }
+  function oeImport(body) {
+    OE.impErr = null;
+    api('POST', '/api/sg/outfit-import', { src: `slot:${S.sel.slot}`, who: D.who, slot: OE.slot[D.who], ...body })
+      .then((r) => { OE.imp = r.outfits; OE.impSrc = S.sel.slot; }).catch((e) => { OE.imp = null; OE.impErr = shareWhy(e.message); }).finally(paintArea);
+  }
+  function oeShare(w, s, t, as) {
+    const c = R.outfitEditor.characters.find((x) => x.key === w), lab = c.labels.find((l) => l.hash === t.label)?.name;
+    const byId = new Map([...c.slots.flatMap((x) => x.kits), ...c.current.kits].map((k) => [k.id, pieceName(k)]));
+    const pieces = Object.fromEntries(t.kits.map(([g]) => [g, byId.get(g) || D.byId?.get(g)?.name]).filter(([, v]) => v).map(([g, v]) => [g, v.replace(/[\x00-\x1f\x7f<>]/g, ' ').slice(0, 100)]));
+    const o = { character: w, label: t.label, flag: t.flag || 0, kits: t.kits, ...(lab ? { name: lab.replace(/[\x00-\x1f\x7f<>]/g, ' ').slice(0, 100) } : {}), pieces };
+    return api('POST', '/api/sg/outfit-share', { as, outfits: [o] });
+  }
   CTL.set('oe', (el, ev) => {
     const d = el.dataset, w = D.who, c = R.outfitEditor.characters.find((x) => x.key === w);
     const s = c.slots.find((x) => x.slot === (d.slot || OE.slot[w]));
     if (ev.type === 'input' && d.find !== undefined) { OE.find = el.value; return paintArea(); }
     if (ev.type === 'change' && d.char) { OE[d.char][w] = el.checked; for (const x of c.slots) { const q = queued(oeKey(w, x.slot)); if (q) oeQueue(w, { ...x, n: c.slots.indexOf(x) + 1 }, q.val); } return paintArea(); }
+    if (ev.type === 'input' && d.paste !== undefined) { OE.paste = el.value; return; }
+    if (ev.type === 'toggle' && d.act === 'share') { OE.share = el.open; return; }
+    if (ev.type === 'click' && d.act === 'read') return oeImport({ code: OE.paste });
+    if (ev.type === 'click' && d.act === 'put') {
+      const o = OE.imp?.[+d.i], op = o?.options[+d.j], cc = o && R.outfitEditor.characters.find((x) => x.key === o.character), sl = cc?.slots.find((x) => x.slot === op?.slot);
+      if (!sl) return;
+      D.who = o.character; OE.slot[o.character] = sl.slot;
+      oeQueue(o.character, { ...sl, n: cc.slots.indexOf(sl) + 1 }, op.target);
+      toast(`Imported into ${chars[o.character]}’s outfit slot ${cc.slots.indexOf(sl) + 1}. It’s checked against this save before anything is written.`);
+      return paintArea();
+    }
+    if (ev.type === 'click' && d.act === 'selcode') { el.select(); return; }
     if (ev.type === 'change' && d.file !== undefined) {
       const f = el.files?.[0]; if (!f) return;
-      f.text().then((txt) => api('POST', '/api/sg/outfit-import', { file: JSON.parse(txt) })).then((r) => {
-        if (r.who !== w) { D.who = r.who; }
-        const cc = R.outfitEditor.characters.find((x) => x.key === r.who), sl = cc.slots.find((x) => x.slot === OE.slot[r.who]) || cc.slots.find((x) => x.empty && x.listed && !x.unknown);
-        if (!sl) return toast(`${chars[r.who]} has no free outfit slot to import into.`, { err: true });
-        OE.slot[r.who] = sl.slot;
-        oeQueue(r.who, { ...sl, n: cc.slots.indexOf(sl) + 1 }, r.target);
-        toast(`Imported into ${chars[r.who]}'s outfit slot ${cc.slots.indexOf(sl) + 1}. It's checked against this save before it's written.`);
-        paintArea();
-      }).catch((e) => toast(`That file isn't an outfit file: ${e.message}`, { err: true }));
+      if (f.size > 256 * 1024) { OE.imp = null; OE.impErr = shareWhy('share_too_big'); return paintArea(); }
+      f.text().then((txt) => oeImport({ file: txt }));
       return;
     }
     if (ev.type === 'click' && d.pick) { OE.slot[w] = d.pick; OE.find = ''; return paintArea(); }
@@ -156,12 +181,21 @@
     if (ev.type === 'click' && d.act === 'bare') return put({ kits: c.barePreset.kits, label: c.barePreset.label, flag: 0 });
     if (ev.type === 'click' && d.act === 'add') { OE.find = ''; return put({ ...base, kits: [...base.kits.filter(([g]) => g !== d.id), [d.id, stateFor(c, d.id)]] }); }
     if (ev.type === 'click' && d.act === 'drop') return put({ ...base, kits: base.kits.filter(([g]) => g !== d.id) });
-    if (ev.type === 'click' && d.act === 'export') {
-      const t = cur || { kits: [], label: '00000000', flag: 0 };
-      const file = { format: 'save-garage-outfit', version: 1, character: w, slot: s.slot, label: t.label, labelName: c.labels.find((l) => l.hash === t.label)?.name || null, flag: t.flag, kits: t.kits };
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([JSON.stringify(file, null, 1)], { type: 'application/json' }));
-      a.download = `${w}-outfit-${n}.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    if (ev.type === 'click' && d.act === 'code' && cur?.kits.length) {
+      oeShare(w, s, cur, 'code').then((r) => {
+        OE.code = { key: `${w}:${s.slot}:${JSON.stringify(cur)}`, code: r.code };
+        paintArea();
+        return navigator.clipboard?.writeText(r.code).then(() => toast('Share code copied. Paste it in a chat; Savit and Save Garage both read it.'), () => toast('Select the code below and copy it.'));
+      }).catch((e) => toast(`Can’t make a code for this outfit: ${shareWhy(e.message)}`, { err: true }));
+      return;
+    }
+    if (ev.type === 'click' && d.act === 'export' && cur) {
+      oeShare(w, s, cur, 'file').then((r) => {
+        const nm = (c.labels.find((l) => l.hash === cur.label)?.name || 'outfit').replace(/[^A-Za-z0-9 _-]+/g, '').trim().replace(/\s+/g, '-').slice(0, 40) || 'outfit';
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([r.file], { type: 'application/json' }));
+        a.download = `${chars[w]}-${nm}-${n}.sgoutfit.json`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }).catch((e) => toast(`Can’t save this outfit to a file: ${shareWhy(e.message)}`, { err: true }));
       return;
     }
     if (ev.type === 'change' && d.state) return put({ ...base, kits: base.kits.map(([g, st]) => (g === d.state ? [g, el.value] : [g, st])) });
@@ -219,8 +253,6 @@
         <button type="button" class="small" data-ctl="oe" data-act="wear">Start from what ${chars[w]} wears now</button>
         ${c.barePreset ? `<button type="button" class="small" data-ctl="oe" data-act="bare">Remove all clothing</button>` : ''}
         <button type="button" class="small" data-ctl="oe" data-act="empty" ${t === null ? 'disabled' : ''}>Empty the slot</button>
-        <button type="button" class="small quiet" data-ctl="oe" data-act="export" ${t === null ? 'disabled' : ''}>Save to a file</button>
-        <label class="small btn-file quiet">Load from a file<input type="file" accept=".json,application/json" data-ctl="oe" data-file hidden></label>
         ${q ? '<button type="button" class="small quiet" data-ctl="oe" data-act="reset">Put back the original</button>' : ''}</div>
       ${t === null ? `<p class="muted">Slot ${n} ${q ? 'will be emptied' : 'is empty'}. Start from what ${chars[w]} wears, or add pieces below.</p>` : `
       <label class="k-sel oe-name"><span class="k-l">Name in the game</span><select data-ctl="oe" data-act="label">${labels.map((l) => `<option value="${l.hash}" ${l.hash === t.label ? 'selected' : ''}>${esc(l.name)}</option>`).join('')}${labels.some((l) => l.hash === t.label) ? '' : `<option value="${esc(t.label)}" selected>${esc(t.label)}</option>`}</select></label>
@@ -236,6 +268,43 @@
       ${!q ? '' : err ? K.note(`This can’t be written: ${esc(OE_WHY[err.code] || err.code)}${err.detail ? ` (${esc(nm(err.detail))})` : ''}.`, 'bad')
         : probs ? (probs.filter((x) => !['unwritten_garment', 'untested_state'].includes(x)).length && !OE.ack[w] ? K.note(`Needs a tick before it can be written: ${esc(probs.map((x) => OE_WHY[x] || x).join('; '))}.`, 'warn') : '<p class="ok-text">Checked on this save: it can be written.</p>')
         : '<p class="faint">Checking on this save…</p>'}
+      ${share(c, s, t)}
+    </div>`;
+  }
+
+  // Share: this slot's outfit as a code or a file (outfitshare.mjs, Save Garage's format), and a code or file read back
+  // in (POST /api/sg/outfit-import: fitted to the slot, checked like any other edit before it is written)
+  function share(c, s, t) {
+    const w = c.key, has = !!t?.kits.length, key = `${w}:${s.slot}:${JSON.stringify(t)}`;
+    const codeBox = OE.code?.key === key ? `<input class="oe-code" readonly value="${esc(OE.code.code)}" data-ctl="oe" data-act="selcode" aria-label="Share code">` : '';
+    if (OE.imp && OE.impSrc !== S.sel.slot) OE.imp = null;           // read for another save: its slots and fits differ
+    const imp = (OE.imp || []).map((o, i) => {
+      const op = o.options[0], other = o.character !== w, who = other ? `${chars[o.character]}’s ` : '';
+      const notes = [
+        other ? `This is ${chars[o.character]}’s outfit, so it goes into ${o.character === 'lucia' ? 'her' : 'his'} outfits: their clothes don’t fit each other.` : '',
+        ...(op?.notes || []).map((x) => (x.what === 'flag' ? `The code has flag ${x.from}, a number from the sharer’s own outfit slot, so it goes in with 0.` : `Its name in the game (${esc(x.from)}) isn’t one this save uses, so it goes in named Outfit.`)),
+        op?.allowFor.length ? `“Allow garments the game hasn’t written” is turned on for this outfit ${expPill()}: ${chars[o.character]} can’t be given ${esc(op.allowFor.map((g) => o.names[g] || g).join(', '))} as wardrobe items. Shared outfits like this have been worn on a PS5, but the game may still hide the outfit or drop a piece when the save loads.` : '',
+        o.problem ? `Can’t go in: ${esc(OE_WHY[o.problem] || o.problem)}.` : '',
+      ].filter(Boolean);
+      const shown = Object.values(o.names).filter(Boolean);
+      const btns = o.options.map((x, j) => `<button type="button" class="small${x.replaces ? ' quiet' : ''}" data-ctl="oe" data-act="put" data-i="${i}" data-j="${j}">${x.replaces ? `Replace ${who}slot ${x.n}` : `Put it in ${who}slot ${x.n}`}</button>`).join('');
+      return `<li><span><b>${esc(o.name || `Outfit ${i + 1}`)}</b><small class="faint">${plural(o.count, 'piece', 'pieces')}, ${chars[o.character]}’s${shown.length ? `: ${esc(shown.slice(0, 6).join(', '))}${shown.length > 6 ? ` and ${shown.length - 6} more` : ''}` : ''}</small>
+        ${notes.map((x) => `<small>${x}</small>`).join('')}</span>
+        <span class="oe-imp-go">${btns || (o.problem ? '' : '<small class="warn-text">No free outfit slot: pick one above to replace it</small>')}</span></li>`;
+    }).join('');
+    return `<div class="oe-share">
+      <div class="row">
+        <button type="button" class="small" data-ctl="oe" data-act="code" ${has ? '' : 'disabled'}>Copy share code</button>
+        <button type="button" class="small quiet" data-ctl="oe" data-act="export" ${has ? '' : 'disabled'}>Save to a file</button>
+        <small class="faint">Codes and files work in Savit and Save Garage.</small></div>
+      ${codeBox}
+      <details data-ctl="oe" data-act="share" ${OE.share || OE.imp || OE.impErr ? 'open' : ''}><summary>Import a shared outfit</summary>
+        <textarea rows="2" data-ctl="oe" data-paste placeholder="Paste a code (SG1-L-… or SG1-J-…), or the whole chat message with one in it" aria-label="Outfit code">${esc(OE.paste)}</textarea>
+        <div class="row"><button type="button" class="small" data-ctl="oe" data-act="read">Read the code</button>
+          <label class="small btn-file quiet">Open outfit file<input type="file" accept=".json,application/json" data-ctl="oe" data-file hidden></label></div>
+        ${OE.impErr ? K.note(esc(OE.impErr), 'bad') : ''}
+        ${imp ? `<ul class="oe-imp">${imp}</ul>` : ''}
+      </details>
     </div>`;
   }
 

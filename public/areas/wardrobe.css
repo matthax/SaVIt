@@ -29,7 +29,12 @@
 .oe-chip.on { outline: 2px solid var(--sodium); }
 .oe-chip.queued small { color: var(--sodium); opacity: 1; }
 .oe-acts { flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-.btn-file { cursor: pointer; display: inline-flex; align-items: center; }
+.btn-file { cursor: pointer; display: inline-flex; align-items: center; position: relative; background: var(--dusk2); border: 1px solid var(--haze2); border-radius: 7px; padding: 6px 12px; white-space: nowrap; }
+.btn-file.small { padding: 3px 9px; font-size: 12.5px; }
+.btn-file.quiet { background: transparent; border-color: transparent; color: var(--muted); }
+.btn-file:hover { border-color: var(--muted); color: var(--text); }
+.btn-file:focus-within { outline: 2px solid var(--sodium); outline-offset: 2px; }
+.btn-file input[type=file] { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); }
 .oe-name { max-width: 360px; margin-bottom: 8px; }
 .oe-pieces { list-style: none; padding: 0; margin: 0 0 10px; display: grid; gap: 4px; }
 .oe-piece { display: grid; grid-template-columns: 1fr minmax(120px, 190px) auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 6px; background: rgba(255, 255, 255, .03); }
@@ -76,3 +81,14 @@ details > summary { cursor: pointer; }
 .wd-eq-card .row { gap: 8px; }
 .wd-eq-res { margin: 10px 0 0; }
 .wd-eq-res.bad { color: var(--flamingo); }
+
+/* your own photo of an outfit slot: beside the editor, and small on the slot chips */
+.oe-main { display: grid; grid-template-columns: minmax(0, 1fr) 220px; gap: 18px; align-items: start; }
+.oe-photo { margin: 0; display: grid; gap: 8px; position: sticky; top: 12px; }
+.oe-photo img { display: block; width: 100%; max-height: 300px; object-fit: cover; border-radius: 10px; border: 1px solid var(--haze2); }
+.oe-photo-empty { display: grid; place-items: center; aspect-ratio: 3 / 4; border-radius: 10px; border: 1px dashed var(--haze2); color: var(--muted); font-size: 12.5px; }
+.oe-photo figcaption { display: grid; gap: 6px; }
+.oe-photo figcaption .row { gap: 6px; flex-wrap: wrap; }
+.oe-photo small { font-size: 11.5px; }
+.oe-chip-pic { width: 100%; height: 44px; object-fit: cover; border-radius: 4px; margin-bottom: 3px; }
+@media (max-width: 900px) { .oe-main { grid-template-columns: 1fr; } .oe-photo { position: static; max-width: 260px; } }

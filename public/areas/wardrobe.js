@@ -203,8 +203,58 @@
     if (ev.type === 'change' && d.act === 'allow') { const t = { ...base }; if (el.checked) t.allowUnwritten = true; else delete t.allowUnwritten; return put(t); }
   });
 
+  // Your own photo of an outfit slot (GET/POST /api/outfit-art, lib/outfitart.mjs): kept in Savit's data folder under
+  // "<character>-<slot>", Save Garage's name for it, so it stays with the slot across saves. A big screenshot is made
+  // at most 1600 pixels across (WebP) in the page before it is sent to the local server.
+  const OA = { items: null, loading: false, busy: null, err: null };
+  const artKey = (w, slot) => `${w}-${slot}`;
+  const artOf = (w, slot) => OA.items?.[artKey(w, slot)] || null;
+  function loadArt() {
+    if (OA.items || OA.loading) return;
+    OA.loading = true;
+    api('GET', '/api/outfit-art').then((r) => { OA.items = r.items || {}; }).catch(() => { OA.items = {}; }).finally(() => { OA.loading = false; paintArea(); });
+  }
+  async function shrink(file) {
+    try {
+      const bmp = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+      if (k === 1 && file.size < 3e6) return file;
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+      cv.getContext('2d').drawImage(bmp, 0, 0, cv.width, cv.height);
+      return (await new Promise((ok) => cv.toBlob(ok, 'image/webp', 0.86))) || file;
+    } catch { return file; }                                                     // not an image the browser reads: the server says so
+  }
+  async function artPut(key, file) {
+    OA.busy = key; OA.err = null; paintArea();
+    try {
+      const body = await shrink(file);
+      const r = await fetch(`/api/outfit-art?key=${encodeURIComponent(key)}`, { method: 'POST', headers: { 'x-vi': '1', 'content-type': 'application/octet-stream' }, body });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || r.statusText);
+      OA.items = j.items || {};
+    } catch (e) { OA.err = { key, text: e.message === 'bad_image' ? 'Choose a PNG, JPG or WebP image, 16 MB at most.' : `The photo wasn’t saved (${e.message}).` }; }
+    OA.busy = null; paintArea();
+  }
+  CTL.set('oa', (el, ev) => {
+    const key = el.dataset.key;
+    if (ev.type === 'change' && el.files?.[0]) { artPut(key, el.files[0]); el.value = ''; return; }
+    if (ev.type === 'click' && el.dataset.act === 'drop') {
+      api('POST', '/api/outfit-art/remove', { key }).then((r) => { OA.items = r.items || {}; }).catch((e) => { OA.err = { key, text: e.message }; }).finally(paintArea);
+    }
+  });
+  function photo(w, s, n) {
+    const key = artKey(w, s.slot), src = artOf(w, s.slot), busy = OA.busy === key, err = OA.err?.key === key ? OA.err.text : '';
+    const pick = (label) => `<label class="btn-file small"><input type="file" accept="image/png,image/jpeg,image/webp" data-ctl="oa" data-key="${esc(key)}">${label}</label>`;
+    return `<figure class="oe-photo${src ? '' : ' none'}">
+      ${src ? `<a href="${esc(src)}" target="_blank" rel="noopener" title="Open the photo full size"><img src="${esc(src)}" alt="Your photo of outfit slot ${n}" loading="lazy" decoding="async"></a>` : `<div class="oe-photo-empty" aria-hidden="true">No photo</div>`}
+      <figcaption>${busy ? '<span class="faint">Saving the photo…</span>' : `<div class="row">${pick(src ? 'Change photo' : 'Add a photo')}${src ? `<button type="button" class="small quiet" data-ctl="oa" data-act="drop" data-key="${esc(key)}" aria-label="Remove the photo of slot ${n}">Remove</button>` : ''}</div>`}
+        <small class="faint">Your own screenshot, so you know the outfit at a glance. Kept on this computer for ${chars[w]}’s slot ${n}.</small>
+        ${err ? `<small class="bad-text">${esc(err)}</small>` : ''}</figcaption></figure>`;
+  }
+
   function outfitEditor(X) {
     const w = D.who, c = X.characters.find((x) => x.key === w);
+    loadArt();
     if (!c) return '';
     if (c.problem) return K.panel('Outfit editor', chars[w], K.note(`Can’t edit ${chars[w]}’s saved outfits here: ${esc(OE_WHY[c.problem] || c.problem)}${c.problemDetail ? ` (${esc(c.problemDetail)})` : ''}.`));
     const used = c.slots.filter((s) => !s.empty).length;
@@ -213,11 +263,11 @@
     const chips = c.slots.map((s, i) => {
       const q = queued(oeKey(w, s.slot)), t = q ? q.val : null;
       const what = q ? (t === null ? 'emptied' : `${t.kits.length} pieces, edited`) : s.empty ? 'empty' : s.leftover && !s.pieces ? 'a name only' : `${s.labelName || 'Outfit'}, ${s.pieces}`;
-      return `<button type="button" class="oe-chip${OE.slot[w] === s.slot ? ' on' : ''}${q ? ' queued' : ''}" data-ctl="oe" data-pick="${s.slot}" ${s.slot === worn ? 'title="Being worn now: can’t be edited"' : ''}><b>${i + 1}</b><small>${esc(what)}${s.listed ? '' : ', not listed in the game'}${s.slot === worn ? ', worn now' : ''}</small></button>`;
+      return `<button type="button" class="oe-chip${OE.slot[w] === s.slot ? ' on' : ''}${q ? ' queued' : ''}" data-ctl="oe" data-pick="${s.slot}" ${s.slot === worn ? 'title="Being worn now: can’t be edited"' : ''}>${artOf(w, s.slot) ? `<img class="oe-chip-pic" src="${esc(artOf(w, s.slot))}" alt="" loading="lazy" decoding="async">` : ''}<b>${i + 1}</b><small>${esc(what)}${s.listed ? '' : ', not listed in the game'}${s.slot === worn ? ', worn now' : ''}</small></button>`;
     }).join('');
     const s = c.slots.find((x) => x.slot === OE.slot[w]), n = c.slots.indexOf(s) + 1;
-    const body = s.slot === worn ? K.note(`${chars[w]} is wearing this outfit right now, so it can’t be edited. Change into another in the game first.`)
-      : editor(X, c, s, n);
+    const body = `<div class="oe-main"><div>${s.slot === worn ? K.note(`${chars[w]} is wearing this outfit right now, so it can’t be edited. Change into another in the game first.`)
+      : editor(X, c, s, n)}</div>${photo(w, s, n)}</div>`;
     return K.panel('Outfit editor', `${chars[w]}: ${used} of ${c.slots.length} outfit slots hold an outfit`, `
       <p class="faint">Make or change ${chars[w]}’s saved outfits piece by piece. Savit writes a piece only where the game has been seen writing it for ${w === 'lucia' ? 'her' : 'him'}: in this save, in a game outfit, or on a PS5. Anything else needs a tick below, and the game may then hide the outfit or drop the piece.</p>
       <div class="oe-chips" role="group" aria-label="Outfit slots">${chips}</div>${body}`, { exp: true });
@@ -301,7 +351,7 @@
       <details data-ctl="oe" data-act="share" ${OE.share || OE.imp || OE.impErr ? 'open' : ''}><summary>Import a shared outfit</summary>
         <textarea rows="2" data-ctl="oe" data-paste placeholder="Paste a code (SG1-L-… or SG1-J-…), or the whole chat message with one in it" aria-label="Outfit code">${esc(OE.paste)}</textarea>
         <div class="row"><button type="button" class="small" data-ctl="oe" data-act="read">Read the code</button>
-          <label class="small btn-file quiet">Open outfit file<input type="file" accept=".json,application/json" data-ctl="oe" data-file hidden></label></div>
+          <label class="small btn-file quiet">Open outfit file<input type="file" accept=".json,application/json" data-ctl="oe" data-file></label></div>
         ${OE.impErr ? K.note(esc(OE.impErr), 'bad') : ''}
         ${imp ? `<ul class="oe-imp">${imp}</ul>` : ''}
       </details>

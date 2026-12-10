@@ -32,7 +32,8 @@ const _req = createRequire(import.meta.url);
 export function needs(...mods) {
   for (const m of mods) {
     if (m === 'savedit.apply') {
-      if (typeof _req('../../lib/sg/savedit.mjs').apply !== 'function') return 'needs savedit.apply';
+      // savedit.apply is Savit's lib/sg/apply.mjs (async): sapply below
+      if (!fs.existsSync(new URL('../../lib/sg/apply.mjs', import.meta.url))) return 'needs savedit.apply';
     } else if (!fs.existsSync(new URL(`../../lib/sg/${m}.mjs`, import.meta.url))) return `needs ${m}`;
   }
   return false;
@@ -41,6 +42,8 @@ export function needs(...mods) {
 export const gtest = (name, todo, fn) => test(name, { todo: todo || false }, (t) => (todo ? undefined : fn(t)));
 // a lib/sg module loaded when a test runs (so a file whose tests are todo still loads without it)
 export const lib = (name) => _req(`../../lib/sg/${name}.mjs`);
+// savedit.apply(b, edits) -> [save, log]: lib/sg/apply.mjs's apply, which is async
+export const sapply = async (b, edits) => (await import('../../lib/sg/apply.mjs')).apply(b, edits);
 // Python's d[k] on a table another port may give as a Map, a Python-style object or a plain object
 export const tget = (x, k) => (x instanceof Map || typeof x.get === 'function' ? x.get(k) : x[k]);
 

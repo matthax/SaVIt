@@ -154,6 +154,18 @@ test('page: races and drones are the tested lines', () => {
   assert.deepEqual(A.LINES.filter((x) => x[5] === 'experimental'), []);
 });
 
-test("page: the UI's level pick and reapply.choice", { todo: has('reapply') ? 'the UI half (ui/app.js) is not this port' : 'needs reapply' }, () => {});
+// Save Garage's page half (strings of its ui/app.js) has no counterpart: Savit's page is its own; the engine half is here
+test('page: reapply.choice writes races and drones full', async () => {
+  const reapply = await import('../../lib/sg/reapply.mjs');
+  for (const line of [{ key: 'races', confidence: 'tested' }, { key: 'drones', confidence: 'tested' }]) {
+    const [, pick] = reapply.choice(line.key, [line]);
+    assert.deepEqual(pick, { lines: [line.key], level: { [line.key]: 'full' }, unverified_ok: false });
+  }
+});
 
-test('through savedit.apply', { todo: 'needs savedit.apply' }, () => {});
+test('through savedit.apply', async () => {
+  const { apply } = await import('../../lib/sg/apply.mjs');
+  const [out] = await apply(save(), { completion: { activities2: { lines: ['races', 'drones'], level: 'full', unverified_ok: true } } });
+  assert.equal(synth.stats_of(out).value('droneracesroutescompleted'), 42);
+  assert.equal(poolPairs(out)['0x84f50707'].length, 4 * 10 + 1);
+});

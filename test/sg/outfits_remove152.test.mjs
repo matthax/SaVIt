@@ -65,7 +65,15 @@ runX('the proven refusals stay', ({ outfiteditor: X, equip }) => {
   assert.deepEqual([e.code, e.field], ['hides_outfit', `lucia:${hex(SPARE)}`]);
 });
 
-test('the job error names the outfit', { todo: "needs the Edit tab's apply with the Outfit editor (savedit.apply's part and field)" }, () => {});
+// savedit.apply is Savit's lib/sg/apply.mjs: its error carries the code, the garment, and part and field for the page
+runX('the job error names the outfit', async ({ outfiteditor: X }) => {
+  const { apply } = await import('../../lib/sg/apply.mjs');
+  const [o, b, target] = heist(X);
+  const mix = [[GAITER, Object.fromEntries(o.kits)[GAITER]], [T.OWN[0], '44e21c90']];
+  const e = await apply(b, { outfitEditor: { lucia: { slots: { [hex(OTHER)]: target(mix) }, acknowledgeUnverified: true } } }).then(() => null, (x) => x);
+  assert.ok(e, 'refused');
+  assert.deepEqual([e.code ?? e.message, e.detail, e.part, e.field], ['unowned_garment', GAITER, 'outfitEditor', `lucia:${hex(OTHER)}`]);
+});
 
 // ---------------------------------------------------------------- 2. a removed outfit frees its slot
 run('removed is empty, frees room and stays gone', ({ outfits: O }) => {
@@ -98,7 +106,19 @@ run('a removed slot takes a new outfit', ({ outfits: O }) => {
   assert.equal(T.chars(O, out).lucia.outfits.find((x) => x.id === o.id).state, 'has');
 });
 
-test('a removed slot taken over by the Outfit editor (outfit_slot_twice)', { todo: "needs the Edit tab's apply with the Outfit editor" }, () => {});
+// the Outfit editor takes over a removed slot instead (the page drops the Remove: never both, outfit_slot_twice)
+runX('a removed slot taken over by the Outfit editor (outfit_slot_twice)', async ({ outfiteditor: X }) => {
+  const { apply } = await import('../../lib/sg/apply.mjs');
+  const over = T.full_outfits();
+  over.set(0xa1205245, [[], 0, 0]);
+  const b = T.save({ lucia: over, lucia_owned: T.OWN });
+  const target = { kits: [[T.OWN[0], '44e21c90']], label: 'cbe62f7c' };
+  const both = { outfits: { lucia: { add: [], clear: [hex(SPARE)] } }, outfitEditor: { lucia: { slots: { [hex(SPARE)]: target } } } };
+  const e = await apply(b, both).then(() => null, (x) => x);
+  assert.equal(e?.code ?? e?.message, 'outfit_slot_twice');
+  const [out] = await apply(b, { outfitEditor: { lucia: { slots: { [hex(SPARE)]: target } } } });
+  assert.deepEqual(slot_of(X, out, 'lucia', SPARE).kits.map((k) => k.id), [T.OWN[0]]);
+});
 
 run('the outfit being worn stays', ({ outfits: O }) => {
   // THE OUTFIT BEING WORN: Lucia wears her saved outfit in e251a9c6; a Remove of it is left out with a line in the log,

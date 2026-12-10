@@ -5,7 +5,7 @@
 //
 // savedit.apply({'outfits': X}) is outfits.apply(X) and {'items': X} items.apply(X); {'items': X, 'outfits': Y} is
 // items.apply then outfits.apply, savedit.apply's order. The note savedit.apply adds for a retired pick (skippedPicks)
-// needs the Edit tab's apply to carry it: todo; what it is built from, outfits.retired_picks, is checked here. Left out:
+// comes from Savit's lib/sg/apply.mjs, checked below with outfits.retired_picks it is built from. Left out:
 // the guns refusal (guns._parse_specs, guns._what), which the guns port's own tests cover.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -46,7 +46,28 @@ run('the report: saved, the outfit left out', (mods) => {
   assert.deepEqual(mods.outfits.retired_picks(edits.outfits), { lucia: ['Officer XXX'] });   // what the note names
 });
 
-test("the report: savedit.apply's note (skippedPicks)", { todo: "needs the Edit tab's apply to add savedit.apply's retired-pick note" }, () => {});
+// savedit.apply is Savit's lib/sg/apply.mjs
+run("the report: savedit.apply's note (skippedPicks)", async () => {
+  const { apply } = await import('../../lib/sg/apply.mjs');
+  const b = base();
+  const edits = { items: { add: [{ owner: 'lucia', item: garment() }] }, outfits: { lucia: [OFFICER] } };
+  const [out, log] = await apply(b, edits);
+  assert.ok(!out.equals(b));
+  const [want] = await apply(b, { items: edits.items });
+  assert.ok(out.equals(want));                                                   // exactly as without the old pick
+  const note = log.filter((x) => x.skippedPicks);
+  assert.equal(note.length, 1);
+  assert.deepEqual(note[0].skippedPicks, ['Officer XXX']);
+  assert.ok(note[0].label.includes('Officer XXX'));
+  assert.equal(note[0].what, 'outfits');
+  // next to outfits still offered
+  const [, log2] = await apply(b, { outfits: { lucia: [OFFICER, DIRT_BIKE] } });
+  assert.ok(log2.some((x) => JSON.stringify(x.skippedPicks) === JSON.stringify(['Officer XXX'])));
+  // on their own they change nothing, and say nothing
+  const [alone, log3] = await apply(b, { outfits: { lucia: [OFFICER] } });
+  assert.ok(alone.equals(b));
+  assert.deepEqual(log3, []);
+});
 
 run('next to outfits still offered', ({ outfits: O }) => {
   const b = base();

@@ -45,6 +45,15 @@ function noHides(fn) {
     try { return fn(); } finally { Object.assign(E.HIDES, keep); }
   };
 }
+// noHides for a test that awaits (Savit's savedit.apply, lib/sg/apply.mjs, is async)
+function noHidesA(fn) {
+  return async () => {
+    const keep = { ...E.HIDES };
+    E.HIDES.jason = new Map(); E.HIDES.lucia = new Map();
+    try { return await fn(); } finally { Object.assign(E.HIDES, keep); }
+  };
+}
+const sapply = async (b, edits) => (await import('../../lib/sg/apply.mjs')).apply(b, edits);
 const ROWS = () => [[GLOVES, GLOVE_SLOT, false], [LEG_A, LEG_SLOT, true], [LEG_B, LEG_SLOT, false]];
 const kitsOf = (b) => E._kitsjson(loads(parts(b)[0]));
 
@@ -198,7 +207,14 @@ test('a locker copy is not a wardrobe row', { todo }, noHides(() => {
   assert.equal(code(() => E.apply(make([[P.VEST.jason, P.VEST_SLOT, true]]), { jason: { unequip: [P.VEST.jason] } })), 'unverified_slot');
 }));
 
-test('through the save pipeline', { todo: 'needs savedit.apply (later)' }, () => {});
+test('through the save pipeline', { todo }, noHidesA(async () => {
+  const b = make(ROWS());
+  const [out, log] = await sapply(b, { equip: { jason: { equip: ['0xD63D6549'], acknowledgeUnverified: true } } });
+  assert.equal(E.inspect(out, 'jason', GLOVES).status, 'worn');
+  assert.equal(log[0].what, 'equip');
+  const e = await sapply(b, { equip: { jason: { equip: [GLOVES] } } }).then(() => null, (x) => x);
+  assert.equal(e?.code ?? e?.message, 'unverified_slot');
+}));
 
 test('addIfMissing adds the catalogue item, then wears it', { todo: todoItems }, noHides(() => {
   const b = T.save({ lucia: T.own_outfit(), lucia_owned: T.OWN });   // a full inventory: the Wardrobe's add path needs one
@@ -338,7 +354,17 @@ test("the other character's missing outfit is a refusal, not a crash", { todo },
   assert.equal(code(() => E.apply(b, { jason: { equip: [GLOVES], acknowledgeUnverified: true } })), 'equip_layout');
 }));
 
-test('the state evidence is the save before the patch', { todo: 'needs savedit.apply and outfiteditor (later)' }, () => {});
+// an Outfit editor slot written with an unverified state in the same patch is not evidence for equip
+test('the state evidence is the save before the patch', { todo }, noHidesA(async () => {
+  const b = T.save({ lucia: T.own_outfit(), lucia_owned: T.OWN, jason_owned: ['d63d6549'] });
+  const odd = 'cb0c56d7';
+  const patch = { outfitEditor: { jason: { slots: { '563e915a': { kits: [['d63d6549', odd]], label: 'cbe62f7c' } }, acknowledgeUnverified: true } },
+    equip: { jason: { equip: ['d63d6549'], acknowledgeUnverified: true } } };
+  const [out] = await sapply(b, patch);
+  const worn = new Map(E._kitsjson(loads(new fl.Save(out).text(V.P.LOOKS))).jason);
+  assert.equal(worn.get(GLOVES), `0x${hx(E.BASE)}`);                                   // the preview's state, not cb0c56d7
+  assert.equal(E.inspect(b, 'jason', GLOVES).state, hx(E.BASE));
+}));
 
 test('no active outfit record is refused', { todo }, noHides(() => {
   const b = V.save(V.character('lucia'), V.character('jason', { active: 0x12345678 }), [], ROWS());

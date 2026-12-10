@@ -10,7 +10,7 @@ import * as savedit from '../../lib/sg/savedit.mjs';
 import * as SA from '../../lib/sg/savedit_ammo.mjs';
 import { dumps } from '../../lib/sg/py.mjs';
 import * as synth from './synth.mjs';
-import { gtest, lib, needs } from './gunsave.mjs';
+import { gtest, needs, sapply } from './gunsave.mjs';
 
 // ---- test_edit_order.py
 // ---- test_edit_order.py's ammo edit (the money edits it orders against the ammo edit are Savit's lib/money.mjs and
@@ -64,13 +64,29 @@ test('ammo refusals: a stale row, a value out of range', () => {
   assert.equal(err(() => applyAmmo(b, [{ inv: 0, idx: a.idx, value: 50, newValue: 'x' }])), 'bad_value');
 });
 
-gtest('cash and ammo in one edit (edit order)', needs('savedit.apply'), () => {
-  const sv = lib('savedit');
+// test_edit_order.py's test_ammo_alone, and its cash-and-ammo order with Savit's own money edit ({kind, character, to})
+gtest('ammo alone through savedit.apply leaves the cash', needs('savedit.apply'), async () => {
   const b = orderSave();
   const a = ammoRows(b)[0];
-  const [out, log] = sv.apply(b, { ammo: [{ inv: 0, idx: a.idx, value: a.value, newValue: 80 }] });
+  const [out, log] = await sapply(b, { ammo: [{ inv: 0, idx: a.idx, value: a.value, newValue: 80 }] });
   assert.equal(ammoRows(out)[0].value, 80);
   assert.deepEqual(log.map((e) => e.what), ['ammo']);
+  const { scan } = await import('../../lib/money.mjs');
+  const s = new fl.Save(out), cash = scan((id) => (s.has(id) ? s.text(id) : null)).items.find((x) => x.kind === 'cash');
+  assert.equal(cash.value, 5000);
+});
+gtest('cash and ammo in one edit: money first, then ammo', needs('savedit.apply'), async () => {
+  const b = orderSave();
+  const a = ammoRows(b)[0];
+  const { scan } = await import('../../lib/money.mjs');
+  const s0 = new fl.Save(b), wallet = scan((id) => (s0.has(id) ? s0.text(id) : null)).items.find((x) => x.kind === 'cash');
+  assert.equal(wallet.value, 5000);
+  const [out, log] = await sapply(b, { money: [{ kind: 'cash', character: wallet.character, to: 6000 }], ammo: [{ inv: 0, idx: a.idx, value: a.value, newValue: 80 }] });
+  assert.equal(ammoRows(out)[0].value, 80);
+  const s = new fl.Save(out), cash = scan((id) => (s.has(id) ? s.text(id) : null)).items.find((x) => x.kind === 'cash');
+  assert.equal(cash.value, 6000);
+  const order = log.map((e) => e.what).filter((w) => w === 'money' || w === 'ammo');
+  assert.deepEqual([...new Set(order)], ['money', 'ammo']);
 });
 
 // ---- test_trophy_awards.py StatsMax: the Stats tab's Max all, through the ordinary stats edit

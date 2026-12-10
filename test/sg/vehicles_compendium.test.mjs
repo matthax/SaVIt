@@ -155,7 +155,29 @@ test('key_of uses the gameName', () => {
   assert.equal(V.grade('chavosxs'), 'confirmed');
 });
 
-// garage.fill_plan (test_vehicles_all_discovered.FillPlan) is agent E's garage and needs its test helper
-// _make_garage_save (test_garage_upgrades): ported with the garage
-test('garage.fill_plan lists unowned models within the free spots', { todo: 'needs garage (agent E) and its _make_garage_save helper' }, () => {});
-test('garage.fill_plan: unseen models only when asked, and a filter', { todo: 'needs garage (agent E) and its _make_garage_save helper' }, () => {});
+// garage.fill_plan (test_vehicles_all_discovered.FillPlan), on test_garage_upgrades' garage (garagesynth.mjs)
+test('garage.fill_plan lists unowned models within the free spots', async () => {
+  const garage = await import('../../lib/sg/garage.mjs'), gd = await import('../../lib/sg/garagedata.mjs'), gu = await import('./garagesynth.mjs');
+  const b = gu._make_garage_save([{ model: 'chavosxs', spot: 0, key: 11 }]);
+  const plan = garage.fill_plan(b);
+  const r = garage.read(b);
+  assert.equal(plan.add.length, Math.min(r.freeSpots, garage.MAX_VEHICLES - r.vehicles.length));
+  const mods = plan.add.map((a) => parseInt(a.model, 16));
+  assert.equal(mods.length, new Set(mods).size);
+  assert.ok(!mods.includes(garage.J('chavosxs')));
+  for (const mh of mods) {
+    assert.equal(garage.MODELS().get(mh).tag, 'garage_seen');
+    assert.ok(!garage.SPECIAL_VEHICLES.includes(mh));
+  }
+  const rec = mods.map((mh) => gd.DONORS().has(mh));
+  assert.deepEqual(rec, [...rec].sort((x, y) => Number(y) - Number(x)));            // donor models first
+  assert.ok(plan.left > 0);
+  assert.equal(garage._choice({ add: plan.add }).add.length, plan.add.length);      // apply() takes it as it is
+});
+test('garage.fill_plan: unseen models only when asked, and a filter', async () => {
+  const garage = await import('../../lib/sg/garage.mjs'), gu = await import('./garagesynth.mjs');
+  const b = gu._make_garage_save([{ model: 'chavosxs', spot: 0, key: 11 }]);
+  assert.ok(garage.fill_plan(b, null, true).left > garage.fill_plan(b).left);
+  const one = garage.fill_plan(b, [`0x${(garage.J('baller2') >>> 0).toString(16).padStart(8, '0')}`]);
+  assert.deepEqual(one.add.map((a) => a.model), [fl.hexid(garage.J('baller2'))]);
+});

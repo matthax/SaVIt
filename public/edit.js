@@ -180,7 +180,7 @@ function logHtml(log) {
   // a long log (the stunts write over a thousand rows) shows its first lines and folds the rest
   const line = (x) => {
     const from = ft(x.from), to = ft(x.to);
-    return `<li>${esc(logLabel(x))}${from || to ? ` <span class="faint">${esc(from)}${from && to ? ' to ' : ''}${esc(to)}</span>` : ''}${x.experimental ? ' <em class="exp">experimental</em>' : ''}</li>`;
+    return `<li>${esc(logLabel(x))}${from || to ? ` <span class="faint">${esc(from)}${from && to ? ' to ' : ''}${esc(to)}</span>` : ''}${x.count > 1 ? ` <span class="faint">and ${(x.count - 1).toLocaleString()} more like it</span>` : ''}${x.experimental ? ' <em class="exp">experimental</em>' : ''}</li>`;
   };
   if (log.length <= 60) return `<ul class="log">${log.map(line).join('')}</ul>`;
   return `<ul class="log">${log.slice(0, 40).map(line).join('')}</ul><details class="log-more"><summary>${(log.length - 40).toLocaleString()} more changes</summary><ul class="log">${log.slice(40, 2000).map(line).join('')}</ul>${log.length > 2040 ? `<p class="faint">and ${(log.length - 2040).toLocaleString()} more</p>` : ''}</details>`;

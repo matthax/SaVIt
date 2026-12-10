@@ -9,7 +9,7 @@ import * as compendium from '../../lib/sg/compendium.mjs';
 import * as gundata from '../../lib/sg/gundata.mjs';
 import * as gunvariants from '../../lib/sg/gunvariants.mjs';
 import * as guns from '../../lib/sg/guns.mjs';
-import { J, all_weapons, code, gtest, h, lib, make_save, needs, rows_under } from './gunsave.mjs';
+import { J, all_weapons, code, gtest, h, lib, make_save, needs, rows_under, sapply } from './gunsave.mjs';
 
 const M32 = 0xffffffff;
 const FINISH_GUN = 'weaponspec_pistol_polymer_default';          // has finishes and extra parts in the reference saves
@@ -270,10 +270,9 @@ test('complete gives every gun, finish and part', () => {
   assert.equal(rows_under(out, 'lucia', FINISH_GUN).length, 1 + gunvariants.VARIANTS[J(FINISH_GUN)][1].length);
 });
 
-gtest('complete through savedit.apply', needs('savedit.apply'), () => {
-  const savedit = lib('savedit');
+gtest('complete through savedit.apply', needs('savedit.apply'), async () => {
   const b = make_save();
-  const [out, log] = savedit.apply(b, { guns: { complete: true } });
+  const [out, log] = await sapply(b, { guns: { complete: true } });
   assert.ok(out.equals(guns.apply(b, { complete: true })[0]));
   assert.ok(log.some((x) => x.what === 'guns'));
 });

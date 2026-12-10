@@ -292,7 +292,15 @@ test('Awards: an unknown parameter shape is left alone', () => {
   assert.equal(C.read_awards(b).problem, 'award_condition');
 });
 
-test('Awards: through savedit.apply', { todo: 'needs savedit.apply (the completion dispatcher)' }, () => {});
+test('Awards: through savedit.apply', async () => {
+  const A = await import('../../lib/sg/apply.mjs');
+  assert.ok(A.COMPLETION_ORDER.includes('awards'));
+  assert.ok(!A.COMPLETION_PARTS.includes('awards'));                                  // no 100% line: no overall recompute
+  const [out, log] = await A.apply(awardsSave(), { completion: { awards: { awards: 'all' } } });
+  assert.equal(C.read_awards(out).done, 54);
+  assert.equal(log.filter((x) => x.step === 'award').length, 52, JSON.stringify(log.slice(0, 2)));
+  assert.ok((await A.apply(out, { completion: { awards: { awards: 'all' } } }))[0].equals(out));
+});
 test('Trophies: personal best comes from the gym; read reports awards', { todo: !has('trophydata') && 'needs trophydata' }, async () => {
   const trophydata = await import('../../lib/sg/trophydata.mjs');
   const levels = await import('../../lib/sg/levels.mjs');

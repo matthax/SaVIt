@@ -110,7 +110,44 @@ test('CounterOnly: gangs need the flag and reach 100', { todo: !has('gangs') && 
   const [out] = gangs.apply(sb({ cleared: 4, gangs_pct: 10.256411 }), { counter_only: true });
   assert.equal(synth.stats_of(out).value('ganglocationscleared', 'allgangs'), 39);
 });
-test('CounterOnly: the savedit wiring and the summary', { todo: 'needs savedit.apply and the app summary' }, () => {});
+// savedit.apply is Savit's lib/sg/apply.mjs; app.summarize is its summarize (the log as the page lists it)
+test('CounterOnly: the savedit wiring', async () => {
+  const A = await import('../../lib/sg/apply.mjs');
+  const [out] = await A.apply(sb({ sidetasks: 10, cleared: 2 }), { completion: { tasks: { counter_only: true }, gangs: { counter_only: true } } });
+  const st = synth.stats_of(out);
+  assert.deepEqual([st.value(...T.COUNTER), st.value('ganglocationscleared', 'allgangs')], [102, 39]);
+  assert.ok(A.COMPLETION_ORDER.includes('tasks'));
+  assert.ok(A.COMPLETION_PARTS.includes('gangs'));
+});
+test('Summary: the saved overall after two features is one line', async () => {
+  const A = await import('../../lib/sg/apply.mjs');
+  const [out, log] = await A.apply(sb({ sidetasks: 10, cleared: 2 }), { completion: { tasks: { counter_only: true }, gangs: { counter_only: true } } });
+  const label = '100% completion (overall figure)';
+  const writes = log.filter((x) => x.label === label);
+  assert.equal(writes.length, 2);
+  const saved = synth.stats_of(out).value(...checklist.OVERALL);
+  assert.notEqual(writes[0].to, saved);
+  const lines = A.summarize(log).filter((x) => x.label === label);
+  assert.equal(lines.length, 1);
+  assert.deepEqual([lines[0].from, lines[0].to], [0.0, saved]);
+});
+test('Summary: the checklist refresh continues the same line', async () => {
+  const A = await import('../../lib/sg/apply.mjs');
+  const log = [{ what: 'completion', step: 'stat', label: '100% completion (overall figure)', from: 20, to: 30 },
+    { what: 'completion', step: 'stat', label: '100% completion', from: 30, to: 35 }];
+  const out = A.summarize(log);
+  assert.equal(out.length, 1);
+  assert.deepEqual([out[0].label, out[0].from, out[0].to], [log[0].label, 20, 35]);
+  assert.deepEqual(log[0].to, 30);                                    // the log itself is left as it was
+});
+test('Summary: distinct stats with a shared label still count', async () => {
+  const A = await import('../../lib/sg/apply.mjs');
+  const log = [{ what: 'completion', step: 'stat', label: 'Progress', row: 1, from: 20, to: 30 },
+    { what: 'completion', step: 'stat', label: 'Progress', row: 2, from: 30, to: 35 }];
+  const out = A.summarize(log);
+  assert.equal(out.length, 1);
+  assert.deepEqual([out[0].label, out[0].from, out[0].to, out[0].count], ['Progress', 20, 30, 2]);
+});
 // Everything / Members (the collectibles2 sweep): completion_100_sweep.test.mjs
 
 // ---- real saves, in memory

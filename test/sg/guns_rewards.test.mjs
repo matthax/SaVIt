@@ -14,7 +14,7 @@ import * as gunvariants from '../../lib/sg/gunvariants.mjs';
 import { data } from '../../lib/sg/data.mjs';
 import { loads } from '../../lib/sg/py.mjs';
 import { CURSED, KNIFE, KNIFE_KS, LITTLE_FRIEND, MICRO, MICRO_KS, J as joaat, all_weapons, code, everything, gtest, hasRow, lib,
-  make_save, needs, reward_save, rows_under, with_awards } from './gunsave.mjs';
+  make_save, needs, reward_save, sapply, rows_under, with_awards } from './gunsave.mjs';
 
 const J = (x) => (typeof x === 'string' ? joaat(x) : x) >>> 0;
 const hex = (x) => J(x).toString(16).padStart(8, '0');
@@ -44,9 +44,9 @@ test('Everything keeps the Little Friend and the Cursed Knife', () => {
   assert.equal(guns._view(inv, 'lucia').rows.filter((r) => r.list === 3 && r.item === J(MICRO)).length, 1);   // never a second micro SMG
 });
 
-gtest('Everything through savedit.apply', needs('savedit.apply'), () => {
+gtest('Everything through savedit.apply', needs('savedit.apply'), async () => {
   const b = reward_save();
-  const [out] = lib('savedit').apply(b, { guns: everything(b) });
+  const [out] = await sapply(b, { guns: everything(b) });
   assert.ok(hasRow(rows_under(out, 'lucia', MICRO), [LITTLE_FRIEND, MICRO_KS, 1, false, []]));
 });
 
@@ -182,8 +182,8 @@ test('legendary: all, and refusals', () => {
   assert.equal(code(() => guns.apply(b, { legendary: { jason: ['6e8770ba'] } })), 'not_offered');   // the award catalogue's gun disagrees
 });
 
-gtest('legendary through savedit.apply', needs('savedit.apply'), () => {
-  const [out] = lib('savedit').apply(reward_save(), { guns: { legendary: { jason: ['555e2464'] } } });
+gtest('legendary through savedit.apply', needs('savedit.apply'), async () => {
+  const [out] = await sapply(reward_save(), { guns: { legendary: { jason: ['555e2464'] } } });
   assert.ok(hasRow(rows_under(out, 'jason', MICRO), [LITTLE_FRIEND, MICRO_KS, 1, true, []]));
 });
 
@@ -293,7 +293,7 @@ test('every finish goes beside it, not in use', () => {
   }
 });
 
-gtest('their parts fit now', needs('items', 'savedit.apply'), () => {
+gtest('their parts fit now', needs('items', 'savedit.apply'), async () => {
   const b = make_save({ comp_weapons: all_weapons() });
   const add = [];
   for (const who of ['lucia', 'jason']) {
@@ -305,7 +305,7 @@ gtest('their parts fit now', needs('items', 'savedit.apply'), () => {
     }
   }
   assert.ok(add.length > 100);
-  const [out, log] = lib('savedit').apply(b, { guns: everything(b), items: { add } });
+  const [out, log] = await sapply(b, { guns: everything(b), items: { add } });
   assert.deepEqual(log.filter((x) => x.step === 'no_base_kit'), []);
   for (const x of add.slice(0, 20)) {
     const spec = Object.keys(SEVEN).find((s) => hex(s) === x.gun);

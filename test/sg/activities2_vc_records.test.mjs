@@ -187,8 +187,8 @@ test('reading: vc stays available after race completion', () => {
   assert.ok(A.read(A.apply(b, VC_ONLY)[0]).vc.done_line);
 });
 
-// The Python test goes through savedit.apply({'completion': {'activities2': ...}}), which this port's savedit hasn't got:
-// the same edit through A.apply here, and the savedit route as a todo.
+// The Python test goes through savedit.apply({'completion': {'activities2': ...}}): the same edit through A.apply here, and
+// through Savit's savedit.apply (lib/sg/apply.mjs) below, which must come out the same.
 test('stats: vc updates only its races and its part of the checklist (A.apply)', () => {
   const b = save();
   const [out] = A.apply(b, VC_ONLY);
@@ -207,7 +207,14 @@ test('stats: vc updates only its races and its part of the checklist (A.apply)',
   assert.equal(synth.sections(b)[challenges.SEC], synth.sections(out)[challenges.SEC]);
 });
 
-test('stats: through savedit.apply', { todo: 'needs savedit.apply' }, () => {});
+test('stats: through savedit.apply', async () => {
+  const { apply } = await import('../../lib/sg/apply.mjs');
+  const b = save();
+  const [out] = await apply(b, { completion: { activities2: VC_ONLY } });
+  assert.ok(out.equals(A.apply(b, VC_ONLY)[0]));
+  assert.equal(synth.stats_of(out).value('uniqueraceswon'), 9);
+  assert.equal(synth.sections(b)[challenges.SEC], synth.sections(out)[challenges.SEC]);
+});
 
 test('stats: partial vc race counters follow the PS5 experiment', () => {
   const ov = new Map([['uniqueraceswon|0', 30], ['uniqueraceswon|vcgroup', 2], ['uniqueracesplayed|vcgroup', 4], ['raceswon|vcgroup', 2],

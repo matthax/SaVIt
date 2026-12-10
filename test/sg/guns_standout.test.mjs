@@ -15,6 +15,7 @@ import {
   A, B, BASE_KIT, C, D, J, JASON_KIT, KS, LYLE, LYLE_AWARD, OTHER_AWARDS, REVOLVER, RIDE_FREE, RIDE_FREE_AWARD,
   awards, check_pickup, code, gtest, inventories, kit_rows, lib, make_save, needs, pickup_save, player, unlock_section,
   unlock_states, with_award_lists,
+  sapply,
 } from './gunsave.mjs';
 
 const refused = (b, choice, why, detail = null) => {
@@ -90,9 +91,9 @@ test('a save made as Lucia', () => {
   assert.deepEqual(kit_rows(out, 'jason').get(LYLE), [KS, 1, false]);
 });
 
-gtest('standout through savedit.apply', needs('savedit.apply'), () => {
+gtest('standout through savedit.apply', needs('savedit.apply'), async () => {
   const b = pickup_save();
-  const [out] = lib('savedit').apply(b, { guns: { standout: ['b45b016e'] } });
+  const [out] = await sapply(b, { guns: { standout: ['b45b016e'] } });
   check_pickup(b, out, LYLE, LYLE_AWARD, KS, 'jason');
 });
 

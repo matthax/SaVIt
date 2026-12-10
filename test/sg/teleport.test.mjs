@@ -16,7 +16,6 @@ const code = (fn) => { try { fn(); } catch (e) { if (e instanceof fl.FeatureErro
 const LUCIA = fl.joaat('player_lucia'), JASON = fl.joaat('player_jason');
 const signed = (h) => (h >= 2 ** 31 ? h - 2 ** 32 : h);
 const P0 = [-3170.608154, -6655.684082, 3.280289];
-const hasSaveditApply = (() => { try { return fs.readFileSync(new URL('../../lib/sg/savedit.mjs', import.meta.url), 'utf8').includes('export function apply'); } catch { return false; } })();
 
 function make({ pos = P0, last = P0, model = LUCIA, last_char = null } = {}) {
   const p = (v) => `{"$x":${fmt6(v[0])},"$y":${fmt6(v[1])},"$z":${fmt6(v[2])}}`;
@@ -139,7 +138,20 @@ describe('teleport: apply', () => {
       assert.equal(code(() => T.apply(b, bad)), 'bad_request', JSON.stringify(bad));
     }
   });
-  test('through savedit.apply', { todo: !hasSaveditApply && 'needs savedit.apply' }, () => {});
+  // savedit.apply is Savit's lib/sg/apply.mjs (world.teleport); its errors carry the module's code as the message
+  test('through savedit.apply', async () => {
+    const { apply } = await import('../../lib/sg/apply.mjs');
+    const spot = teleportdata.SPOTS.at(-1);
+    let [out, log] = await apply(make(), { world: { teleport: { spot: spot[0] } } });
+    assert.deepEqual(positions(out)[0], [spot[5], spot[6], spot[7]]);
+    assert.ok(log.some((x) => x.label === 'Load-in position'));
+    await assert.rejects(apply(make({ pos: [0, 0, 0], model: 0 }), { world: { teleport: { spot: spot[0] } } }), (e) => e.message === 'teleport_no_player');
+    [out, log] = await apply(make(), { world: { teleport: { marker: { x: -1000.0, y: 250.5 } } } });
+    assert.deepEqual(positions(out)[1], [-1000.0, 250.5, T.ground(-1000.0, 250.5).z]);
+    assert.ok(log.some((x) => x.label === 'Load-in position'));
+    const [wx, wy] = find((st, d, u) => st === T.WATER && u === 0);
+    await assert.rejects(apply(make(), { world: { teleport: { marker: { x: wx, y: wy } } } }), (e) => e.message === 'teleport_water');
+  });
 });
 
 describe('teleport: data', () => {

@@ -19,6 +19,10 @@ Merge Cars is a feature by [expcodes](https://github.com/expcodes) ([save-garage
 ported into Save Garage and from there into Savit: the part-swap code and its slot data (`lib/sg/mm_gmods154.mjs`).
 Savit's Merge Cars panel lists the parts by slot in place of Save Garage's 3D Workbench.
 
+The World area's map of Leonida is Save Garage's: the picture from above and the place names (`data/sg/map`, from its
+`ui/map`) and the ground grid that gives a marker its height (`data/sg/ground.bin.gz`), which its tools made from map
+data derived from the game's files. Savit draws them in a flat map of its own; the 3D maps stay Save Garage's.
+
 ## Savit
 
 - The vault, background capture, exact restores (an LZ4 encoder that reproduces the game's output), the PC save

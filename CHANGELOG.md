@@ -8,6 +8,9 @@ Savit's versions, newest first. Each release on GitHub carries its section of th
   longer counted as experimental. The plates Save Garage hasn't seen the game keep (the placeholder plate, or a record
   the game sometimes saves as the placeholder) are marked Experimental with the reason, and a plate that ends in a blank
   says the game will show the car's registered plate instead.
+- **A real map for where you load in.** The World area's plot of dots is now Save Garage's picture of Leonida from
+  above, with the game's county, town and area names (more of them as you zoom in). Drag to move, scroll or use the
+  buttons to zoom, jump to the whole map or to where the player is, and click to drop a marker as before.
 
 ## 0.5.1
 

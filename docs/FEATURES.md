@@ -32,7 +32,7 @@ so before you apply. **Copy to other saves** queues the same edits for other slo
 | Wardrobe | Add clothes from the game's catalog, saved outfits, the Outfit editor (piece by piece, with share codes and your own photo of each outfit), wearing an item by hash, story hairstyles, the barber, tattoos and nails, and taking things back out |
 | Garage | Add, replace, move and remove vehicles, mods and parts from other cars, Merge Cars (any car’s parts, from expcodes’ My Mods), plates, colours and liveries, police lights, share codes for a car, properties and the tracker |
 | Completion | The 100% checklist: collectibles, activities, challenges and cheats, gyms, hobbies, robberies, side missions, gangs and more, with the 100% figure worked out the way the game does |
-| World | Time, health and armour, the map, where you load in, radio stations and phone contacts |
+| World | Time, health and armour, the map's fog, where you load in (picked on a map of Leonida with the game's place names: drag, zoom, click to drop a marker), radio stations and phone contacts |
 | Stats | Every stat in the save, with names |
 | Save data | Any single value in the save, section by section, for what the other areas don't cover |
 | Fix | Repairs, each offered only when the save shows the sign of it: an inventory another tool damaged, piercings left in her looks, and known story softlocks |

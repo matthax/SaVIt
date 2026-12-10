@@ -1,11 +1,20 @@
-/* World area: the load-in plot beside its controls, then two rows of smaller panels. */
-.tp { display: grid; grid-template-columns: minmax(260px, 360px) 1fr; gap: 18px; align-items: start; }
-@media (max-width: 900px) { .tp { grid-template-columns: 1fr; } }
+/* World area: the load-in map beside its controls, then two rows of smaller panels. */
+.tp { display: grid; grid-template-columns: minmax(300px, 1.5fr) minmax(260px, 1fr); gap: 18px; align-items: start; }
+@media (max-width: 1000px) { .tp { grid-template-columns: 1fr; } }
 .tp-plot { display: grid; gap: 6px; }
-.tp-map { width: 100%; max-height: 520px; background: radial-gradient(120% 90% at 30% 70%, #1d2a33 0%, var(--night) 70%); border: 1px solid var(--haze); border-radius: 10px; cursor: crosshair; }
+.tp-frame { position: relative; }
+.tp-map { display: block; width: 100%; aspect-ratio: 4 / 3; background: radial-gradient(120% 90% at 30% 70%, #1d2a33 0%, var(--night) 70%); border: 1px solid var(--haze); border-radius: 10px; cursor: crosshair; touch-action: none; user-select: none; }
+.tp-map.has-land { background: #174a7c; }   /* the deep water of the map's picture, around it */
+.tp-map.dragging { cursor: grabbing; }
+.tp-land { pointer-events: none; }
 .tp-bg { fill: transparent; }
 .tp-area { fill: var(--muted); stroke: var(--night); paint-order: stroke; stroke-linejoin: round; font-family: var(--display); font-weight: 600; pointer-events: none; letter-spacing: .02em; }
-.tp-dot { cursor: pointer; transition: r .12s; }
+.has-land .tp-area { fill: #f4eefc; stroke: rgba(14, 12, 22, .85); }
+.has-land .tp-area.k-county { fill: #ffe3b8; letter-spacing: .08em; }
+.has-land .tp-area.k-area { fill: #d9d0ea; font-weight: 500; }
+.tp-zoom { position: absolute; top: 8px; right: 8px; display: flex; flex-wrap: wrap; justify-content: end; gap: 4px; max-width: calc(100% - 16px); }
+.tp-zoom button { min-width: 30px; background: rgba(22, 19, 31, .88); backdrop-filter: blur(4px); }
+.tp-dot { cursor: pointer; transition: r .12s; stroke: rgba(14, 12, 22, .9); }
 .tp-dot.save { fill: var(--sky); }
 .tp-dot.ground { fill: var(--palm); opacity: .75; }
 .tp-dot:hover { fill: var(--text); opacity: 1; }

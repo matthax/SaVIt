@@ -230,10 +230,11 @@
     const owner = v.ownerEdit ? `<select data-ctl="gr-owner" data-car="${esc(carId(v))}" aria-label="Who the ${esc(v.label)} is registered to" ${expOn() ? '' : 'disabled title="Turn on experimental garage edits"'}>${[['shared', 'Both'], ['lucia', 'Lucia'], ['jason', 'Jason']].map(([o, t]) => `<option value="${o}" ${(queued(k('owner'))?.val || v.owner || 'shared') === o ? 'selected' : ''}>${t}</option>`).join('')}</select>` : '';
     const removing = !!queued(k('remove')), replacing = !!queued(k('replace'));
     return `<li class="gr-car${removing ? ' gone' : replacing ? ' swapping' : ''}">
-      <div class="gr-car-h"><b>${esc(v.label)}</b>${v.owner ? `<span class="chip">${chars[v.owner] || esc(v.owner)}</span>` : ''}${v.policeLook ? '<span class="chip">police look</span>' : ''}${v.modded ? '<span class="chip">modded</span>' : ''}${v.heldBack ? '<span class="bad-text">held back: crashed the game on a PS5</span>' : ''}
+      <div class="gr-car-h"><b>${esc(v.label)}</b>${v.owner ? `<span class="chip">${chars[v.owner] || esc(v.owner)}</span>` : ''}${v.policeLook ? '<span class="chip">police look</span>' : ''}${v.appName ? `<span class="chip" title="Its name in the phone app">${esc(v.appName)}</span>` : ''}${v.modded ? '<span class="chip">modded</span>' : ''}${v.heldBack ? '<span class="bad-text">held back: crashed the game on a PS5</span>' : ''}
         <span class="faint">${esc(where)}</span><span class="gr-car-x">${v.tracked && g.vehicles.filter((x) => x.tracked).length === 1 ? '<small class="faint">The only personal vehicle: the game needs one</small>' : btn('remove', 'Take out', 'Taking out')}</span></div>
       <div class="gr-car-b">${plate}<div class="gr-ups">${ups}</div>${owner ? `<label class="gr-sel"><span class="faint">Registered to</span>${owner}</label>` : ''}${moves ? `<label class="gr-sel"><span class="faint">Move to</span>${moves}</label>` : ''}
-        ${v.trackerEdit || v.trackerExp ? btn('untrack', `Take out the ${v.trackerKind || ''} tracker`.replace('  ', ' '), 'Tracker coming out') : ''}${v.untagEdit ? btn('untag', 'Clear the red tag', 'Red tag clearing', expOn() ? '' : 'disabled') : ''}${v.specEdit ? spec(v) : ''}</div>
+        ${v.trackerEdit || v.trackerExp ? btn('untrack', `Take out the ${v.trackerKind || ''} tracker`.replace('  ', ' '), 'Tracker coming out') : ''}${v.untagEdit ? btn('untag', 'Clear the red tag', 'Red tag clearing', expOn() ? '' : 'disabled') : ''}${v.specEdit ? spec(v) : ''}${v.shareable ? `<button type="button" class="small quiet" data-ctl="gr-share" data-act="copy" data-car="${esc(carId(v))}">Copy share code</button><button type="button" class="small quiet" data-ctl="gr-share" data-act="file" data-car="${esc(carId(v))}">Save as file</button>` : ''}</div>
+      ${G.vcode?.car === carId(v) ? `<input class="gr-code" readonly value="${esc(G.vcode.code)}" data-ctl="gr-share" data-act="selcode" aria-label="Share code of the ${esc(v.label)}">` : ''}
       ${removing ? '' : queued(k('replace')) ? replace(v, g) : `${v.modEdit ? modShop(v, g) : ''}${v.sirenEdit ? siren(v, g) : ''}${v.where === 'garage' && v.spotId && !v.spotId.includes(':ambient:') && !v.heldBack ? replace(v, g) : ''}`}
       ${v.policeSpec && v.specEdit && !v.modEdit ? '<p class="faint">On its police spec, so its mods and lights can’t change here: switch police spec off, apply, change them, then switch it back on.</p>' : ''}</li>`;
   }
@@ -296,6 +297,103 @@
     return K.panel('Standout vehicles', `${g.standouts.length} looks; ${spots.length} indoor ${spots.length === 1 ? 'spot' : 'spots'} free`, `<p class="faint">Cars built the way the game builds its showroom, mission and Snapmatic cars: their parts, paint and wheels.</p>${body}`, { exp: true });
   }
 
+  // ---- shared cars (vehicleshare.mjs, Save Garage's SGV1 codes and .sgvehicle.json files; experimental)
+  const V_WHY = {
+    share_empty: 'Paste a code first, or open a vehicle file.', share_not_code: 'That isn’t a vehicle code: they start with SGV1-.',
+    share_outfit_code: 'That’s an outfit code: paste it in the Wardrobe’s Outfit editor.', share_checksum: 'This code doesn’t add up: a character is wrong or missing. Copy the whole code again.',
+    share_version: 'Made by a newer version of Savit or Save Garage. Update, then try again.', share_too_long: 'That’s too long to be a vehicle code.',
+    share_bad_code: 'The code adds up, but what’s in it isn’t a car.', share_bad_file: 'That isn’t a vehicle file, or it breaks the format’s rules.',
+    share_too_big: 'That file is too big: a vehicle file holds at most 40 cars.', share_base_changed: 'Made from a build of this car that Savit has differently: ask for a new code.',
+    share_unknown_model: 'A model Savit doesn’t know.', model_held_back: 'This model crashed the game on a PS5, so it’s held back.',
+    share_edition_car: 'An edition car: it only goes in its own edition garage.', share_edition_missing: 'An edition car of an edition this save doesn’t have.',
+    share_tracker: 'It carries a tracker, which a shared car never does.', share_wrong_part: 'It has a part that isn’t this model’s.', share_foreign_row: 'It has a row the game never puts under a car.',
+    share_not_parked: 'Only a car parked in a garage can be shared.', read_only: 'This car can’t be shared.', share_no_record: 'This car has no record to share.',
+    record_shared: 'Its record is shared with another car.', share_unsupported: 'This car has something a code can’t carry.', stale_item: 'That car isn’t in the save any more: reload.',
+    vehicle_active: 'It’s the car you’re using in the game: park it in a garage, save, and share it then.', bad_spot: 'That spot isn’t in this save.',
+    garage_layout: 'This save’s garage isn’t laid out the way Savit knows.', bad_request: 'Savit couldn’t read that request: reload and try again.',
+  };
+  const vWhy = (m) => V_WHY[m] || String(m || '').replace(/_/g, ' ');
+  CTL.set('gr-share', (el, ev) => {
+    const d = el.dataset;
+    if (ev.type === 'input' && d.paste !== undefined) { G.vpaste = el.value; return; }
+    if (ev.type === 'input' && d.f === 'plate') { el.value = el.value.toUpperCase(); el.setCustomValidity(''); return; }
+    if (ev.type === 'change' && d.file !== undefined) {
+      const f = el.files?.[0]; if (!f) return;
+      if (f.size > 1024 * 1024) { G.vimp = { src: S.sel.slot, cars: [], err: vWhy('share_too_big') }; return paintArea(); }
+      f.text().then((txt) => vImport({ file: txt }));
+      return;
+    }
+    if (ev.type === 'change' && d.i !== undefined) { const o = G.vimp?.cars[+d.i]; if (o) { o.pick = { ...(o.pick || {}), [d.f]: el.value }; } return; }
+    if (ev.type !== 'click') return;
+    if (d.act === 'read') return vImport({ code: G.vpaste || '' });
+    if (d.act === 'file') {
+      const v = R.garage.vehicles.find((x) => carId(x) === d.car);
+      api('POST', '/api/sg/vehicle-export', { src: `slot:${S.sel.slot}`, key: v.key }).then((r) => {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([r.file], { type: 'application/json' }));
+        a.download = `${(v.appName || v.label).normalize('NFKD').replace(/[^A-Za-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'car'}.sgvehicle.json`;
+        document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        toast(`The ${v.label} saved as a vehicle file.`);
+      }).catch((e) => toast(`Can’t share the ${v.label}: ${vWhy(e.message)}`, { err: true }));
+      return;
+    }
+    if (d.act === 'copy') {
+      const v = R.garage.vehicles.find((x) => carId(x) === d.car);
+      api('POST', '/api/sg/vehicle-export', { src: `slot:${S.sel.slot}`, key: v.key }).then((r) => {
+        G.vcode = { car: carId(v), code: r.code }; paintArea();
+        return navigator.clipboard?.writeText(r.code).then(() => toast(`Share code for the ${v.label} copied (${r.code.length.toLocaleString()} characters).`), () => toast('Select the code under the car and copy it.'));
+      }).catch((e) => toast(`Can’t share the ${v.label}: ${vWhy(e.message)}`, { err: true }));
+      return;
+    }
+    if (d.act === 'selcode') { el.select(); return; }
+    if (d.act === 'put') {
+      const o = G.vimp?.cars[+d.i]; if (!o) return;
+      const pk = o.pick || {}, to = pk.to || 'auto', plate = (pk.plate || '').trim().toUpperCase(), name = [pk.n1 ?? o.car.name[0], pk.n2 ?? o.car.name[1]];
+      if (plate && (!/^([A-Z0-9]{1,3} [A-Z0-9]{1,3}|[A-Z0-9]{1,8})$/.test(plate) || plate === 'BOB RU')) {
+        const box = el.closest('.gr-sh')?.querySelector('input[data-f="plate"]');
+        if (box) { box.setCustomValidity('Up to 8 letters and digits, or two groups of up to 3 with a space'); box.reportValidity(); }
+        return;
+      }
+      const entry = { car: o.car, ...(to.startsWith('spot:') ? { spot: to.slice(5) } : to.startsWith('replace:') ? { replace: to.slice(8) } : {}), ...(plate ? { plate } : {}),
+        ...(name[0] !== o.car.name[0] || name[1] !== o.car.name[1] ? { name } : {}) };
+      const n = (G.sharedN = (G.sharedN || 0) + 1), lab = o.label || o.summary.label || o.check?.label || 'a shared car';
+      const where = to.startsWith('spot:') ? spotName(to.slice(5)) : to.startsWith('replace:') ? `in place of the ${R.garage.vehicles.find((x) => carId(x) === to.slice(8))?.label || 'car'}` : 'the next free spot';
+      enqueue(`gr:shared:${n}`, { area: 'garage', exp: true, needsExp: true, val: entry, label: `Garage: shared car ${lab} into ${where}`, edit: { push: ['garage', 'shared'], value: entry } });
+      o.queued = n;
+      return paintArea();
+    }
+  });
+  function vImport(body) {
+    api('POST', '/api/sg/vehicle-import', { src: `slot:${S.sel.slot}`, ...body })
+      .then((r) => { G.vimp = { src: S.sel.slot, cars: r.cars, err: null }; }).catch((e) => { G.vimp = { src: S.sel.slot, cars: [], err: vWhy(e.message) }; }).finally(paintArea);
+  }
+  function shared(g) {
+    const exp = expOn(), dis = exp ? '' : 'disabled';
+    if (G.vimp && G.vimp.src !== S.sel.slot) G.vimp = null;   // read against another save
+    const first = (g.appNames || []).filter((x) => x.list === 'first'), last = (g.appNames || []).filter((x) => x.list === 'last');
+    const nameSel = (i, f, list, cur) => `<select data-ctl="gr-share" data-i="${i}" data-f="${f}" ${dis}><option value="00000000">${f === 'n1' ? 'No first word' : 'No second word'}</option>${list.map((x) => `<option value="${x.hash}" ${x.hash === cur ? 'selected' : ''}>${esc(x.text)}</option>`).join('')}</select>`;
+    const spots = (g.spots || []).filter((s) => s.free && (exp || !s.ambient));
+    const reps = g.vehicles.filter((v) => v.where === 'garage' && v.spotId && !v.spotId.includes(':ambient:') && !queued(`gr:remove:${carId(v)}`) && !queued(`gr:replace:${carId(v)}`));
+    const cards = (G.vimp?.cars || []).map((o, i) => {
+      const s = o.summary, lab = o.label || o.check?.label || 'Shared car', pk = o.pick || {};
+      const facts = [s.plate ? `plate ${s.plate}` : 'no plate of its own', s.appName ? `app name ${s.appName}` : '', s.parts.length ? `${plural(s.parts.length, 'mod', 'mods')}: ${s.parts.join(', ')}` : 'stock parts',
+        s.upgrades.length ? s.upgrades.join(', ') : '', s.trunk ? `trunk ${s.trunk}` : ''].filter(Boolean).join('; ');
+      if (o.refused) return `<li class="gr-sh"><b>${esc(lab)}</b><small class="faint">${esc(facts)}</small>${K.note(`Can’t go in this save: ${esc(vWhy(o.refused))}${o.detail ? ` (${esc(o.detail)})` : ''}`, 'bad')}</li>`;
+      return `<li class="gr-sh${o.queued && queued(`gr:shared:${o.queued}`) ? ' queued' : ''}"><b>${esc(lab)}</b>${o.check?.class ? `<span class="chip">${esc(o.check.class)}</span>` : ''}${o.note ? `<small>${esc(o.note)}</small>` : ''}<small class="faint">${esc(facts)}</small>
+        <div class="gr-sh-f"><label class="gr-sel"><span class="faint">Put it in</span><select data-ctl="gr-share" data-i="${i}" data-f="to" ${dis}>
+          <option value="auto">The next free spot</option>${spots.map((sp) => `<option value="spot:${esc(sp.id)}" ${pk.to === `spot:${sp.id}` ? 'selected' : ''}>${esc(spotName(sp.id))}</option>`).join('')}
+          ${reps.map((v) => `<option value="replace:${esc(carId(v))}" ${pk.to === `replace:${carId(v)}` ? 'selected' : ''}>In place of the ${esc(v.label)} (${esc(spotName(v.spotId))})</option>`).join('')}</select></label>
+          <label class="gr-plate"><span class="faint">Plate</span><input type="text" maxlength="8" spellcheck="false" autocomplete="off" placeholder="${esc(s.plate || 'its own')}" value="${esc(pk.plate || '')}" data-ctl="gr-share" data-i="${i}" data-f="plate" ${dis}></label>
+          <label class="gr-sel"><span class="faint">Phone app name</span><span class="gr-name">${nameSel(i, 'n1', first, pk.n1 ?? o.car.name[0])}${nameSel(i, 'n2', last, pk.n2 ?? o.car.name[1])}</span></label>
+          <button type="button" class="small" data-ctl="gr-share" data-act="put" data-i="${i}" ${dis}>${o.queued && queued(`gr:shared:${o.queued}`) ? 'Put in again' : 'Put it in'}</button></div></li>`;
+    }).join('');
+    return K.panel('Shared cars', 'codes and files from Savit and Save Garage', `<p class="faint">Copy a parked car’s share code from its row above, or put in a car someone shared: its model, parts, paint, wheels, plate and phone app name, with fresh identities of its own. ${exp ? '' : 'Turn on experimental garage edits to put one in.'}</p>
+      <textarea rows="2" data-ctl="gr-share" data-paste placeholder="Paste a code (SGV1-…), or the chat message with one in it" aria-label="Vehicle code">${esc(G.vpaste || '')}</textarea>
+      <div class="row"><button type="button" class="small" data-ctl="gr-share" data-act="read">Read the code</button>
+        <label class="small btn-file quiet">Open vehicle file<input type="file" accept=".json,application/json" data-ctl="gr-share" data-file hidden></label></div>
+      ${G.vimp?.err ? K.note(esc(G.vimp.err), 'bad') : ''}${cards ? `<ul class="gr-shs">${cards}</ul>` : ''}`, { exp: true });
+  }
+
   function tracker(g) {
     const t = g.tracker; if (!t) return '';
     const S2 = { too_early: 'Not yet: Randy\'s "¡Dale Mamba!" has to be offered first.', done: 'Already unlocked in this save.', unlocked: 'Already unlocked in this save.', layout: "This save's mission data isn't laid out as expected." };
@@ -309,8 +407,8 @@
     if (bad(g)) return partNote('Garage', g);
     return `<div class="gr-top">${K.figs([['Cars', `${g.vehicles.length} of ${g.maxVehicles}`], ['Free spots', g.freeSpots + g.spots.filter((s) => s.free && s.ambient).length], ['Properties owned', g.properties.filter((p) => p.owned).length], ['Item rows free', g.itemsFree.toLocaleString()]])}
       <label class="check gr-exp"><input type="checkbox" data-ctl="gr" data-exp="1" ${expOn() ? 'checked' : ''}><span><b>Experimental garage edits</b> ${expPill()}<small class="faint">Safehouse parking, cars never parked in a game save, owners, moves and red tags. Keep a backup; Savit keeps one for you.</small></span></label></div>
-      ${cars(g)}${properties(g)}${adding(g)}${policeAdd(g)}${standouts(g)}${tracker(g)}
-      <p class="faint">Coming as the rest of Save Garage's garage is ported here: shared cars and part swaps.</p>`;
+      ${cars(g)}${properties(g)}${adding(g)}${policeAdd(g)}${standouts(g)}${shared(g)}${tracker(g)}
+      <p class="faint">Coming as the rest of Save Garage's garage is ported here: part swaps between models.</p>`;
   }
 
   edArea({ id: 'garage', name: 'Garage', parts: ['garage'], render });

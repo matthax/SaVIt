@@ -30,3 +30,11 @@
 .gr-hits { list-style: none; padding: 0; margin: 6px 0 0; display: flex; flex-wrap: wrap; gap: 4px; }
 .gr-rep-q { margin: 8px 0 0; color: var(--sodium); }
 .gr-car.swapping { border-style: dashed; border-color: var(--sodium); }
+/* shared cars */
+.gr-code { width: 100%; margin-top: 6px; font-family: var(--mono); font-size: 12px; color: var(--sodium); }
+.gr-shs { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 8px; }
+.gr-sh { display: grid; gap: 4px; padding: 10px 12px; border-radius: 8px; background: var(--dusk2); border: 1px solid transparent; }
+.gr-sh.queued { border-color: var(--sodium); }
+.gr-sh-f { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: end; margin-top: 4px; }
+.gr-name { display: flex; gap: 4px; }
+[data-area="garage"] textarea, .gr-top ~ .k-panel textarea { width: 100%; max-width: 560px; min-height: 64px; resize: vertical; font-family: var(--mono); font-size: 12px; }

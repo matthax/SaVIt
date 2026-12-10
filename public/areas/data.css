@@ -1,1 +1,31 @@
-/* the data area of the Edit tab */
+/* Save data area: the sections in a scrolling column, one level of the chosen section beside them. */
+.sd { display: grid; grid-template-columns: 300px 1fr; gap: 16px; align-items: start; margin-top: 10px; }
+@media (max-width: 900px) { .sd { grid-template-columns: 1fr; } }
+.sd-side { display: grid; gap: 8px; position: sticky; top: 8px; }
+.sd-side input[type=search] { width: 100%; }
+.sd-list { display: grid; gap: 2px; max-height: 70vh; overflow: auto; padding-right: 4px; }
+.sd-sec { display: grid; gap: 2px; text-align: left; background: none; border: 1px solid transparent; border-radius: 8px; padding: 7px 9px; color: var(--text); cursor: pointer; font: inherit; }
+.sd-sec:hover { background: var(--dusk2); }
+.sd-sec.on { background: var(--haze); border-color: var(--haze2); }
+.sd-sec-name { font-size: 13.5px; overflow-wrap: anywhere; }
+.sd-sec-meta { display: flex; gap: 8px; font-size: 11.5px; color: var(--faint); flex-wrap: wrap; }
+.sd-ro { color: var(--sky); }
+.sd-risky { color: var(--flamingo); }
+.sd-node { min-width: 0; display: grid; gap: 10px; align-content: start; }
+.sd-empty p { margin: 0 0 6px; max-width: 60ch; }
+.sd-crumbs { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; font-size: 13.5px; }
+.sd-crumbs button:last-child { color: var(--text); font-weight: 600; }
+.sd-sep { color: var(--faint); }
+.sd-table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.sd-table th, .sd-table td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--haze); vertical-align: top; }
+.sd-table thead th { border-top: 0; font-weight: 600; font-size: 12px; color: var(--muted); }
+.sd-table tbody th { font-weight: 500; display: grid; gap: 1px; overflow-wrap: anywhere; }
+.sd-table small { display: block; font-size: 11.5px; }
+.sd-kind { white-space: nowrap; font-size: 12px; }
+.sd-v { width: 44%; }
+.sd-raw { overflow-wrap: anywhere; }
+.sd-means { color: var(--palm); }
+.sd-in input[type=number] { width: 180px; }
+.sd-in.queued input[type=number] { border-color: var(--sodium); box-shadow: 0 0 0 1px var(--sodium); }
+.sd-was { color: var(--sodium); }
+.sd-pages { display: flex; gap: 10px; align-items: center; }

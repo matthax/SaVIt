@@ -2,7 +2,7 @@
 
 Savit's versions, newest first. Each release on GitHub carries its section of this file.
 
-## Unreleased
+## 0.7.0
 
 The Money area catches up with Save Garage's money panel.
 

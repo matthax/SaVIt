@@ -17,6 +17,7 @@
     "background": "node server.mjs --daemon --open",
     "test": "node --test \"test/sg/*.test.mjs\" && node test/money.mjs && node server.mjs --selftest && node scripts/check_links.mjs",
     "test:sg": "node --test \"test/sg/*.test.mjs\"",
+    "test:skips": "node scripts/skips.mjs",
     "test:money": "node test/money.mjs",
     "test:self": "node test/selftest.mjs",
     "test:edits": "node test/edits.mjs",

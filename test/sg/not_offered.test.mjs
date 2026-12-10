@@ -5,12 +5,12 @@
 //
 // savedit.apply({'outfits': X}) is outfits.apply(X) and {'items': X} items.apply(X); {'items': X, 'outfits': Y} is
 // items.apply then outfits.apply, savedit.apply's order. The note savedit.apply adds for a retired pick (skippedPicks)
-// comes from Savit's lib/sg/apply.mjs, checked below with outfits.retired_picks it is built from. Left out:
-// the guns refusal (guns._parse_specs, guns._what), which the guns port's own tests cover.
+// comes from Savit's lib/sg/apply.mjs, checked below with outfits.retired_picks it is built from.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as fl from '../../lib/sg/featurelib.mjs';
 import * as M from '../../lib/sg/money.mjs';
+import * as guns from '../../lib/sg/guns.mjs';
 import { data } from '../../lib/sg/data.mjs';
 import * as T from './wardrobesynth.mjs';
 
@@ -118,7 +118,10 @@ run('named refusals: items', ({ items }) => {
   assert.ok(detail.includes(`0x${other.toUpperCase()}`));
 });
 
-test('named refusals: guns', { skip: "guns._parse_specs and guns._what: the guns port's own tests" }, () => {});
+test('named refusals: guns', () => {
+  assert.deepEqual(T.refusal(() => guns._parse_specs(['0x12345678'], [])), ['not_offered', 'Weapon 0x12345678 is not offered here']);
+  assert.ok(guns._what(0xacbf3e81).includes("'Hillinger M306'"));
+});
 
 test('named refusals: the code is still the code', () => {
   const e = new fl.FeatureError('not_offered', 'something');

@@ -9,5 +9,6 @@
 | [How it works](HOW-IT-WORKS.md) | The safety rules every write follows, and the vault: how thousands of saves stay small and restore byte for byte |
 | [Format notes](FORMAT.md) | The PC story save: its header, the JSAV body, the known sections and where money lives |
 | [Development](DEVELOPMENT.md) | Tests, the code's layout, the screenshots, banner and link scripts, and how a release is made |
+| [Skipped tests](SKIPPED-TESTS.md) | The engine tests that skip and why: most need Save Garage's private saves, or a save further into the game |
 
 Also: [CHANGELOG](../CHANGELOG.md), [Contributing](../CONTRIBUTING.md), [Credits](../CREDITS.md), [Save Garage's credits](../CREDITS-save-garage.md), [NOTICE](../NOTICE).

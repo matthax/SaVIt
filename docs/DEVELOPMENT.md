@@ -9,7 +9,8 @@ npm test
 runs the engine tests on synthetic saves (and on your real saves, read only, when it finds them), the money tests, the
 self-test and the link check. `test/selftest.mjs`, `test/edits.mjs` and `test/vault.mjs` take a folder of saves and
 only read it. Tests that need Save Garage's private reference saves, or a save in a state yours aren't in, are skipped
-and say why.
+and say why: [Skipped tests](SKIPPED-TESTS.md) lists them by reason, and `npm run test:skips` makes that list again from
+the saves on your computer.
 
 - `lib/` is the app: the save format (`codec.mjs`, `lz4.mjs`, `jsav.mjs`), the vault, the server.
 - `lib/sg/` is Save Garage's engine in JavaScript, one module per Python module with the same names, so the two can be

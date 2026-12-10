@@ -422,7 +422,7 @@ describe('levels: the look', () => {
     assert.ok(!player.SKILL_SLOTS.includes(L.SLOT_MUSCLE));
     for (const slot of [L.SLOT_WEIGHT, L.SLOT_MUSCLE]) assert.equal(player.attribute_rule('', ['$data', slot]), player.CAPACITY_SET);
   });
-  test("the page's text (save-garage's ui/app.js and i18n)", { skip: "save-garage's own page; Savit's page is the lead's" }, () => {});
+  test("the page's text (save-garage's ui/app.js and i18n)", { skip: "save-garage's own page; Savit's page is its own" }, () => {});
 });
 
 // ---------------------------------------------------------------- the real saves

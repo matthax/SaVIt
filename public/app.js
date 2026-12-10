@@ -183,7 +183,7 @@ function renderSlots() {
 $('#slots').addEventListener('click', (e) => {
   const el = e.target.closest('.slot'); if (!el) return;
   if (S.tab === 'explorer') { S.ex.src = `slot:${el.dataset.slot}`; S.ex.i = null; S.ex.json = null; }
-  select({ kind: 'slot', slot: el.dataset.slot }, ['explorer', 'compare', 'settings'].includes(S.tab) ? S.tab : 'save');
+  select({ kind: 'slot', slot: el.dataset.slot }, ['explorer', 'compare', 'settings', 'edit', 'credits'].includes(S.tab) ? S.tab : 'save');
 });
 
 // ---- sessions + the playthrough strip ----
@@ -279,11 +279,14 @@ $('#home').addEventListener('click', (e) => { e.preventDefault(); select({ kind:
 async function render() {
   const v = $('#view');
   v.classList.toggle('flush', S.tab === 'history');
+  v.classList.toggle('has-bar', S.tab === 'edit');
   if (S.tab === 'save') v.innerHTML = viewSave();
   if (S.tab === 'history') { v.innerHTML = viewHistory(); bindHistory(); }
   if (S.tab === 'explorer') { v.innerHTML = await viewExplorer(); bindExplorer(); }
   if (S.tab === 'compare') { v.innerHTML = viewCompare(); bindCompare(); }
   if (S.tab === 'settings') v.innerHTML = viewSettings();
+  if (S.tab === 'edit') { v.innerHTML = viewEdit(); bindEdit(); }
+  if (S.tab === 'credits') v.innerHTML = viewCredits();
 }
 
 // ---- save view ----
@@ -409,7 +412,7 @@ function viewSave() {
     <div class="cols">${charPanel(ch.jason)}${charPanel(ch.lucia)}</div>
     <div class="cols">${locationPanel(d)}<div class="stack">
       ${r ? `<div class="panel"><h3>Relationship<small>Jason and Lucia</small></h3><div class="figs"><div class="fig"><span>Value</span><b>${r.value}</b></div><div class="fig"><span>Range now</span><b>${r.lowerCap} to ${r.cap}</b></div><div class="fig"><span>Level</span><b>${r.level}</b></div><div class="fig"><span>Locked</span><b>${r.locked ? 'Yes' : 'No'}</b></div></div></div>` : ''}
-      ${d.kind === 'slot' ? editPanel(d) : ''}</div></div>`;
+      ${d.kind === 'slot' ? `<div class="panel"><h3>Edit this save</h3><p class="muted" style="margin:0 0 10px">Money, the characters, weapons, the wardrobe, the garage, completion and the world: every change queued, then applied in one go with a checkpoint first.</p><button class="primary" data-go="edit">Open the editor</button></div>` : ''}</div></div>`;
 }
 document.addEventListener('change', (e) => {
   const m = /^prof-(\w+)$/.exec(e.target.id); if (m) $(`#profc-${m[1]}`).hidden = e.target.value !== 'custom';
@@ -862,10 +865,12 @@ function connect() {
   const onSlots = debounce(async () => {
     await loadSlots();
     if (S.tab === 'save' && S.sel?.kind === 'slot' && !document.activeElement?.closest?.('.panel')) { await loadDetail(); render(); }
+    if (S.tab === 'edit' && S.sel?.kind === 'slot') { await loadDetail(); if (!document.activeElement?.closest?.('.ed-area')) paintArea(); paintBar(); }
   }, 300);
   const onStatus = debounce(async () => {
     await loadStatus();
     const ap = $('#applyEdit'); if (ap) { ap.disabled = !canWrite(); $('#gameNote').hidden = canWrite(); }
+    if ($('#edGame')) { $('#edGame').hidden = canWrite(); paintBar(); }
     document.querySelectorAll('[data-restore]').forEach((b) => { b.disabled = !canWrite(); });
   }, 100);
   es.addEventListener('checkpoints', onCps);

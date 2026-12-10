@@ -24,10 +24,12 @@
     <aside class="slots" aria-label="Save slots">
       <div class="slots-head"><h2>Slots</h2><span>15 manual and the autosave</span></div>
       <div id="slots" class="slot-list"></div>
+      <footer class="credit">Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>). <button class="linkish" data-go="credits">Credits</button></footer>
     </aside>
     <main>
       <nav class="tabs" id="tabs" role="tablist">
-        <button role="tab" data-tab="save">Save</button>
+        <button role="tab" data-tab="save">Overview</button>
+        <button role="tab" data-tab="edit">Edit</button>
         <button role="tab" data-tab="history">History</button>
         <button role="tab" data-tab="explorer">Explorer</button>
         <button role="tab" data-tab="compare">Compare</button>
@@ -40,5 +42,6 @@
   <div id="modal" class="modal" hidden><div class="box" id="modalBox" role="dialog" aria-modal="true"></div></div>
   <div id="toast" class="toast" role="status" hidden></div>
   <script src="app.js"></script>
+  <script src="edit.js"></script>
 </body>
 </html>

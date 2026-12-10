@@ -45,6 +45,10 @@ none, as on CI. Never write to a real save from a test: every edit stays in memo
 
 ## Python to JavaScript pitfalls
 
+- Import cycles: Python imports lazily, ES modules don't. A module may use another's exports at load time
+  (`class X extends money.SaveError`, a table built from another module's constant) only if that module doesn't import it
+  back. Otherwise use the other module inside functions. Whether a cycle fails depends on which module loads first, and
+  savit.exe loads them in another order than the disk: `test/sg/imports.test.mjs` loads each module first to catch it.
 - `dict` with int or tuple keys: `Map` (string-keyed objects reorder integer-like keys). `tkey(a, b)` makes a tuple key.
 - `x & 0xffffffff`: `u32(x)`; signed 32-bit: `i32(x)`. `'%08x' % x`: `fl.hexid(x)`. `'%.6f' % v`: `fmt6(v)`.
 - `//` is `Math.floor(a / b)`; `%` with a negative left side differs (`((a % b) + b) % b`). `round()` rounds half to even.

@@ -1,1 +1,9 @@
-/* the fix area of the Edit tab */
+/* Fix area: one block per character or fix, the problems as a short list, the switch under it. */
+.fx-intro { margin: 0 0 12px; max-width: 72ch; }
+.fx-who + .fx-who, .fx-fix + .fx-fix { border-top: 1px solid var(--haze2); margin-top: 12px; padding-top: 10px; }
+.fx-list { margin: 6px 0 10px; padding-left: 20px; display: grid; gap: 3px; }
+.fx-list small { margin-left: 6px; font-variant-numeric: tabular-nums; }
+.fx-fix > p { max-width: 72ch; }
+.fx-more { margin-top: 8px; }
+.fx-more summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.fx-more p { margin: 6px 0 0; max-width: 72ch; }

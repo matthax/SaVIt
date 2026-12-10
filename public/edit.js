@@ -56,6 +56,7 @@ const AREAS = [
   { id: 'fix', name: 'Fix', parts: ['fixInventory', 'lookRepair', 'storyFixes'], render: (r) => areaParts(r, { fixInventory: 'Inventory repair', lookRepair: 'Look repair', storyFixes: 'Story fixes' }) },
 ];
 const areaOf = (id) => AREAS.find((a) => a.id === id) || AREAS[0];
+if (AREAS.some((a) => a.id === S.area0)) ED.area = S.area0;           // the area in the address the page opened with
 function edArea(def) { const i = AREAS.findIndex((a) => a.id === def.id); if (i >= 0) AREAS[i] = { ...AREAS[i], ...def }; else AREAS.push(def); }
 
 // ---- reads, cached per save version (the slot list carries each slot's sha) ----
@@ -100,6 +101,7 @@ function paintAreaCounts() {
 function paintArea() {
   const box = $('#edArea'); if (!box) return;
   const a = areaOf(ED.area), r = reads();
+  writeHash();
   document.querySelectorAll('#edAreas button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.area === a.id)));
   if (!r || a.parts.some((p) => !(p in r))) { box.innerHTML = '<p class="muted">Reading the save…</p>'; loadParts(S.sel.slot, a.parts); return; }
   const y = box.closest('.view')?.scrollTop;

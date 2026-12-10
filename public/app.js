@@ -276,7 +276,26 @@ $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button
 document.addEventListener('click', (e) => { const g = e.target.closest('[data-go]'); if (g) { S.tab = g.dataset.go; setTabs(); render(); } });
 $('#home').addEventListener('click', (e) => { e.preventDefault(); select({ kind: 'slot', slot: newestSlot() || 'SARC0015' }, 'save'); });
 
+// ---- the address: #/<tab>/<slot or cp:checkpoint>[/<Edit area>], kept in step with the page so a reload keeps your
+// place and a link opens a view. Replaced, not pushed: moving around doesn't fill the back button's history.
+const TABS = ['save', 'edit', 'history', 'explorer', 'compare', 'settings', 'credits'];
+function readHash() {
+  const [tab, where = '', area] = location.hash.replace(/^#\/?/, '').split('/').map((x) => { try { return decodeURIComponent(x); } catch { return ''; } });
+  if (TABS.includes(tab)) S.tab = tab;
+  if (/^SARC\d{4}$/.test(where)) S.sel = { kind: 'slot', slot: where };
+  else if (/^cp:\d+$/.test(where)) S.sel = { kind: 'cp', id: Number(where.slice(3)) };
+  S.area0 = area;                                                   // edit.js isn't loaded yet at startup: it picks this up
+  if (area && typeof ED !== 'undefined' && AREAS.some((a) => a.id === area)) ED.area = area;
+}
+function writeHash() {
+  const where = !S.sel ? '' : S.sel.kind === 'slot' ? S.sel.slot : `cp:${S.sel.id}`;
+  const h = `#/${S.tab}${where ? `/${where}` : ''}${S.tab === 'edit' && typeof ED !== 'undefined' ? `/${ED.area}` : ''}`;
+  if (location.hash !== h) history.replaceState(null, '', h);
+}
+window.addEventListener('hashchange', () => { readHash(); setTabs(); if (S.sel) select(S.sel); });
+
 async function render() {
+  writeHash();
   const v = $('#view');
   v.classList.toggle('flush', S.tab === 'history');
   v.classList.toggle('has-bar', S.tab === 'edit');
@@ -884,6 +903,7 @@ function connect() {
 }
 
 (async () => {
+  readHash();                                                       // a link or a reload: open that view
   setTabs();
   try { await Promise.all([loadNames(), loadPlaces()]); await refreshAll(); } catch (e) { $('#view').innerHTML = `<div class="note-box bad">${esc(e.message)}</div>`; }
   connect();

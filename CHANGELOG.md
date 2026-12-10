@@ -4,6 +4,11 @@ Savit's versions, newest first. Each release on GitHub carries its section of th
 
 ## Unreleased
 
+- **Plates, as Save Garage has them.** A plate change on a car parked in a garage is tested in the game, so it's no
+  longer counted as experimental. The plates Save Garage hasn't seen the game keep (the placeholder plate, or a record
+  the game sometimes saves as the placeholder) are marked Experimental with the reason, and a plate that ends in a blank
+  says the game will show the car's registered plate instead.
+
 ## 0.5.1
 
 Merge Cars, the last of Save Garage's edits Savit didn't have, and a README with demos.

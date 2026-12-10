@@ -8,6 +8,10 @@
   const WHY = { not_parked: 'only for a car parked in a garage', layout: "its rows aren't laid out as the game writes them", impounded: 'impounded',
     parking: "in a safehouse's parking: needs experimental edits", no_record: 'it has no record', share_not_parked: 'only for a parked car' };
   const why = (w) => WHY[w] || String(w || '').replace(/_/g, ' ');
+  // plates Save Garage can change but hasn't seen the game keep (read()'s plateTested false), by plateWhy
+  const PLATE_UNTESTED = {
+    no_plate: 'The save holds no plate for this car (the game’s placeholder), so the game picks one when it comes out. Setting one here isn’t tested in the game yet.',
+    street_record: 'The game sometimes saves this car’s plate as its placeholder instead. Changing it isn’t tested in the game yet, and the new plate may not stay.' };
   const carId = (v) => (v.key ? v.key : `guid:${v.guid}`);
   const EXP_KEY = 'gr:exp';
   const expOn = () => !!queued(EXP_KEY);
@@ -29,9 +33,10 @@
     if (ev.type === 'input') { el.value = el.value.toUpperCase(); el.setCustomValidity(''); return; }
     if (ev.type !== 'change') return;
     const v = R.garage.vehicles.find((x) => carId(x) === el.dataset.car), k = `gr:plate:${carId(v)}`, to = el.value.trim();
-    if (!to || to === v.plate) { dequeue(k); paintBar(); return; }
+    if (!to || to === v.plate) { dequeue(k); if (v.plateReverts) paintArea(); paintBar(); return; }
     if (!/^([A-Z0-9]{1,3} [A-Z0-9]{1,3}|[A-Z0-9]{1,8})$/.test(to) || to === 'BOB RU') { el.setCustomValidity('Up to 8 letters and digits, or two groups of up to 3 with a space'); el.reportValidity(); return; }
-    enqueue(k, { area: 'garage', exp: true, val: to, label: `${v.label}: plate ${v.plate || 'none'} to ${to}`, edit: { push: ['garage', 'plates'], value: { key: v.key, from: v.plate || '', to } } });
+    enqueue(k, { area: 'garage', exp: v.plateTested === false, val: to, label: `${v.label}: plate ${v.plate || 'none'} to ${to}`, edit: { push: ['garage', 'plates'], value: { key: v.key, from: v.plate || '', to } } });
+    if (v.plateReverts) paintArea();   // the blank-ending warning goes once a plate that stays is queued
     paintBar();
   });
   CTL.set('gr-move', (el, ev) => {
@@ -370,8 +375,10 @@
       const has = v.upgrades.installed.includes(u.id), can = v.upgrades.canAdd.includes(u.id), q = queued(k('upgrade', u.id));
       return `<label class="check sm"><input type="checkbox" data-ctl="gr-act" data-act="upgrade" data-up="${u.id}" data-label="${esc(u.label.toLowerCase())}" data-car="${esc(carId(v))}" ${has || q ? 'checked' : ''} ${has || !can ? 'disabled' : ''}><span>${esc(u.label)}</span></label>`;
     }).join('') : `<small class="faint">Upgrades: ${esc(why(v.upgradeWhy))}</small>`;
-    const plate = v.plateEdit ? `<label class="gr-plate"><span class="faint">Plate</span><input type="text" maxlength="8" spellcheck="false" autocomplete="off" value="${esc(queued(k('plate'))?.val || v.plate || '')}" data-ctl="gr-plate" data-car="${esc(carId(v))}" aria-label="Plate of the ${esc(v.label)}"></label>`
+    const plate = v.plateEdit ? `<label class="gr-plate"><span class="faint">Plate</span><input type="text" maxlength="8" spellcheck="false" autocomplete="off" value="${esc(queued(k('plate'))?.val || v.plate || '')}" data-ctl="gr-plate" data-car="${esc(carId(v))}" aria-label="Plate of the ${esc(v.label)}">${v.plateTested === false ? expPill(PLATE_UNTESTED[v.plateWhy] || 'Not tested in the game yet') : ''}</label>`
       : `<span class="gr-plate-ro"><span class="faint">Plate</span> <b>${esc(v.plate || 'none')}</b></span>`;
+    const plateNotes = v.plateEdit ? [v.plateTested === false && PLATE_UNTESTED[v.plateWhy] ? `<small class="faint">${esc(PLATE_UNTESTED[v.plateWhy])}</small>` : '',
+      v.plateReverts && !queued(k('plate')) ? '<small class="warn-text">This plate ends in a blank, so in the game the car shows its own registered plate instead. A plate that ends at the last position stays, for example “AB CD”.</small>' : ''].filter(Boolean) : [];
     // a car moves within its own garage only (Save Garage's MOVING CARS): a free indoor spot there, or a swap with a car
     // that can move too
     const here = g.spots.find((s) => s.id === v.spotId), occ = (s) => g.vehicles.find((x) => x.spotId === s.id);
@@ -383,7 +390,7 @@
       <div class="gr-car-h"><b>${esc(v.label)}</b>${v.owner ? `<span class="chip">${chars[v.owner] || esc(v.owner)}</span>` : ''}${v.policeLook ? '<span class="chip">police look</span>' : ''}${v.appName ? `<span class="chip" title="Its name in the phone app">${esc(v.appName)}</span>` : ''}${v.modded ? '<span class="chip">modded</span>' : ''}${v.heldBack ? '<span class="bad-text">held back: crashed the game on a PS5</span>' : ''}
         <span class="faint">${esc(where)}</span><span class="gr-car-x">${v.tracked && g.vehicles.filter((x) => x.tracked).length === 1 ? '<small class="faint">The only personal vehicle: the game needs one</small>' : btn('remove', 'Take out', 'Taking out')}</span></div>
       <div class="gr-car-b">${plate}<div class="gr-ups">${ups}</div>${owner ? `<label class="gr-sel"><span class="faint">Registered to</span>${owner}</label>` : ''}${moves ? `<label class="gr-sel"><span class="faint">Move to</span>${moves}</label>` : ''}
-        ${v.trackerEdit || v.trackerExp ? btn('untrack', `Take out the ${v.trackerKind || ''} tracker`.replace('  ', ' '), 'Tracker coming out') : ''}${v.untagEdit ? btn('untag', 'Clear the red tag', 'Red tag clearing', expOn() ? '' : 'disabled') : ''}${v.specEdit ? spec(v) : ''}${v.shareable ? `<button type="button" class="small quiet" data-ctl="gr-share" data-act="copy" data-car="${esc(carId(v))}">Copy share code</button><button type="button" class="small quiet" data-ctl="gr-share" data-act="file" data-car="${esc(carId(v))}">Save as file</button>` : ''}</div>
+        ${v.trackerEdit || v.trackerExp ? btn('untrack', `Take out the ${v.trackerKind || ''} tracker`.replace('  ', ' '), 'Tracker coming out') : ''}${v.untagEdit ? btn('untag', 'Clear the red tag', 'Red tag clearing', expOn() ? '' : 'disabled') : ''}${v.specEdit ? spec(v) : ''}${v.shareable ? `<button type="button" class="small quiet" data-ctl="gr-share" data-act="copy" data-car="${esc(carId(v))}">Copy share code</button><button type="button" class="small quiet" data-ctl="gr-share" data-act="file" data-car="${esc(carId(v))}">Save as file</button>` : ''}</div>${plateNotes.length ? `<div class="gr-plate-notes">${plateNotes.join('')}</div>` : ''}
       ${G.vcode?.car === carId(v) ? `<input class="gr-code" readonly value="${esc(G.vcode.code)}" data-ctl="gr-share" data-act="selcode" aria-label="Share code of the ${esc(v.label)}">` : ''}
       ${removing ? '' : queued(k('replace')) ? replace(v, g) : `${v.modEdit ? modShop(v, g) + mergeCars(v) : ''}${v.sirenEdit ? siren(v, g) : ''}${v.where === 'garage' && v.spotId && !v.spotId.includes(':ambient:') && !v.heldBack ? replace(v, g) : ''}`}
       ${v.policeSpec && v.specEdit && !v.modEdit ? '<p class="faint">On its police spec, so its mods and lights can’t change here: switch police spec off, apply, change them, then switch it back on.</p>' : ''}</li>`;

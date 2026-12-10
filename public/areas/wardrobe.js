@@ -308,6 +308,56 @@
     </div>`;
   }
 
+  // ---- Ready-made looks (moddedlooks.mjs): each goes into a free outfit slot through the Outfit editor's own path, so
+  // the editor's check and allow switches apply to it like any outfit made by hand
+  const oeOpen = (c, x) => x.listed && !x.unknown && x.slot !== c.current?.slot;
+  const lookSlot = (c, lk) => c.slots.find((x) => JSON.stringify(queued(oeKey(c.key, x.slot))?.val ?? null) === JSON.stringify(lk.target));
+  CTL.set('ml', (el, ev) => {
+    if (ev.type === 'toggle') { D.costumeOpen = el.open; return; }
+    if (ev.type !== 'click') return;
+    const w = D.who, lk = D.catalog?.looks?.[w]?.find((x) => x.id === el.dataset.id), c = R?.outfitEditor?.characters?.find((x) => x.key === w);
+    if (!lk || !c || c.problem) return;
+    if (el.dataset.act === 'code') {
+      navigator.clipboard?.writeText(lk.code).then(() => toast(`Share code for ${lk.title} copied.`), () => toast(lk.code));
+      return;
+    }
+    const at = lookSlot(c, lk);
+    if (at) { OE.slot[w] = at.slot; return paintArea(); }
+    const sl = c.slots.find((x) => oeOpen(c, x) && x.empty && !queued(oeKey(w, x.slot)));
+    if (!sl) return toast(`${chars[w]} has no empty outfit slot left. Empty one in the Outfit editor first.`, { err: true });
+    OE.slot[w] = sl.slot;
+    oeQueue(w, { ...sl, n: c.slots.indexOf(sl) + 1 }, lk.target);
+    toast(`${lk.title} goes into ${chars[w]}’s outfit slot ${c.slots.indexOf(sl) + 1}. The Outfit editor checks it on this save.`);
+    paintArea();
+  });
+  function looks() {
+    const w = D.who, all = D.catalog?.looks?.[w];
+    if (!all) return K.panel('Ready-made looks', chars[w], `<p class="faint">${D.err ? `Can’t load the looks: ${esc(D.err)}` : 'Loading…'}</p>`);
+    const c = R?.outfitEditor && !bad(R.outfitEditor) ? R.outfitEditor.characters.find((x) => x.key === w) : null;
+    const free = c && !c.problem ? c.slots.filter((x) => oeOpen(c, x) && x.empty && !queued(oeKey(w, x.slot))).length : 0;
+    const card = (lk) => {
+      const at = c && !c.problem ? lookSlot(c, lk) : null, names = lk.target.kits.map(([g]) => lk.names[g] || g);
+      const mascot = lk.combos.some((x) => x.id === 'mascot_head');
+      const notes = [
+        lk.anime ? 'The game has no anime or doll mask: the Creepy Woman Mask stands in for it.' : '',
+        ...lk.combos.map((x) => x.note),
+        lk.trunkPieces.length && !mascot ? `Saved Outfits takes off ${esc(lk.trunkPieces.map((g) => lk.names[g] || g).join(', '))}: wear it from a car trunk to keep ${lk.trunkPieces.length === 1 ? 'it' : 'them'}.` : '',
+      ].filter(Boolean);
+      return `<li class="ml-card${at ? ' queued' : ''}"><div class="ml-head"><b>${esc(lk.title)}</b>${lk.experimental ? expPill() : ''}</div>
+        <small>${esc(names.join(', '))}</small>
+        ${notes.map((x) => `<small class="faint">${x}</small>`).join('')}
+        <div class="row">${at ? `<button type="button" class="small quiet" data-ctl="ml" data-id="${lk.id}">In slot ${c.slots.indexOf(at) + 1}: show it</button>`
+          : `<button type="button" class="small" data-ctl="ml" data-id="${lk.id}" ${free ? '' : 'disabled'}>Add to a free slot</button>`}
+          <button type="button" class="small quiet" data-ctl="ml" data-act="code" data-id="${lk.id}">Copy code</button></div></li>`;
+    };
+    const mod = all.filter((lk) => lk.group !== 'costume'), cos = all.filter((lk) => lk.group === 'costume');
+    return K.panel('Ready-made looks', `${chars[w]}: ${mod.length} tryhard and modded, ${cos.length} costumes`, `
+      <p class="faint">Looks the in-game wardrobe won’t put together, ported from Save Garage. Each goes into an empty outfit slot through the Outfit editor above, which checks it on this save first. ${c?.problem ? `They can’t go in here: ${esc(OE_WHY[c.problem] || c.problem)}.` : free ? `${chars[w]} has ${plural(free, 'empty slot', 'empty slots')} left.` : `${chars[w]} has no empty outfit slot left: empty one in the Outfit editor to add a look.`}</p>
+      <ul class="ml-grid">${mod.map(card).join('')}</ul>
+      <details data-ctl="ml" ${D.costumeOpen ? 'open' : ''}><summary>Costume looks (${cos.length}): furry, mascot and uniforms, with other characters’ pieces tried on. None tested on a PS5.</summary>
+        <ul class="ml-grid">${cos.map(card).join('')}</ul></details>`, { exp: true });
+  }
+
   // ---- the Barber (barber.mjs, edits.barber.<who>.<kind>: an offer id): hair, colour, beard, brows and lashes
   const B_LABEL = { style: 'Hairstyle', colour: 'Hair colour', beard: 'Beard', beardColour: 'Beard colour', brows: 'Brows', lashes: 'Lashes' };
   const B_WHY = { barber_no_hair: 'no look of theirs holds a hairstyle Savit knows', barber_layout: 'their looks aren’t laid out the way Savit expects', items_layout: 'the inventory can’t be read' };
@@ -467,11 +517,11 @@
     if (!D.catalog) loadCatalog();
     return `${switcher()}${clothing()}${K.part(r, 'outfits', 'Saved outfits', outfits)}
       ${K.part(r, 'outfitEditor', 'Outfit editor', outfitEditor)}
+      ${K.part(r, 'outfitEditor', 'Ready-made looks', looks)}
       ${K.part(r, 'barber', 'Barber', barber)}
       ${K.part(r, 'tattoos', 'Tattoos', tattoos)}
       <div class="cols wd-cols">${K.part(r, 'storyHair', 'Story hairstyles', storyHair)}${K.part(r, 'nails', 'Nails', nailsPanel)}</div>
-      ${K.part(r, 'wardrobe', 'Take things out', removing)}
-      <p class="faint">Coming as the rest of Save Garage's wardrobe is ported: ready-made modded looks and outfit share codes.</p>`;
+      ${K.part(r, 'wardrobe', 'Take things out', removing)}`;
   }
 
   edArea({ id: 'wardrobe', name: 'Wardrobe', parts: ['items', 'outfits', 'outfitEditor', 'wardrobe', 'barber', 'tattoos', 'storyHair', 'nails'], render });

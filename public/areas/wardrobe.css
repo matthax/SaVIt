@@ -52,3 +52,11 @@
 .oe-imp-go { display: flex; flex-wrap: wrap; gap: 6px; justify-content: flex-end; }
 @media (max-width: 640px) { .oe-imp li { grid-template-columns: 1fr; } .oe-imp-go { justify-content: flex-start; } }
 @media (max-width: 640px) { .oe-piece { grid-template-columns: 1fr; } }
+/* Ready-made looks */
+.ml-grid { list-style: none; padding: 0; margin: 10px 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 8px; }
+.ml-card { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border-radius: 8px; background: var(--dusk2); border: 1px solid transparent; }
+.ml-card.queued { border-color: var(--sodium); }
+.ml-card .row { margin-top: auto; padding-top: 6px; }
+.ml-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.ml-card + .ml-card { margin: 0; }
+details > summary { cursor: pointer; }

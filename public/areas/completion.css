@@ -60,3 +60,5 @@
 .cp-card-opt { display: flex; gap: 10px 22px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 8px; }
 .cp-card-opt .k-check { flex: 1 1 260px; }
 .cp-me .k-pick { margin-top: 6px; }
+.cp-tasks { list-style: none; margin: 6px 0 10px; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 4px 18px; }
+.cp-tasks li { padding: 4px 0; border-top: 1px solid var(--haze); }

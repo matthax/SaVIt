@@ -407,6 +407,16 @@
     return K.panel('Gang hideout watches', on ? 'A repair is offered' : 'No repair needed', `<p class="faint">For a hideout that keeps saying its key items aren’t all collected when only a luxury watch is left: the pickup doesn’t count when the character already owns that watch, usually from a bulk add. This takes the watch out of the wardrobe so picking it up there gives it again. The gang operation itself isn’t changed. Watches from hideouts already looted, Jason’s watch from the Halifax mission and the luxury watch collectibles are kept${H.keep?.length ? ` (${H.keep.length} in this save)` : ''}.</p>
       ${keys}${H.locations.length ? `<ul class="cp-mes">${H.locations.map(card).join('')}</ul>` : keys ? '' : '<p class="muted">No hideout in this save has a luxury watch left to pick up.</p>'}`, { exp: true });
   }
+  // ---- optional tasks (sidemissions.mjs): read only. Save Garage records them on PS5 saves only, the only platform it
+  // was tried on, and Savit's server refuses the write on these PC saves the same way (apply.mjs PS5_ONLY)
+  function optionalTasks(T) {
+    const n = (k) => num(T.count?.[k] || 0), offered = T.tasks.filter((x) => x.state === 'offered');
+    const named = offered.filter((x) => x.title), unnamed = offered.length - named.length;
+    const kind = { objective: 'an objective', mission: 'a side mission' };
+    return K.panel('Optional tasks', `${n('done')} done, ${n('offered')} on offer now`, `<p class="faint">The optional tasks the game has recorded in other players’ saves, and where this save stands on each: ${n('done')} done, ${n('offered')} on offer now, ${n('not_offered')} not offered yet, ${num((T.count?.withdrawn || 0) + (T.count?.refused || 0))} closed. Play the ones on offer in the game.</p>
+      ${offered.length ? `<ul class="cp-tasks">${named.map((x) => `<li><b>${esc(x.title)}</b> <small class="faint">${esc(kind[x.kind] || '')}, from Chapter ${x.chapter}</small></li>`).join('')}${unnamed ? `<li class="faint">${unnamed === 1 ? '1 task' : `${unnamed} tasks`} the game gives no name to</li>` : ''}</ul>` : ''}
+      ${K.note('Recording a task as done without playing it is an experiment Save Garage offers on PS5 saves only, the only platform it was tried on, so it isn’t offered for these PC saves.')}`);
+  }
   function trophies(T) {
     const by = { platinum: 0, gold: 1, silver: 2, bronze: 3 };
     const rows = [...T.trophies].sort((a, b) => (b.settable - a.settable) || by[a.grade] - by[b.grade]).map((t) => {
@@ -430,9 +440,10 @@
       <div class="cols cp-cols">${part('gangs', 'Gang operations', gangs)}${part('hideoutWatches', 'Gang hideout watches', hideoutWatches)}</div>
       <div class="cols cp-cols">${part('cheats', 'Cheats', cheats)}<div>${part('awards', 'Profile awards', awards)}${part('heistPrep', 'Heist prep', heist)}</div></div>
       ${part('missedEvents', 'Missed events', missed)}
+      ${part('sidemissions', 'Optional tasks', optionalTasks)}
       ${part('trophies', 'Trophies', trophies)}`;
   }
 
   edArea({ id: 'completion', name: 'Completion', render,
-    parts: ['completion', 'stunts', 'robberies', 'fencing', 'activities', 'activities2', 'hoops', 'compendium', 'vehicleCompendium', 'challenges', 'cheats', 'awards', 'discovery', 'gyms', 'tasks', 'heistPrep', 'missedEvents', 'trophies', 'collectibles', 'gangs', 'hideoutWatches'] });
+    parts: ['completion', 'stunts', 'robberies', 'fencing', 'activities', 'activities2', 'hoops', 'compendium', 'vehicleCompendium', 'challenges', 'cheats', 'awards', 'discovery', 'gyms', 'tasks', 'heistPrep', 'missedEvents', 'trophies', 'collectibles', 'gangs', 'hideoutWatches', 'sidemissions'] });
 })();

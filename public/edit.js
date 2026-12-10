@@ -46,7 +46,7 @@ function buildEdits(slot = S.sel.slot) { const e = {}; for (const x of pend(slot
 const AREAS = [
   { id: 'money', name: 'Money', parts: ['money'], render: areaMoney },
   { id: 'character', name: 'Character', parts: ['player', 'levels', 'growth'], render: (r) => areaParts(r, { player: 'Lucia and Jason' }) },
-  { id: 'weapons', name: 'Weapons and ammo', parts: ['guns', 'ammo', 'consumables', 'gunGear'], render: areaWeapons },
+  { id: 'weapons', name: 'Weapons and ammo', parts: ['guns'], render: (r) => areaParts(r, { guns: 'Weapons' }) },
   { id: 'wardrobe', name: 'Wardrobe', parts: ['items', 'outfits'], render: areaWardrobe },
   { id: 'garage', name: 'Garage', parts: ['garage'], render: areaGarage },
   { id: 'completion', name: 'Completion', parts: ['completion'], render: (r) => areaParts(r, { completion: 'The 100% checklist' }) },
@@ -161,7 +161,6 @@ function genericPanel(title, v) {
   return `<section class="panel"><h3>${esc(title)}<small>read from the save</small></h3><details><summary>What Savit read</summary><pre class="mono raw">${esc(JSON.stringify(v, null, 1).slice(0, 20000))}</pre></details></section>`;
 }
 function areaParts(r, names) { return Object.entries(names).map(([p, t]) => (bad(r[p]) ? partNote(t, r[p]) : genericPanel(t, r[p]))).join(''); }
-function areaWeapons(r) { return areaParts(r, { guns: 'Weapons', ammo: 'Ammo', consumables: 'Consumables', gunGear: 'Weapon gear' }); }
 function areaWardrobe(r) { return areaParts(r, { items: 'Wardrobe and gear', outfits: 'Saved outfits' }); }
 function areaGarage(r) { return areaParts(r, { garage: 'Garage' }); }
 function areaWorld(r) { return areaParts(r, { world: 'Time, health and armour', fog: 'Map', teleport: 'Where you load in', radio: 'Radio', contacts: 'Phone contacts' }); }

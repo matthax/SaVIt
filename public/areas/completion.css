@@ -1,1 +1,49 @@
-/* the completion area of the Edit tab */
+/* Completion area: the 100% figure over one bar of weighted checklist lines, the lines in groups, then finer picks. */
+.cp-hero { display: grid; gap: 14px; }
+.cp-fig { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
+.cp-now { font-family: var(--display); font-size: 54px; font-weight: 700; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.cp-now small { font-size: 26px; color: var(--muted); margin-left: 2px; }
+.cp-spine { display: flex; gap: 2px; height: 22px; }
+.cp-seg { position: relative; background: var(--night); border-radius: 3px; overflow: hidden; min-width: 3px; }
+.cp-seg i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--palm); opacity: .8; }
+.cp-seg.full i { opacity: 1; }
+.cp-seg b { position: absolute; top: 0; bottom: 0; background: repeating-linear-gradient(135deg, var(--sodium) 0 4px, rgba(255,180,94,.55) 4px 8px); }
+.cp-seg.q { box-shadow: inset 0 0 0 1px var(--sodium); }
+.cp-hero-act { display: flex; gap: 14px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.cp-then { color: var(--sodium); font-size: 18px; }
+.cp-hero p.faint { margin: 0; font-size: 12.5px; }
+
+.cp-groups { display: grid; gap: 14px; margin-top: 14px; }
+.cp-group h3 small { font-weight: 400; }
+.cp-lines { list-style: none; margin: 0; padding: 0; }
+.cp-line { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(110px, auto) 120px 38px; gap: 12px; align-items: center; padding: 7px 0; border-top: 1px solid var(--haze); }
+.cp-line:first-child { border-top: 0; }
+.cp-l { display: flex; gap: 10px; align-items: flex-start; cursor: pointer; }
+.cp-l input { margin-top: 3px; }
+.cp-name { display: grid; gap: 2px; }
+.cp-name small { font-size: 12px; }
+.cp-done { color: var(--palm); width: 16px; text-align: center; font-weight: 700; }
+.cp-no { width: 16px; flex: none; }
+.cp-line.done .cp-name { color: var(--muted); }
+.cp-line.q .cp-name { color: var(--sodium); }
+.cp-val { font-variant-numeric: tabular-nums; text-align: right; font-size: 13px; color: var(--muted); }
+.cp-bar { height: 6px; background: var(--night); border-radius: 3px; overflow: hidden; }
+.cp-bar i { display: block; height: 100%; background: var(--palm); }
+.cp-line.q .cp-bar { background: repeating-linear-gradient(135deg, rgba(255,180,94,.45) 0 4px, transparent 4px 8px); }
+.cp-w { text-align: right; font-size: 12px; }
+.cp-gacts { display: flex; gap: 8px; margin-top: 8px; }
+.cp-gacts:empty { display: none; }
+@media (max-width: 760px) { .cp-line { grid-template-columns: 1fr auto; } .cp-bar, .cp-w { display: none; } }
+
+.cp-more-h { margin: 26px 0 10px; font-size: 16px; }
+.cp-cols { align-items: start; margin-top: 14px; }
+.cp-cols > div { display: grid; gap: 14px; }
+.cp-tros { list-style: none; margin: 8px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 6px 18px; }
+.cp-tro { display: grid; grid-template-columns: 14px 1fr auto; gap: 10px; align-items: start; padding: 6px 0; border-top: 1px solid var(--haze); }
+.cp-tro div { display: grid; gap: 1px; }
+.cp-tro small { font-size: 12px; }
+.cp-tro > span:last-child { font-size: 12px; text-align: right; }
+.cp-medal { width: 12px; height: 12px; border-radius: 50%; margin-top: 4px; background: #b98250; }
+.cp-tro.silver .cp-medal { background: #c9ccd6; } .cp-tro.gold .cp-medal { background: #f1c75b; } .cp-tro.platinum .cp-medal { background: linear-gradient(135deg, #dfe8f5, #8fb3d9); }
+.log-more summary { cursor: pointer; color: var(--muted); margin: 6px 0; }
+.cp-name .pill-exp, .k-pick .pill-exp { justify-self: start; width: fit-content; }

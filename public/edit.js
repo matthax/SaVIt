@@ -49,7 +49,7 @@ const AREAS = [
   { id: 'weapons', name: 'Weapons and ammo', parts: ['guns', 'ammo', 'consumables', 'gunGear'], render: areaWeapons },
   { id: 'wardrobe', name: 'Wardrobe', parts: ['items', 'outfits'], render: areaWardrobe },
   { id: 'garage', name: 'Garage', parts: ['garage'], render: areaGarage },
-  { id: 'completion', name: 'Completion', parts: ['completion', 'gyms'], render: areaCompletion },
+  { id: 'completion', name: 'Completion', parts: ['completion'], render: (r) => areaParts(r, { completion: 'The 100% checklist' }) },
   { id: 'world', name: 'World', parts: ['world', 'fog', 'teleport', 'radio', 'contacts'], render: areaWorld },
   { id: 'stats', name: 'Stats', parts: ['stats'], render: (r) => areaParts(r, { stats: 'Stats' }) },
   { id: 'data', name: 'Save data', parts: ['savedata'], render: (r) => areaParts(r, { savedata: 'Save data' }) },
@@ -156,21 +156,6 @@ function onMoney(el) {
   paintArea();
 }
 
-// ---- Completion ----
-function areaCompletion(r) {
-  return `${gymsPanel(r.gyms)}${bad(r.completion) ? partNote('The 100% checklist', r.completion) : genericPanel('The 100% checklist', r.completion)}`;
-}
-function gymsPanel(g) {
-  if (bad(g)) return partNote('Gyms', g);
-  const items = g.gyms.map((x) => ({ id: x.id, label: x.label, sub: `${x.area}${x.owned ? ', a member' : ''}`, done: x.owned,
-    exp: x.grade !== 'confirmed' && `Save Garage's evidence for this gym's membership item: ${x.grade}` }));
-  const n = (v) => (Array.isArray(v) ? v.length : v);
-  return K.panel('Gym memberships', `${n(g.owned)} of ${n(g.possible)} owned${g.counter ? `, the game's count says ${g.counter.value}` : ''}`,
-    K.pick({ key: 'completion:gyms', area: 'completion', items, all: 'Pick every gym', put: (ids) => ({ set: ['completion', 'gyms'], value: { gyms: ids } }),
-      text: (c) => `Gym memberships: ${c.length > 3 ? `${c.length} gyms` : c.map((x) => x.label).join(', ')}` })
-    + (g.risk ? `<p class="faint">Save Garage rates the risk of this edit ${esc(g.risk)}.</p>` : '') + (g.notes || []).map((n) => `<p class="faint">${esc(n)}</p>`).join(''));
-}
-
 // ---- areas still to be laid out: what the save holds, read-only ----
 function genericPanel(title, v) {
   return `<section class="panel"><h3>${esc(title)}<small>read from the save</small></h3><details><summary>What Savit read</summary><pre class="mono raw">${esc(JSON.stringify(v, null, 1).slice(0, 20000))}</pre></details></section>`;
@@ -185,10 +170,13 @@ function areaWorld(r) { return areaParts(r, { world: 'Time, health and armour', 
 const LOG_WHAT = { stat_total: 'The game-wide total, Lucia plus Jason', stat: 'A stat' };
 function logHtml(log) {
   const ft = (v) => (v === undefined || v === null || v === '' ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v));
-  return `<ul class="log">${log.map((x) => {
+  // a long log (the stunts write over a thousand rows) shows its first lines and folds the rest
+  const line = (x) => {
     const from = ft(x.from), to = ft(x.to);
     return `<li>${esc(x.label || LOG_WHAT[x.what] || x.what)}${from || to ? ` <span class="faint">${esc(from)}${from && to ? ' to ' : ''}${esc(to)}</span>` : ''}${x.experimental ? ' <em class="exp">experimental</em>' : ''}</li>`;
-  }).join('')}</ul>`;
+  };
+  if (log.length <= 60) return `<ul class="log">${log.map(line).join('')}</ul>`;
+  return `<ul class="log">${log.slice(0, 40).map(line).join('')}</ul><details class="log-more"><summary>${(log.length - 40).toLocaleString()} more changes</summary><ul class="log">${log.slice(40, 2000).map(line).join('')}</ul>${log.length > 2040 ? `<p class="faint">and ${(log.length - 2040).toLocaleString()} more</p>` : ''}</details>`;
 }
 async function edApply() {
   const slot = S.sel.slot, sl = slotOf(slot), edits = buildEdits(slot);

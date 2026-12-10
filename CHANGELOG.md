@@ -2,6 +2,26 @@
 
 Savit's versions, newest first. Each release on GitHub carries its section of this file.
 
+## Unreleased
+
+The Money area catches up with Save Garage's money panel.
+
+- **BuckMe pending (experimental).** Deposits BuckMe hasn't paid in yet get their own card. Savit writes them the way
+  Save Garage does: one inventory row, and the ledger's queue split into entries of half the BuckMe limit, at most 100,
+  that the game pays into checking as room opens up. Entries the game wrote are kept.
+- **Fixes for the bank.** Money an older Save Garage put in Family Savings boxes under the bank, where the game can't
+  spend it, is made spendable. A bank past its own money boxes is brought back to them. The BuckMe limit those boxes
+  raise is put back to the game's own (experimental). Each problem is shown next to the bank, with what is wrong and
+  the button that fixes it.
+- **More than the safe maximum (experimental).** "Allow more", under the bank and BuckMe pending, goes past the plain
+  maximum: extra $85,000 stacks for the bank (at most 100), larger entries for BuckMe pending. The game may not spend
+  or accept them, so each is marked.
+- **The bank's tier and quick amounts.** The checking account shows its BuckMe tier (Standard, Silver, Gold or
+  Premium) and adds $100,000 or $1,000,000 in one click.
+- **Copy to other saves** carries "Allow more" and the BuckMe limit fix to saves that can take them.
+- **Save Garage's money tests, ported.** 49 more tests: BuckMe pending, the big queue, the four Black-tier boxes,
+  cash by owner, the empty bank and the bed stash, and a check of the Money area's controls.
+
 ## 0.6.0
 
 Saves from other platforms, a real map of Leonida for where you load in, and plates as Save Garage has them.

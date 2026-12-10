@@ -2,7 +2,7 @@
 
 # Skipped tests
 
-`npm test` runs 1706 engine tests; on the computer this list was made on, 1608 passed, 0 failed and 98 were skipped. Each skipped test says why. `node scripts/skips.mjs` makes this list again from the saves on your computer, so it can be shorter there.
+`npm test` runs 1755 engine tests; on the computer this list was made on, 1657 passed, 0 failed and 98 were skipped. Each skipped test says why. `node scripts/skips.mjs` makes this list again from the saves on your computer, so it can be shorter there.
 
 | Why | Tests |
 |---|---|

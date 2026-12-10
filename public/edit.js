@@ -4,7 +4,7 @@
    Shares app.js's globals (S, $, esc, api, ask, toast, run, ...). */
 'use strict';
 
-const ED = { area: 'money', cache: {}, loading: new Set(), open: {} };
+const ED = { area: 'money', cache: {}, loading: new Set(), open: {}, stacks: {} };
 // The queue: per slot, key -> {area, label, exp, val, kind, edit}. edit is data (ops below), so a queue survives a
 // reload or a restart of the app: it is kept in localStorage with the version of the save it was made against, and a
 // queue made against an older version is flagged ("The game saved since") rather than dropped.
@@ -145,32 +145,141 @@ const bad = (v) => !v || v.error;
 const chars = { jason: 'Jason', lucia: 'Lucia' };
 
 // ---- Money ----
+// The bank goes up to what its own money boxes hold (max), which shops spend from. Past them it can take extra $85,000
+// stacks (maxStacks), only with the experimental "Allow more": a player couldn't spend them, and with thousands of them
+// the game nearly froze whenever it paid, so at most stackCap of them (Save Garage issues #8 and #21). BuckMe pending's
+// queue can go past 100 entries of half the BuckMe limit the same way, in larger entries. Save Garage's fixes are here
+// too: money stuck in Family Savings boxes under the bank made spendable, a bank past its own boxes brought back to
+// them, and the BuckMe limit those boxes raise put back (issue #19).
+const MONEY_NAMES = { stash: 'Safehouse stash', bank: 'Checking account', pending: 'BuckMe pending', savings: 'Family Savings' };
+const TIERS = { standard: 'Standard', silver: 'Silver', gold: 'Gold', black: 'Premium' };   // the game calls money.py's black Premium
+const moneyName = (it) => (it.kind === 'cash' ? `${chars[it.character]}'s wallet` : MONEY_NAMES[it.kind] || it.kind);
+const moneyKey = (it) => `money:${it.kind}:${it.character || ''}`;
+const moneyItem = (key) => reads()?.money?.items?.find((x) => moneyKey(x) === key);
+const canStack = (it) => (it.kind === 'bank' || it.kind === 'pending') && (it.maxStacks ?? 0) > (it.max ?? 0);
+// "Allow more" is on: switched on here, queued with it, or a BuckMe queue already past the cap (so an edit isn't cut back)
+function stacksOn(it) {
+  if (!canStack(it)) return false;
+  const k = `${S.sel.slot}|${moneyKey(it)}`;
+  if (k in ED.stacks) return ED.stacks[k];
+  return Boolean(queued(moneyKey(it))?.edit?.value?.stacks) || (it.kind === 'pending' && it.value > it.max);
+}
+const moneyLimit = (it) => (stacksOn(it) ? it.maxStacks : it.max);
+// queue (or take back) a change of one balance. fix: 'stuck' or 'over' when a Make it spendable button sent it; repair:
+// the BuckMe limit fix rides along. An amount past the plain maximum goes as stacks: with "Allow more" on, or when the
+// amount the save already holds stays as it is.
+function queueMoney(it, to, { fix = null, repair } = {}) {
+  const key = moneyKey(it), q = queued(key);
+  repair ??= Boolean(q?.repair);
+  if (to === it.value && !repair && !(fix && it.stuck > 0)) { dequeue(key); return; }
+  const stacks = to > it.max && (stacksOn(it) || to === it.value);
+  const why = fix ? 'made spendable' : repair ? 'BuckMe limit fixed' : '';
+  const label = `${moneyName(it)}: ${to === it.value ? money(to) : `${money(it.value)} to ${money(to)}`}${why ? ` (${why})` : ''}`;
+  enqueue(key, { area: 'money', label, exp: Boolean(it.experimental || stacks || repair), val: to, fix, repair,
+    edit: { push: ['money'], value: { kind: it.kind, character: it.character || undefined, to, ...(stacks ? { stacks: true } : {}), ...(repair ? { repair: true } : {}) } } });
+}
+
+// what is wrong with the bank, next to it, with the button that fixes it (Save Garage checks in this order)
+function moneyProblem(it) {
+  if (it.kind !== 'bank') return '';
+  const q = queued(moneyKey(it)), box = (what, fix, act, done = false) => `<div class="mprob${done ? ' done' : ''}">
+    <p>${what}</p><p class="faint">${fix}</p><div class="row">${act}</div></div>`;
+  const undo = `<button class="small" data-money-act="undo" data-key="${esc(moneyKey(it))}">Undo</button>`;
+  if (it.stuck > 0) {
+    // as much as fits goes into the bank's own boxes; past the safe maximum the rest goes (Save Garage's unstick)
+    const to = Math.min(it.value, it.max), lost = it.value - to;
+    if (q?.fix === 'stuck') return box(lost ? `The account will be set to ${money(to)}, all in its own money boxes.` : `${money(it.stuck)} will be moved into the bank's own money boxes.`,
+      'Apply the queue to make it so.', undo, true);
+    return box(`${money(it.stuck)} of the ${money(it.value)} in this account can't be spent. An older version of Save Garage put it in Family Savings boxes under the bank, and the game can't spend from those.`,
+      `Make it spendable moves as much as fits into the bank's own money boxes: ${lost ? `the account becomes ${money(to)}, its safe maximum, and the ${money(lost)} above that is taken out` : `all ${money(it.value)} of it`}.${it.foreignBoxes ? ' It also takes the Family Savings boxes out of the bank, so the BuckMe limit is the game\'s own again.' : ''}`,
+      `<button class="primary" data-money-act="unstick" data-key="${esc(moneyKey(it))}">Make it spendable</button>`);
+  }
+  if (it.value > it.max) {
+    if (q?.fix === 'over') return box(`The account will be set to ${money(it.max)}, all in its own money boxes.`, 'Apply the queue to make it so.', undo, true);
+    const many = (it.stacks || 0) + (it.extraRows || 0) > (it.stackCap ?? 100) ? ' This many stacks can make the game nearly freeze when it pays.' : '';
+    return box(`${money(it.value - it.max)} of the ${money(it.value)} here is above the safe maximum of ${money(it.max)}. The game may not let you spend it.${many}`,
+      `Make it spendable sets the account to ${money(it.max)}, or type an amount of ${money(it.max)} or less.`,
+      `<button class="primary" data-money-act="unstack" data-key="${esc(moneyKey(it))}">Make it spendable</button>`);
+  }
+  if (it.foreignBoxes > 0) {
+    if (q?.repair) return box(`The BuckMe limit will be put back to the game's own.`, 'Apply the queue to make it so.', undo, true);
+    return box(`BuckMe shows a limit ${money(it.extraLimit)} higher than the game gives you. An older version of Save Garage put Family Savings boxes under the bank.`,
+      'Fix the BuckMe limit takes those boxes out of the bank. The money in the account stays as it is.',
+      `<button class="primary" data-money-act="repair" data-key="${esc(moneyKey(it))}">Fix the BuckMe limit</button>${expPill('Save Garage marks this untested')}`);
+  }
+  return '';
+}
+
+function moneyHelp(it) {
+  switch (it.kind) {
+    case 'cash': return `Up to ${money(it.max)}, what the wallet holds.${it.empty ? ' Empty: the game dropped the cash entry. Adding cash puts it back.' : ''}`;
+    case 'stash': return `Cash hidden in the safehouse, up to ${money(it.max)} across ${it.boxes || 10} stash spots.`;
+    case 'bank': return it.empty ? `The account is empty. Filling it adds new money entries to the save, which Save Garage hasn't tested in game yet. Safe maximum: ${money(it.max)}.`
+      : `Safe maximum: ${money(it.max)}. Shops can spend all of it.`;
+    case 'pending': return `Deposits BuckMe hasn't paid in yet, up to ${money(it.max)}. They're split into ${money(it.chunkSize || 0)} entries, and the game pays each into checking as room opens up.`;
+    default: return `Up to ${money(it.max)}.`;
+  }
+}
+
+function moneyCard(it) {
+  const key = moneyKey(it), ka = esc(key), q = queued(key), name = moneyName(it), on = stacksOn(it), lim = moneyLimit(it);
+  const main = it.kind === 'bank', shown = q ? q.val : it.value;
+  const tag = main && TIERS[it.tier] ? `<span class="tier">BuckMe ${TIERS[it.tier]}</span>` : '';
+  const pill = it.experimental ? expPill(it.kind === 'pending' ? 'Save Garage marks this experimental: tested on a PS5 by one player, not on PC yet' : undefined) : '';
+  const quick = main ? [100000, 1000000].filter(() => shown < lim).map((v) => `<button class="small" data-money-act="add" data-by="${v}" data-key="${ka}">+${money(v)}</button>`).join('') : '';
+  const more = !canStack(it) ? '' : `<details class="mmore"${on ? ' open' : ''}><summary>Need more than ${money(it.max)}?</summary>
+    <label class="switch"><input type="checkbox" data-money-stacks="${ka}"${on ? ' checked' : ''}>
+      <span><b>Allow more than ${money(it.max)}</b> ${expPill()}<br><small class="faint">${it.kind === 'pending'
+        ? `Up to ${money(it.maxStacks)}. Above ${money(it.max)} the deposits are queued in larger entries, each more than half the BuckMe limit, still at most ${it.maxEntries || 100} of them. The game may refuse them.`
+        : `Up to ${money(it.maxStacks)}. Amounts above ${money(it.max)} go into extra stacks the game may not let you spend: a player couldn't make a phone payment with them. At most ${it.stackCap ?? 100} stacks are added, because with thousands of them the game nearly froze whenever it paid.`}</small></span></label></details>`;
+  return `<div class="mcard${main ? ' main' : ''}${q ? ' queued' : ''}"><div class="mtop"><span>${esc(name)}</span><span>${tag}${pill}</span></div>
+    <b>${money(it.value)}</b>${q ? `<i class="to">to ${money(q.val)}</i>` : '<i class="to"></i>'}
+    <div class="row"><input type="number" min="0" max="${lim}" step="1" value="${shown}" data-money="${ka}" aria-label="${esc(name)}">
+      <button class="small" data-money-act="max" data-key="${ka}">Max</button>${quick}</div>
+    <small class="faint">${moneyHelp(it)}</small>${moneyProblem(it)}${more}</div>`;
+}
+
 function areaMoney(r) {
   const m = r.money; if (bad(m)) return partNote('Money', m);
-  const card = (it) => {
-    const key = `money:${it.kind}:${it.character || ''}`, q = queued(key);
-    const name = it.kind === 'cash' ? `${chars[it.character]}'s wallet` : { stash: 'Safehouse stash', bank: 'Checking account', savings: 'Family Savings' }[it.kind] || it.kind;
-    const note = it.kind === 'cash' && it.empty ? 'Empty: the game dropped the cash entry. Adding cash puts it back.' : it.tier ? `BuckMe ${esc(it.tier)}` : '';
-    return `<div class="mcard${q ? ' queued' : ''}"><div class="mtop"><span>${esc(name)}</span>${it.experimental ? expPill() : ''}</div>
-      <b>${money(it.value)}</b>${q ? `<i class="to">to ${money(q.val)}</i>` : '<i class="to"></i>'}
-      <div class="row"><input type="number" min="0" max="${it.max}" step="1" value="${q ? q.val : it.value}" data-money="${esc(JSON.stringify({ kind: it.kind, character: it.character, value: it.value, max: it.max, exp: it.experimental, name }))}" aria-label="${esc(name)}">
-        <button class="small" data-money-max="${key}">Max</button></div>
-      <small class="faint">Up to ${money(it.max)} here${note ? `. ${note}` : ''}</small></div>`;
-  };
-  const order = { cash: 0, stash: 1, bank: 2, savings: 3 };
+  const order = { bank: 0, pending: 1, cash: 2, stash: 3, savings: 4 };
   const items = [...m.items].sort((a, b) => (order[a.kind] ?? 9) - (order[b.kind] ?? 9) || String(a.character).localeCompare(String(b.character)));
   const missing = ['bank', 'savings'].filter((k) => !items.some((x) => x.kind === k));
-  return `<div class="mgrid">${items.map(card).join('')}</div>
+  return `<div class="mgrid">${items.map(moneyCard).join('')}</div>
     ${missing.length ? `<p class="faint">${missing.map((k) => (k === 'bank' ? 'No checking account boxes yet: the game adds them as the story goes on.' : 'No Family Savings yet: the game opens it later in the story.')).join(' ')}</p>` : ''}
     <p class="faint">The money stats, the totals the game shows and the bank's ledger move with each change, as Save Garage does it.</p>`;
 }
 function onMoney(el) {
-  const it = JSON.parse(el.dataset.money), key = `money:${it.kind}:${it.character || ''}`;
-  const v = Math.round(Number(el.value));
-  if (el.value === '' || !Number.isFinite(v) || v === it.value) return dequeue(key), paintArea();
-  if (v < 0 || v > it.max) { toast(`${it.name} goes from $0 to ${money(it.max)} here`, { err: true }); el.value = queued(key)?.val ?? it.value; return; }
-  enqueue(key, { area: 'money', label: `${it.name}: ${money(it.value)} to ${money(v)}`, exp: it.exp, val: v,
-    edit: { push: ['money'], value: { kind: it.kind, character: it.character || undefined, to: v } } });
+  const it = moneyItem(el.dataset.money); if (!it) return;
+  const v = Math.round(Number(el.value)), lim = moneyLimit(it);
+  if (el.value === '' || !Number.isFinite(v)) { el.value = queued(moneyKey(it))?.val ?? it.value; return; }
+  if (v < 0 || v > lim) {
+    const hint = v > lim && canStack(it) && !stacksOn(it) ? ` Allow more, under the card, goes up to ${money(it.maxStacks)}.` : '';
+    toast(`${moneyName(it)} goes from $0 to ${money(lim)} here.${hint}`, { err: true }); el.value = queued(moneyKey(it))?.val ?? it.value; return;
+  }
+  queueMoney(it, v);
+  paintArea();
+}
+function onMoneyAct(t) {
+  const it = moneyItem(t.dataset.key); if (!it) return;
+  const key = moneyKey(it), q = queued(key), shown = q ? q.val : it.value, lim = moneyLimit(it);
+  switch (t.dataset.moneyAct) {
+    case 'max': queueMoney(it, lim); break;
+    case 'add': queueMoney(it, Math.min(lim, shown + Number(t.dataset.by))); break;
+    case 'unstick': queueMoney(it, Math.min(it.value, it.max), { fix: 'stuck', repair: it.foreignBoxes > 0 }); break;
+    case 'unstack': ED.stacks[`${S.sel.slot}|${key}`] = false; queueMoney(it, it.max, { fix: 'over' }); break;
+    case 'repair': queueMoney(it, shown, { repair: true }); break;
+    case 'undo': if (q?.repair && !q.fix && q.val !== it.value) queueMoney(it, q.val, { repair: false }); else dequeue(key); break;   // an amount typed stays
+  }
+  paintArea();
+}
+// switching "Allow more" off brings a queued amount past the plain maximum back to it
+function onMoneyStacks(el) {
+  const it = moneyItem(el.dataset.moneyStacks); if (!it) return;
+  ED.stacks[`${S.sel.slot}|${moneyKey(it)}`] = el.checked;
+  const q = queued(moneyKey(it));
+  const cut = q && !el.checked && q.val > it.max && q.val !== it.value;   // an amount the save already holds may stay
+  if (q) queueMoney(it, cut ? it.max : q.val, { fix: q.fix, repair: q.repair });
+  if (cut) toast(`${moneyName(it)} is back to at most ${money(it.max)}.`);
   paintArea();
 }
 
@@ -271,11 +380,12 @@ document.addEventListener('click', (e) => {
   if (t.id === 'edClear') { clearQueue(); paintBar(); paintAreaCounts(); paintArea(); return; }
   if (t.id === 'edApply') return edApply();
   if (t.id === 'edCopy') return edCopy();
-  if (d.moneyMax) { const el = t.parentElement.querySelector('[data-money]'); el.value = JSON.parse(el.dataset.money).max; onMoney(el); return; }
+  if (d.moneyAct) return onMoneyAct(t);
 });
 document.addEventListener('change', (e) => {
   const el = e.target; if (!el.closest?.('.ed')) return;
   if (el.dataset.money) return onMoney(el);
+  if (el.dataset.moneyStacks) return onMoneyStacks(el);
 });
 document.addEventListener('toggle', (e) => { if (e.target.classList?.contains('ed-list')) ED.open.bar = e.target.open; }, true);
 

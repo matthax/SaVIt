@@ -26,7 +26,7 @@ so before you apply. **Copy to other saves** queues the same edits for other slo
 
 | Area | What you can change |
 |---|---|
-| Money | Both wallets (including a wallet the game emptied), the safehouse stash, the checking account and Family Savings, with the money stats and the bank's ledger kept in step |
+| Money | Both wallets (including a wallet the game emptied), the safehouse stash, the checking account up to its BuckMe tier (with +$100,000 and +$1,000,000), BuckMe pending deposits and Family Savings, with the money stats and the bank's ledger kept in step. Fixes for a bank an older Save Garage left: money stuck in Family Savings boxes made spendable, a bank past its own boxes brought back, and the BuckMe limit put back. Experimental: more than the safe maximum, in extra stacks or larger BuckMe deposits |
 | Character | Criminal profile and breaking points, skills, the special meter, the relationship and its override, levels and growth |
 | Weapons and ammo | Add weapons, fill ammo and consumables, attachments and tints, weapon gear |
 | Wardrobe | Add clothes from the game's catalog, saved outfits, the Outfit editor (piece by piece, with share codes and your own photo of each outfit), wearing an item by hash, story hairstyles, the barber, tattoos and nails, and taking things back out |

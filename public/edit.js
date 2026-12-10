@@ -29,14 +29,14 @@ function enqueue(key, entry) {
 function dequeue(key) { pend().delete(key); keepQueue(); paintBar(); paintAreaCounts(); }
 function clearQueue(slot = S.sel.slot) { pend(slot).clear(); delete S.pendSha[slot]; keepQueue(slot); }
 // An edit is one op or a list: {push: path, value} appends to the array at path, {set: path, value} sets it, and
-// {merge: path, value} copies value's keys into the object at path. Paths are lists of keys into the edits object,
+// {merge: path, value} copies value's keys into the object at path; {list: path} makes sure an array is there. Paths are lists of keys into the edits object,
 // which takes Save Garage's shape (lib/sg/apply.mjs).
 function applyOps(e, ops) {
   for (const op of [].concat(ops || [])) {
-    const path = op.push || op.set || op.merge; let o = e;
+    const path = op.push || op.set || op.merge || op.list; let o = e;
     for (const k of path.slice(0, -1)) o = (o[k] ||= {});
     const last = path.at(-1);
-    if (op.push) (o[last] ||= []).push(op.value); else if (op.set) o[last] = op.value; else o[last] = { ...(o[last] || {}), ...op.value };
+    if (op.list) o[last] ||= []; else if (op.push) (o[last] ||= []).push(op.value); else if (op.set) o[last] = op.value; else o[last] = { ...(o[last] || {}), ...op.value };
   }
   return e;
 }
@@ -165,13 +165,22 @@ function areaParts(r, names) { return Object.entries(names).map(([p, t]) => (bad
 function areaWorld(r) { return areaParts(r, { world: 'Time, health and armour', fog: 'Map', teleport: 'Where you load in', radio: 'Radio', contacts: 'Phone contacts' }); }
 
 // ---- review and apply ----
-const LOG_WHAT = { stat_total: 'The game-wide total, Lucia plus Jason', stat: 'A stat' };
+const LOG_WHAT = { stat_total: 'The game-wide total, Lucia plus Jason', stat: 'A stat',
+  // collectibles2, gangs: notes on what was left out
+  entry_kept: 'A collectible already found kept its own record', hideout_watches_left_out: 'Watches a gang hideout still gives, left to pick up there',
+  card_sets_left_open: 'One player per card set left on the map', wyman_shells_reset: 'Wyman’s shells put back to not found',
+  hideout_watches_reset: 'Hideout watch keys put back to not found', card_set_percent_unchanged: 'The card sets line left as it was: some cards are still to find',
+  card_items_not_added: 'Cards marked found without putting them in a pocket', watch_items_not_added: 'Watches marked found without adding them to the wardrobe',
+  store_unlocks_not_verified: 'Magazine styles marked found: whether the store unlocks follow isn’t known', flamingo_percent_not_written: 'The flamingos line left as it was: it also needs the unnamed keys',
+  kenton_payment_not_written: 'Kenton’s treasures returned without the money for them', counter_only: 'Only the counter and the percentage were set' };
+// a completion part's entry comes wrapped as {what: 'completion', step: its own what} (lib/sg/apply.mjs)
+const logLabel = (x) => x.label || LOG_WHAT[x.step] || (x.marked !== undefined ? `Collectibles marked found: ${String(x.step).replace(/_/g, ' ')} (${Number(x.marked).toLocaleString()})` : '') || LOG_WHAT[x.what] || x.what;
 function logHtml(log) {
   const ft = (v) => (v === undefined || v === null || v === '' ? '' : typeof v === 'object' ? JSON.stringify(v) : String(v));
   // a long log (the stunts write over a thousand rows) shows its first lines and folds the rest
   const line = (x) => {
     const from = ft(x.from), to = ft(x.to);
-    return `<li>${esc(x.label || LOG_WHAT[x.what] || x.what)}${from || to ? ` <span class="faint">${esc(from)}${from && to ? ' to ' : ''}${esc(to)}</span>` : ''}${x.experimental ? ' <em class="exp">experimental</em>' : ''}</li>`;
+    return `<li>${esc(logLabel(x))}${from || to ? ` <span class="faint">${esc(from)}${from && to ? ' to ' : ''}${esc(to)}</span>` : ''}${x.experimental ? ' <em class="exp">experimental</em>' : ''}</li>`;
   };
   if (log.length <= 60) return `<ul class="log">${log.map(line).join('')}</ul>`;
   return `<ul class="log">${log.slice(0, 40).map(line).join('')}</ul><details class="log-more"><summary>${(log.length - 40).toLocaleString()} more changes</summary><ul class="log">${log.slice(40, 2000).map(line).join('')}</ul>${log.length > 2040 ? `<p class="faint">and ${(log.length - 2040).toLocaleString()} more</p>` : ''}</details>`;

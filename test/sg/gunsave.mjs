@@ -389,3 +389,33 @@ export function code(fn) {
   }
   return null;
 }
+
+// (moved here from consumables.test.mjs for the collectibles tests: test_consumables.inventory)
+const HIGH_ = 0x5eed0001n;                                        // the console's high 32 bits
+const SP_ = (HIGH_ << 32n) | 1n;
+const g_ = (k) => (HIGH_ << 32n) | BigInt(k);
+// One character's inventory: sp_player, the character's row (list 5), its weapon container, ammo, and pocket rows
+// [[item, quantity]] under the character; extra: more [item, slot, quantity, parent 'root' | 'sp'] main-list rows.
+export function pocket_inventory(who, pocket, extra = []) {
+  const n = who === 'lucia' ? 0 : 1;
+  const root = g_(10 + n);
+  const base = 100 + 50 * n;
+  const parents = [SP_, root];
+  const main = [[SP_, 0, J('sp_player'), J('slotid_none'), 1], [g_(base), 1, J('weapon_container'), J('slotid_weapon_container'), 1],
+    [g_(base + 1), 1, J('ammo_pistol'), J('slotid_ammo'), 40]];
+  pocket.forEach(([item, qty], k) => main.push([g_(base + 2 + k), 1, item, J('slotid_pocket'), qty]));
+  extra.forEach(([item, slot, qty, under], k) => main.push([g_(base + 20 + k), under === 'sp' ? 0 : 1, item, slot, qty]));
+  const chars = [[root, 0, J('character'), J(`slotid_character_${n}`), 1]];
+  const lst = (rows, cols) => {
+    const out = { [M.K_GUID]: col('int64_array', rows.map((r) => s64(r[0]))), [M.K_PARENT]: col('int_array', rows.map((r) => r[1])),
+      [M.K_ITEM]: col('int_array', rows.map((r) => r[2])), [M.K_SLOT]: col('int_array', rows.map((r) => r[3])),
+      [M.K_QTY]: col('int64_array', rows.map((r) => r[4])), [M.K_FLAG]: rows.map(() => false) };
+    for (const k of cols) out[k] = guns.BOOL_COLUMNS.has(k) ? [] : col('int_array', []);
+    return out;
+  };
+  return { [guns.K_INV_ID]: guns.INVENTORY_ID[who] - 2 ** 32, [M.K_MAIN]: lst(main, []), [M.K_SUBLISTS[0]]: lst([], []),
+    [M.K_SUBLISTS[1]]: lst([], guns.WEAPON_COLUMNS.slice(6)), [M.K_SUBLISTS[2]]: lst([], ['$0x9dac6294']), [M.K_SUBLISTS[3]]: lst(chars, []),
+    [M.K_ITEMS]: col('int_array', [...main.map((_, k) => (k << 4) | 1), 5]), [M.K_PARENTS]: col('int64_array', parents.map(s64)),
+    [guns.K_HISTORY]: [] };
+}
+

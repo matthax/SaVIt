@@ -111,7 +111,7 @@ test('CounterOnly: gangs need the flag and reach 100', { todo: !has('gangs') && 
   assert.equal(synth.stats_of(out).value('ganglocationscleared', 'allgangs'), 39);
 });
 test('CounterOnly: the savedit wiring and the summary', { todo: 'needs savedit.apply and the app summary' }, () => {});
-test('Everything / Members (the collectibles2 sweep)', { todo: !has('collectibles2') && 'needs collectibles2' }, () => {});
+// Everything / Members (the collectibles2 sweep): completion_100_sweep.test.mjs
 
 // ---- real saves, in memory
 const skip = !realSaves().length && 'no real saves on this computer';

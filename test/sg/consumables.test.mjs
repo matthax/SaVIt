@@ -11,40 +11,15 @@ import * as C from '../../lib/sg/consumables.mjs';
 import * as A from '../../lib/sg/ammo.mjs';
 import * as guns from '../../lib/sg/guns.mjs';
 import * as synth from './synth.mjs';
-import { J, code, col, gtest, needs, s64 } from './gunsave.mjs';
+import { J, code, col, gtest, needs, s64, pocket_inventory } from './gunsave.mjs';
 
 const ITEMS = needs('items');
 const [ADRENALINE, ZOMBIX, CIGARETTES, CIGAR] = ['consumable_pocket_bullshark_001', 'consumable_pocket_pills_001',
   'consumable_pocket_cigarettes_001', 'consumable_pocket_cigars_001'].map(J);
 const CARD = 0x86c4f67d;                                          // a pocket item that isn't a consumable (not offered)
-const HIGH = 0x5eed0001n;                                         // the console's high 32 bits
-const SP = (HIGH << 32n) | 1n;
-const g = (k) => (HIGH << 32n) | BigInt(k);
 
-// One character's inventory: sp_player, the character's row (list 5), its weapon container, ammo, and pocket rows
-// [[item, quantity]] under the character; extra: more [item, slot, quantity, parent 'root' | 'sp'] main-list rows.
-function inventory(who, pocket, extra = []) {
-  const n = who === 'lucia' ? 0 : 1;
-  const root = g(10 + n);
-  const base = 100 + 50 * n;
-  const parents = [SP, root];
-  const main = [[SP, 0, J('sp_player'), J('slotid_none'), 1], [g(base), 1, J('weapon_container'), J('slotid_weapon_container'), 1],
-    [g(base + 1), 1, J('ammo_pistol'), J('slotid_ammo'), 40]];
-  pocket.forEach(([item, qty], k) => main.push([g(base + 2 + k), 1, item, J('slotid_pocket'), qty]));
-  extra.forEach(([item, slot, qty, under], k) => main.push([g(base + 20 + k), under === 'sp' ? 0 : 1, item, slot, qty]));
-  const chars = [[root, 0, J('character'), J(`slotid_character_${n}`), 1]];
-  const lst = (rows, cols) => {
-    const out = { [M.K_GUID]: col('int64_array', rows.map((r) => s64(r[0]))), [M.K_PARENT]: col('int_array', rows.map((r) => r[1])),
-      [M.K_ITEM]: col('int_array', rows.map((r) => r[2])), [M.K_SLOT]: col('int_array', rows.map((r) => r[3])),
-      [M.K_QTY]: col('int64_array', rows.map((r) => r[4])), [M.K_FLAG]: rows.map(() => false) };
-    for (const k of cols) out[k] = guns.BOOL_COLUMNS.has(k) ? [] : col('int_array', []);
-    return out;
-  };
-  return { [guns.K_INV_ID]: guns.INVENTORY_ID[who] - 2 ** 32, [M.K_MAIN]: lst(main, []), [M.K_SUBLISTS[0]]: lst([], []),
-    [M.K_SUBLISTS[1]]: lst([], guns.WEAPON_COLUMNS.slice(6)), [M.K_SUBLISTS[2]]: lst([], ['$0x9dac6294']), [M.K_SUBLISTS[3]]: lst(chars, []),
-    [M.K_ITEMS]: col('int_array', [...main.map((_, k) => (k << 4) | 1), 5]), [M.K_PARENTS]: col('int64_array', parents.map(s64)),
-    [guns.K_HISTORY]: [] };
-}
+const HIGH = 0x5eed0001n;                                         // the console's high 32 bits (pocket_inventory's)
+const inventory = pocket_inventory;
 
 function save(lucia, jason, lucia_extra = [], jason_extra = []) {
   const invs = [inventory('lucia', lucia, lucia_extra), inventory('jason', jason, jason_extra)];

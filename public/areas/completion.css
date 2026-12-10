@@ -55,3 +55,8 @@
 .cp-me > small { max-width: 72ch; }
 .cp-me .k-sel select { max-width: 360px; }
 .cp-me p { margin: 2px 0 0; max-width: 72ch; }
+/* Collectibles, cards, gang operations: a sub-heading inside a panel, and the cards' pocket option on one row */
+.cp-sub { margin: 16px 0 6px; font-size: 13.5px; display: flex; align-items: center; gap: 8px; }
+.cp-card-opt { display: flex; gap: 10px 22px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 8px; }
+.cp-card-opt .k-check { flex: 1 1 260px; }
+.cp-me .k-pick { margin-top: 6px; }

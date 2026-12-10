@@ -494,6 +494,133 @@
       <div class="wd-nails">${body}</div>`, { exp: true });
   }
 
+  // ---- Wear by hash (equip.mjs, edits.equip.<who>: {equip, unequip, addIfMissing, acknowledgeUnverified}; Save Garage's
+  // experimental "Equip item by hash"). Look a garment up (GET /api/sg/equip), see what wearing it would change, and
+  // queue it only once the engine's preview says it can be applied. Only the armour vest's slot is checked against
+  // game-written saves; any other needs "I understand" ticked, or the engine refuses it. The options are part of what
+  // was checked, so they lock while anything is queued for that character.
+  const EQ = { q: '', r: null, busy: false, add: false, ack: false };
+  const EQ_WHY = {
+    bad_hash: 'That isn’t a hash: use 1 to 8 hexadecimal digits, such as 0xD63D6549.',
+    unknown_item: 'Savit doesn’t know this item, so it won’t write it. Unknown hashes are never written.',
+    not_compatible: 'This item isn’t for this character.',
+    not_owned: 'The character doesn’t have this item. Tick “Add it to the wardrobe if missing”.',
+    unverified_slot: 'No game-written save shows this kind of item worn, so writing it is a guess. Tick “I understand” to try it anyway.',
+    no_wardrobe_row: 'The item isn’t in the wardrobe list at its own slot (a locker copy can’t be worn), so there is nothing to put on.',
+    no_vest: 'There is no armour vest in the wardrobe to wear.',
+    unknown_state: 'Garments in this slot are worn in more than one way, and this save doesn’t show which one this item uses, so it won’t be written.',
+    kept_elsewhere: 'The game keeps what is worn at this slot outside the outfit in this save (as it does for hats and glasses), so it can’t be changed here. Use a saved outfit and the in-game wardrobe instead.',
+    same_slot: 'Two items for the same slot are queued; only one can be worn.',
+    hides_outfit: 'On a PS5 this item made the game hide a whole saved outfit and didn’t show when put on this way, so Savit won’t put it on.',
+    equip_layout: 'This save’s wardrobe or worn outfit isn’t laid out the way Savit expects, so nothing can be put on. If another tool edited this save, try one the game wrote itself.',
+    verify_failed: 'The change didn’t read back as planned, so nothing would be written.',
+    empty_slot: 'Pick a save first.' };
+  const eqWhy = (c) => EQ_WHY[c] || `Can’t look this up (${c}).`;
+  const eqKey = (w) => `wd:eq:${w}`;
+  const HEXQ = /^\s*(?:0x)?([0-9a-f]{1,8})\s*$/i;
+  const eqName = (it) => it.label || it.name || `0x${it.hash.toUpperCase()}`;
+  function eqLook(hash, mode) {
+    const w = D.who, slot = S.sel.slot, q = new URLSearchParams({ src: `slot:${slot}`, who: w, hash });
+    const o = queued(eqKey(w))?.val || EQ;
+    if (mode) { q.set('mode', mode); q.set('add', o.add ? '1' : '0'); q.set('ack', o.ack ? '1' : '0'); }
+    EQ.busy = true; paintArea();
+    return api('GET', `/api/sg/equip?${q}`).then((r) => { EQ.r = { who: w, slot, hash, ...r }; })
+      .catch((e) => { EQ.r = { who: w, slot, hash, error: e.message }; })
+      .finally(() => { EQ.busy = false; paintArea(); });
+  }
+  function eqQueue(w, v) {
+    if (!v.equip.length && !v.unequip.length) { dequeue(eqKey(w)); return; }
+    const nm = (h) => v.names[h] || `0x${h.toUpperCase()}`;
+    const what = [v.equip.length ? `wear ${v.equip.map(nm).join(', ')}` : '', v.unequip.length ? `take off ${v.unequip.map(nm).join(', ')}` : ''].filter(Boolean);
+    enqueue(eqKey(w), { area: 'wardrobe', exp: true, val: v, label: `${chars[w]}: ${what.join('; ')}`,
+      edit: { set: ['equip', w], value: { equip: v.equip, unequip: v.unequip, addIfMissing: v.add, acknowledgeUnverified: v.ack } } });
+  }
+  async function eqStage(mode) {
+    const w = D.who, it = EQ.r?.item;
+    if (!it?.known || !it.compatible) return;
+    await eqLook(it.hash, mode);
+    const r = EQ.r;
+    if (r.refused || r.error || !r.preview?.length) return;             // refused, or nothing to do: shown, not queued
+    const cur = queued(eqKey(w))?.val || { equip: [], unequip: [], names: {}, slots: {}, add: EQ.add, ack: EQ.ack };
+    const v = { ...cur, equip: cur.equip.filter((h) => h !== it.hash), unequip: cur.unequip.filter((h) => h !== it.hash),
+      names: { ...cur.names, [it.hash]: eqName(it) }, slots: { ...cur.slots, [it.hash]: it.slot } };
+    if (mode === 'equip') {
+      const n = v.equip.length;
+      v.equip = v.equip.filter((h) => v.slots[h] !== it.slot);           // one item a slot: this one replaces the one queued there
+      if (v.equip.length < n) r.note = 'It replaces the item queued for the same slot.';
+    }
+    if (v[mode].length >= 8) { r.note = `At most 8 items to ${mode === 'equip' ? 'wear' : 'take off'} at a time. Save these first.`; return paintArea(); }
+    v[mode].push(it.hash);
+    eqQueue(w, v);
+    r.queued = true;
+    paintArea();
+  }
+  CTL.set('wdeq', (el, ev) => {
+    const d = el.dataset;
+    if (ev.type === 'input' && d.eqQ !== undefined) {
+      EQ.q = el.value;
+      const box = el.closest('.wd-eq')?.querySelector('.wd-eq-found');
+      if (box) box.innerHTML = eqFound(D.who);
+      return;
+    }
+    if (ev.type === 'change' && d.eqOpt) { EQ[d.eqOpt] = el.checked; if (EQ.r) EQ.r.preview = EQ.r.refused = undefined; return paintArea(); }
+    if (ev.type !== 'click') return;
+    if (d.eqLook) return eqLook(d.eqLook);
+    if (d.eqDo) return eqStage(d.eqDo);
+    if (d.eqDrop) {
+      const w = D.who, cur = queued(eqKey(w))?.val;
+      if (cur) eqQueue(w, { ...cur, equip: cur.equip.filter((h) => h !== d.eqDrop), unequip: cur.unequip.filter((h) => h !== d.eqDrop) });
+      return paintArea();
+    }
+  });
+  function eqFound(w) {
+    const q = EQ.q.trim().toLowerCase();
+    if (q.length < 2) return '<p class="faint">Type two letters or more of a garment’s name or kind, or a hash.</p>';
+    const hx = HEXQ.exec(q)?.[1]?.padStart(8, '0');
+    const hits = (D.catalog?.items || []).filter((e) => e.c.includes(CODE[w]) && (`${e.name} ${CAT_NAMES[e.cat] || e.cat}`.toLowerCase().includes(q) || (hx && e.id === hx))).slice(0, 20);
+    const own = hx && !hits.some((e) => e.id === hx) ? `<li><span><b>0x${esc(hx.toUpperCase())}</b><small class="faint">look up this hash</small></span><button type="button" class="small" data-ctl="wdeq" data-eq-look="${esc(hx)}" aria-label="Look up 0x${esc(hx.toUpperCase())}">Look up</button></li>` : '';
+    if (!hits.length && !own) return '<p class="muted">Nothing in the catalogue matches.</p>';
+    return `<ul class="wd-eq-hits">${own}${hits.map((e) => `<li><span><b>${esc(e.name)}</b><small class="faint">${esc(CAT_NAMES[e.cat] || e.cat)}, 0x${esc(e.id.toUpperCase())}</small></span><button type="button" class="small" data-ctl="wdeq" data-eq-look="${esc(e.id)}" aria-label="Look up ${esc(e.name)}">Look up</button></li>`).join('')}</ul>`;
+  }
+  function eqCard(w, r) {
+    if (r.error) return K.note(esc(eqWhy(r.error)), 'bad');
+    const it = r.item, hash = `0x${it.hash.toUpperCase()}`;
+    const STATUS = { worn: 'Worn now', owned: 'In the wardrobe, not worn', not_owned: 'Not in the wardrobe', half: 'Half worn (one of its two marks only)' };
+    const off = new Set([...(it.conflicts?.rows || []), ...(it.conflicts?.kits || [])]).size;
+    const facts = it.known ? [
+      `Slot: ${esc((it.slotName || it.slot || '').replace(/^slotid_wardrobe_/, '').replace(/_/g, ' '))}`,
+      it.state !== undefined ? `How it’s worn: ${it.state ? `<code>0x${esc(it.state.toUpperCase())}</code>` : 'unknown'}${it.stateWhy ? `, ${esc(it.stateWhy)}` : ''}` : '',
+      `For ${it.who.map((x) => chars[x]).join(' and ') || 'nobody'}${it.compatible ? '' : ` (not ${chars[w]})`}`,
+      `${esc(STATUS[it.status] || it.status)}${it.keptElsewhere ? ' (the game keeps this slot outside the outfit in this save, so it can’t be changed here)' : ''}`,
+      it.wornOutfit?.saved ? `${chars[w]} is wearing one of the saved outfits, so wearing or taking this off changes that saved outfit too.` : '',
+      it.tags?.includes('edited') ? 'Only seen in edited saves, never in one the game wrote.' : '',
+      it.verified ? `Checked: ${esc(it.evidence)}` : 'Not checked: no game-written save shows this slot worn. The worn marks are copied from the armour vest’s.',
+      off ? `Wearing it takes off ${plural(off, 'other item', 'other items')} at the same slot.` : ''].filter(Boolean) : [];
+    const after = r.refused ? `<p class="wd-eq-res bad">Can’t be queued: ${esc(eqWhy(r.refused))}</p>`
+      : r.preview?.length ? `<p class="wd-eq-res">${r.queued ? 'Queued. It will' : 'It would'}: ${r.preview.map((p) => esc(p.label)).join('; ')}.${r.note ? ` ${esc(r.note)}` : ''}</p>`
+      : r.preview ? '<p class="wd-eq-res">Nothing to change: it’s already that way.</p>' : r.note ? `<p class="wd-eq-res">${esc(r.note)}</p>` : '';
+    const can = it.known && it.compatible && !EQ.busy;
+    return `<div class="wd-eq-card${it.known && it.compatible ? '' : ' bad'}">
+      <p><b>${esc(it.known ? eqName(it) : it.label || 'Unknown item')}</b> <code>${esc(hash)}</code>${it.known && it.label && it.name && it.name !== it.label ? ` <span class="faint">${esc(it.name)}</span>` : ''}</p>
+      ${it.known ? `<ul class="faint">${facts.map((f) => `<li>${f}</li>`).join('')}</ul>` : `<p class="faint">${esc(eqWhy('unknown_item'))}</p>`}
+      <div class="row"><button type="button" class="primary small" data-ctl="wdeq" data-eq-do="equip" ${can ? '' : 'disabled'}>Wear it</button>
+        <button type="button" class="small" data-ctl="wdeq" data-eq-do="unequip" ${can ? '' : 'disabled'}>Take it off</button></div>${after}</div>`;
+  }
+  function wear() {
+    const w = D.who, q = queued(eqKey(w)), v = q?.val, o = v || EQ, r = EQ.r && EQ.r.who === w && EQ.r.slot === S.sel.slot ? EQ.r : null;
+    const staged = v ? [...v.equip.map((h) => ['Wear', h]), ...v.unequip.map((h) => ['Take off', h])] : [];
+    return K.panel('Wear by hash', `${chars[w]}: items the in-game wardrobe doesn’t list`, `<div class="wd-eq">
+      <p class="faint">Puts one garment on ${chars[w]} or takes it off, for items the in-game wardrobe doesn’t list (gloves, bags and so on). It writes the two marks the game writes for a worn garment; only the armour vest’s are checked against saves the game wrote. In a PS5 test Jason’s sports gloves 0xD63D6549 didn’t show when put on this way and hid any saved outfit holding them, so they are refused. Masks and some face items come off when the game saves and loads again.</p>
+      <input type="search" class="wd-eq-q" data-ctl="wdeq" data-eq-q placeholder="A garment’s name or kind, or a hash such as 0xD63D6549" value="${esc(EQ.q)}" autocomplete="off" spellcheck="false" aria-label="Find a garment">
+      <div class="wd-eq-found">${eqFound(w)}</div>
+      <div class="wd-opts wd-eq-opts"><label class="check"><input type="checkbox" data-ctl="wdeq" data-eq-opt="add" ${o.add ? 'checked' : ''} ${v ? 'disabled' : ''}><span>Add it to the wardrobe if missing</span></label>
+        <label class="check"><input type="checkbox" data-ctl="wdeq" data-eq-opt="ack" ${o.ack ? 'checked' : ''} ${v ? 'disabled' : ''}><span>I understand this slot isn’t checked <small class="faint">needed for anything but the armour vest</small></span></label></div>
+      ${v ? '<p class="faint">These options were part of the check when you queued; take the queued items out to change them.</p>' : ''}
+      ${EQ.busy && !r ? '<p class="muted">Looking it up…</p>' : r ? eqCard(w, r) : ''}
+      ${staged.length ? `<h4 class="wp-h">Queued for ${chars[w]}</h4><ul class="wd-eq-staged">${staged.map(([k, h]) => `<li><span>${k} <b>${esc(v.names[h] || '')}</b> <code>0x${esc(h.toUpperCase())}</code></span><button type="button" class="quiet small" data-ctl="wdeq" data-eq-drop="${esc(h)}" aria-label="Take ${esc(v.names[h] || h)} out of the queue">Remove</button></li>`).join('')}</ul>` : ''}
+      </div>`, { exp: true });
+  }
+
   // ---- taking things out
   function removing(Wd) {
     const w = D.who, rc = Wd.clothing?.[w], rm = Wd.removable?.[w];
@@ -518,6 +645,7 @@
     return `${switcher()}${clothing()}${K.part(r, 'outfits', 'Saved outfits', outfits)}
       ${K.part(r, 'outfitEditor', 'Outfit editor', outfitEditor)}
       ${K.part(r, 'outfitEditor', 'Ready-made looks', looks)}
+      ${wear()}
       ${K.part(r, 'barber', 'Barber', barber)}
       ${K.part(r, 'tattoos', 'Tattoos', tattoos)}
       <div class="cols wd-cols">${K.part(r, 'storyHair', 'Story hairstyles', storyHair)}${K.part(r, 'nails', 'Nails', nailsPanel)}</div>

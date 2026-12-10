@@ -413,3 +413,15 @@ test('real saves: inspect every character, equip one owned garment, only the two
   }
   assert.ok(edited > 0, 'no real save had a garment to put on');
 });
+
+// Savit: the Wardrobe's Wear by hash (public/areas/wardrobe.js EQ_WHY) has words for every refusal equip.mjs gives
+// (bad_request is a malformed edit, which the page never builds)
+test("Savit's Wear by hash has words for every refusal", async () => {
+  const fs = await import('node:fs');
+  const src = fs.readFileSync(new URL('../../lib/sg/equip.mjs', import.meta.url), 'utf8');
+  const codes = new Set([...src.matchAll(/FeatureError\('([a-z_]+)'/g)].map((m) => m[1]));
+  const page = fs.readFileSync(new URL('../../public/areas/wardrobe.js', import.meta.url), 'utf8');
+  const block = page.slice(page.indexOf('const EQ_WHY'), page.indexOf('const eqWhy'));
+  assert.ok(codes.size > 10 && block.length > 100);
+  for (const c of codes) if (c !== 'bad_request') assert.ok(block.includes(`${c}:`), c);
+});

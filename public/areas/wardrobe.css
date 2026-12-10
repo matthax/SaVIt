@@ -60,3 +60,19 @@
 .ml-head { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
 .ml-card + .ml-card { margin: 0; }
 details > summary { cursor: pointer; }
+
+/* Wear by hash: a search, the looked-up garment's card, what is queued */
+.wd-eq-q { width: 100%; max-width: 480px; }
+.wd-eq-found { margin: 8px 0 10px; }
+.wd-eq-hits, .wd-eq-staged { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; max-width: 640px; }
+.wd-eq-hits li, .wd-eq-staged li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 8px; border-radius: 6px; background: rgba(255, 255, 255, .03); }
+.wd-eq-hits li > span { display: flex; flex-direction: column; min-width: 0; }
+.wd-eq-hits small { font-size: 11.5px; }
+.wd-eq-opts { padding-left: 0; margin-bottom: 10px; }
+.wd-eq-card { max-width: 640px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--haze2); box-shadow: inset 3px 0 0 var(--sodium); margin-bottom: 12px; }
+.wd-eq-card.bad { box-shadow: inset 3px 0 0 var(--flamingo); }
+.wd-eq-card > p:first-child { margin: 0 0 6px; }
+.wd-eq-card ul { margin: 0 0 10px; padding-left: 18px; display: grid; gap: 2px; }
+.wd-eq-card .row { gap: 8px; }
+.wd-eq-res { margin: 10px 0 0; }
+.wd-eq-res.bad { color: var(--flamingo); }

@@ -87,6 +87,46 @@
         text: (x) => `${chars[w]}: saved outfits added, ${x.length > 3 ? x.length : x.map((y) => y.label).join(', ')}` })}`, { exp: O.risk !== 'tested' });
   }
 
+  // ---- the Barber (barber.mjs, edits.barber.<who>.<kind>: an offer id): hair, colour, beard, brows and lashes
+  const B_LABEL = { style: 'Hairstyle', colour: 'Hair colour', beard: 'Beard', beardColour: 'Beard colour', brows: 'Brows', lashes: 'Lashes' };
+  const B_WHY = { barber_no_hair: 'no look of theirs holds a hairstyle Savit knows', barber_layout: 'their looks aren’t laid out the way Savit expects', items_layout: 'the inventory can’t be read' };
+  CTL.set('wdb', (el, ev) => {
+    if (ev.type !== 'change') return;
+    const w = D.who, kind = el.dataset.kind, key = `wd:barber:${w}:${kind}`, Bb = R.barber;
+    const o = Bb.offer[w][kind].find((x) => x.id === el.value), c = Bb.characters.find((x) => x.key === w);
+    if (!o) dequeue(key);
+    else {
+      enqueue(key, { area: 'wardrobe', exp: true, val: o.id, label: `${chars[w]}'s ${B_LABEL[kind].toLowerCase()}: ${c.current[kind]?.name || 'none'} to ${o.name}`,
+        edit: { merge: ['barber', w], value: { [kind]: o.id } } });
+    }
+    paintArea();
+  });
+  const dot = (sw) => (sw ? `<span class="wd-swatch" style="background:${sw[1] ? `linear-gradient(135deg, ${sw[0]} 55%, ${sw[1]} 55%)` : sw[0]}" aria-hidden="true"></span>` : '');
+  function barber(Bb) {
+    const w = D.who, c = Bb.characters.find((x) => x.key === w), offer = Bb.offer[w];
+    if (!c) return '';
+    if (c.problem) return K.panel('Barber', chars[w], K.note(`Can’t change ${chars[w]}’s hair in this save: ${esc(B_WHY[c.problem] || c.problem)}${c.detail ? ` (${esc(c.detail)})` : ''}.`));
+    const pick = (kind) => {
+      const key = `wd:barber:${w}:${kind}`, q = queued(key), cur = c.current[kind], list = offer[kind] || [];
+      const nowId = cur && (list.find((x) => x.id === cur.id || x.wears === cur.id)?.id || cur.id);
+      const opt = (x) => `<option value="${esc(x.id)}" ${q?.val === x.id ? 'selected' : ''}>${esc(x.name)}${x.id === nowId ? ' (now)' : ''}</option>`;
+      const shop = list.filter((x) => x.source === 'barber'), story = list.filter((x) => x.source === 'story');
+      const sw = Bb.swatches?.[q?.val || nowId];
+      return `<label class="k-sel${q ? ' queued' : ''}"><span class="k-l">${dot(sw)}${esc(B_LABEL[kind])}</span>
+        <select data-ctl="wdb" data-kind="${kind}"><option value="">${esc(cur ? `Keep ${cur.name || cur.id}` : 'Keep it as it is')}</option>
+          ${shop.length ? `<optgroup label="Sold by the barber">${shop.map(opt).join('')}</optgroup>` : ''}
+          ${story.length ? `<optgroup label="From the story">${story.map(opt).join('')}</optgroup>` : ''}</select></label>`;
+    };
+    const kinds = Object.keys(offer);
+    const both = w === 'lucia' && queued('wd:hair:lucia') && queued('wd:barber:lucia:style');
+    return K.panel('Barber', `${chars[w]}: ${plural(c.records, 'look', 'looks')} with hair`, `
+      <p class="faint">What the game’s barbers sell ${chars[w]}, and the looks the story gives ${w === 'lucia' ? 'her' : 'him'}. Every look with hair gets the pick; a barber item also becomes the one row the game keeps for it, as buying it in the game does.${w === 'jason' ? ` Beards: ${Bb.beardsOffered} of the ${Bb.beardsSold} the barber sells, the ones whose worn look a game save has shown.` : ''}</p>
+      ${both ? K.note('Story hairstyles has a style queued too. The Barber’s pick is applied after it and is the one she ends up wearing.', 'warn') : ''}
+      ${c.rowsProblem ? K.note(`The barber rows can’t be read (${esc(c.rowsProblem)}): barber items will be refused, story looks still work.`, 'warn') : ''}
+      <div class="k-row wd-barber">${kinds.map(pick).join('')}</div>
+      ${c.skipped?.length ? `<details><summary class="faint">${plural(c.skipped.length, 'look', 'looks')} left as they are</summary><ul class="faint">${c.skipped.map((s) => `<li>${esc(s.record || '?')}: ${esc(s.reason)}</li>`).join('')}</ul></details>` : ''}`, { exp: true });
+  }
+
   // ---- Lucia's story hairstyles (storyhair.mjs, edits.storyHair.lucia {style, colour}); Fix has its look repair
   const HAIR = 'wd:hair:lucia';
   function queueHair(style) {
@@ -171,10 +211,11 @@
     R = r;
     if (!D.catalog) loadCatalog();
     return `${switcher()}${clothing()}${K.part(r, 'outfits', 'Saved outfits', outfits)}
+      ${K.part(r, 'barber', 'Barber', barber)}
       <div class="cols wd-cols">${K.part(r, 'storyHair', 'Story hairstyles', storyHair)}${K.part(r, 'nails', 'Nails', nailsPanel)}</div>
       ${K.part(r, 'wardrobe', 'Take things out', removing)}
-      <p class="faint">Coming as the rest of Save Garage's wardrobe is ported: the outfit editor, barber and tattoos.</p>`;
+      <p class="faint">Coming as the rest of Save Garage's wardrobe is ported: the outfit editor and tattoos.</p>`;
   }
 
-  edArea({ id: 'wardrobe', name: 'Wardrobe', parts: ['items', 'outfits', 'wardrobe', 'storyHair', 'nails'], render });
+  edArea({ id: 'wardrobe', name: 'Wardrobe', parts: ['items', 'outfits', 'wardrobe', 'barber', 'storyHair', 'nails'], render });
 })();

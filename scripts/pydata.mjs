@@ -159,6 +159,7 @@ function parser(toks, env) {
         next(); const name = next().v;
         if (v && v.$module) { const full = `${v.$module}.${name}`; if (CALLS[name] && /joaat$/.test(name)) v = { $fn: name }; else throw new Unsupported(`name ${full}`); }
         else if (v instanceof Map && name === 'get') v = { $method: 'get', of: v };
+        else if (typeof v === 'string' && name === 'split') v = { $method: 'split', of: v };   // a literal's words: still data
         else throw new Unsupported(`attribute .${name}`);
       } else return v;
     }
@@ -297,6 +298,7 @@ function call(f, args, kwargs) {
     if (!fn) throw new Unsupported(`call ${f.$fn}`);
     return fn(args, kwargs);
   }
+  if (f && f.$method === 'split') { if (args.length) throw new Unsupported('split with a separator'); return f.of.split(/[ \t\r\n]+/).filter(Boolean); }
   if (f && f.$method === 'get') { for (const [k, v] of f.of) if (keyOf(k) === keyOf(args[0])) return v; return args[1] ?? null; }
   throw new Unsupported('call');
 }

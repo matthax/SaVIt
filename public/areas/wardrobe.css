@@ -15,3 +15,8 @@
 .wd-nails { display: grid; gap: 12px; }
 .wd-nails .k-sel select { width: 100%; max-width: 460px; }
 .wd-nails > p { margin: 0; }
+
+/* the Barber */
+.wd-barber { grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.wd-barber select { width: 100%; }
+.wd-swatch { display: inline-block; width: 12px; height: 12px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25); vertical-align: -1px; }

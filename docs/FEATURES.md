@@ -45,7 +45,11 @@ Not ported from Save Garage, on purpose:
 - **3D views** of outfits and cars. Save Garage loads models exported from the game from its own website; Savit
   fetches nothing from anyone else's server. Merge Cars is here without them: Savit lists every car's parts by slot.
 - **The online parts of PS5 and Xbox support:** GarlicSaves, PS5 pairing and Data Transfer, the Xbox cloud and the
-  firewall helper. The file side of it is here (below).
+  firewall helper, and the encrypted PS5 save images (`sdimg_…`), which only those services decrypt. The file side of
+  it is here (below).
+- **Languages.** Save Garage's page comes in 12 languages; Savit's is in English only for now. Its text is its own, so
+  Save Garage's translations don't carry over.
+- **Updates from inside the app.** Savit doesn't check for new versions; new releases are on GitHub.
 
 ## Saves from other platforms (experimental)
 

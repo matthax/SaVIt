@@ -5,20 +5,44 @@
 'use strict';
 
 const ED = { area: 'money', cache: {}, loading: new Set(), open: {} };
-S.pends = {};                                         // slot -> Map(key -> {label, exp, area, put(edits), val})
-const pend = (slot = S.sel?.slot) => (S.pends[slot] ||= new Map());
-const queued = (key) => pend().get(key);
-// a queue remembers the version of the save it was made against, to flag a save the game wrote since
-function enqueue(key, entry) {
-  S.pendSha ||= {}; if (!pend().size) S.pendSha[S.sel.slot] = slotOf(S.sel.slot)?.sha;
-  pend().set(key, entry); paintBar(); paintAreaCounts();
+// The queue: per slot, key -> {area, label, exp, val, kind, edit}. edit is data (ops below), so a queue survives a
+// reload or a restart of the app: it is kept in localStorage with the version of the save it was made against, and a
+// queue made against an older version is flagged ("The game saved since") rather than dropped.
+S.pends = {}; S.pendSha = {};
+const QKEY = (slot) => `savit.queue.${slot}`;
+function pend(slot = S.sel?.slot) {
+  if (!S.pends[slot]) {
+    S.pends[slot] = new Map();
+    try { const j = JSON.parse(localStorage.getItem(QKEY(slot)) || 'null'); if (j?.entries?.length) { S.pends[slot] = new Map(j.entries); S.pendSha[slot] = j.sha; } } catch { /* a queue from an older Savit */ }
+  }
+  return S.pends[slot];
 }
-function dequeue(key) { pend().delete(key); paintBar(); paintAreaCounts(); }
-// helpers that fill the edits object in Save Garage's shape
-const pushTo = (e, k, v) => (e[k] ||= []).push(v);
-const setIn = (e, path, v) => { let o = e; for (const k of path.slice(0, -1)) o = (o[k] ||= {}); o[path.at(-1)] = v; };
-function buildEdits(slot = S.sel.slot) { const e = {}; for (const x of pend(slot).values()) x.put(e); return e; }
+function keepQueue(slot = S.sel.slot) {
+  const m = pend(slot);
+  try { if (m.size) localStorage.setItem(QKEY(slot), JSON.stringify({ sha: S.pendSha[slot], entries: [...m] })); else localStorage.removeItem(QKEY(slot)); } catch { /* storage full or off */ }
+}
+const queued = (key) => pend().get(key);
+function enqueue(key, entry) {
+  if (!pend().size) S.pendSha[S.sel.slot] = slotOf(S.sel.slot)?.sha;
+  pend().set(key, entry); keepQueue(); paintBar(); paintAreaCounts();
+}
+function dequeue(key) { pend().delete(key); keepQueue(); paintBar(); paintAreaCounts(); }
+function clearQueue(slot = S.sel.slot) { pend(slot).clear(); delete S.pendSha[slot]; keepQueue(slot); }
+// An edit is one op or a list: {push: path, value} appends to the array at path, {set: path, value} sets it, and
+// {merge: path, value} copies value's keys into the object at path. Paths are lists of keys into the edits object,
+// which takes Save Garage's shape (lib/sg/apply.mjs).
+function applyOps(e, ops) {
+  for (const op of [].concat(ops || [])) {
+    const path = op.push || op.set || op.merge; let o = e;
+    for (const k of path.slice(0, -1)) o = (o[k] ||= {});
+    const last = path.at(-1);
+    if (op.push) (o[last] ||= []).push(op.value); else if (op.set) o[last] = op.value; else o[last] = { ...(o[last] || {}), ...op.value };
+  }
+  return e;
+}
+function buildEdits(slot = S.sel.slot) { const e = {}; for (const x of pend(slot).values()) applyOps(e, x.edit); return e; }
 
+// The areas, in the order the tab shows them. public/areas/*.js replace an area's parts and render with edArea().
 const AREAS = [
   { id: 'money', name: 'Money', parts: ['money'], render: areaMoney },
   { id: 'character', name: 'Character', parts: ['player', 'levels', 'growth'], render: areaCharacter },
@@ -30,6 +54,7 @@ const AREAS = [
   { id: 'stats', name: 'Stats', parts: ['stats'], render: areaStats },
 ];
 const areaOf = (id) => AREAS.find((a) => a.id === id) || AREAS[0];
+function edArea(def) { const i = AREAS.findIndex((a) => a.id === def.id); if (i >= 0) AREAS[i] = { ...AREAS[i], ...def }; else AREAS.push(def); }
 
 // ---- reads, cached per save version (the slot list carries each slot's sha) ----
 function reads(slot = S.sel.slot) {
@@ -125,7 +150,7 @@ function onMoney(el) {
   if (el.value === '' || !Number.isFinite(v) || v === it.value) return dequeue(key), paintArea();
   if (v < 0 || v > it.max) { toast(`${it.name} goes from $0 to ${money(it.max)} here`, { err: true }); el.value = queued(key)?.val ?? it.value; return; }
   enqueue(key, { area: 'money', label: `${it.name}: ${money(it.value)} to ${money(v)}`, exp: it.exp, val: v,
-    put: (e) => pushTo(e, 'money', { kind: it.kind, character: it.character || undefined, to: v }) });
+    edit: { push: ['money'], value: { kind: it.kind, character: it.character || undefined, to: v } } });
   paintArea();
 }
 
@@ -167,17 +192,17 @@ function onChar(el) {
     const v = Number(el.value);
     if (what === 'profile') {
       if (v === c.profile) return dequeue(key), paintArea();
-      enqueue(key, { area: 'character', label: `${c.name}'s criminal profile: ${c.profile ?? '—'} to ${v}`, val: v, put: (e) => pushTo(e, 'savit', { type: 'profile', character: k, score: v }) });
+      enqueue(key, { area: 'character', label: `${c.name}'s criminal profile: ${c.profile ?? '—'} to ${v}`, val: v, edit: { push: ['savit'], value: { type: 'profile', character: k, score: v } } });
     } else {
       if (v === c.profileLevel) return dequeue(key), paintArea();
-      enqueue(key, { area: 'character', label: `${c.name}'s breaking points: ${c.profileLevel} to ${v}`, val: v, put: (e) => pushTo(e, 'savit', { type: 'profileLevel', character: k, level: v }) });
+      enqueue(key, { area: 'character', label: `${c.name}'s breaking points: ${c.profileLevel} to ${v}`, val: v, edit: { push: ['savit'], value: { type: 'profileLevel', character: k, level: v } } });
     }
     return paintArea();
   }
   if (el.dataset.meter) {
     const k = el.dataset.meter, c = ch[k], key = `char:${k}:meter`;
     if (!el.checked) return dequeue(key);
-    return enqueue(key, { area: 'character', label: `${c.name}'s special meter: ${c.meter} to ${L.meter}`, val: L.meter, put: (e) => pushTo(e, 'savit', { type: 'meter', character: k, value: L.meter }) });
+    return enqueue(key, { area: 'character', label: `${c.name}'s special meter: ${c.meter} to ${L.meter}`, val: L.meter, edit: { push: ['savit'], value: { type: 'meter', character: k, value: L.meter } } });
   }
   if (el.dataset.skill2) {
     const [k, slot] = el.dataset.skill2.split(':'); el.nextElementSibling.textContent = el.value;
@@ -187,13 +212,13 @@ function onChar(el) {
     const rel = d.summary.relationship, key = 'char:relationship';
     if (el.dataset.relforce) {
       if (!el.checked) return dequeue(key), paintArea();
-      enqueue(key, { area: 'character', kind: 'force', exp: true, label: `Relationship override: ${rel.value} to ${rel.cap}, level ${rel.level} to ${L.relForceLevel || 4}${rel.locked ? ', unlocked' : ''}`, put: (e) => pushTo(e, 'savit', { type: 'relationshipForce' }) });
+      enqueue(key, { area: 'character', kind: 'force', exp: true, label: `Relationship override: ${rel.value} to ${rel.cap}, level ${rel.level} to ${L.relForceLevel || 4}${rel.locked ? ', unlocked' : ''}`, edit: { push: ['savit'], value: { type: 'relationshipForce' } } });
       return paintArea();
     }
     const v = Math.round(Number(el.value));
     if (!Number.isFinite(v) || v === rel.value) return dequeue(key);
     if (v < rel.lowerCap || v > rel.cap) { toast(`The relationship goes from ${rel.lowerCap} to ${rel.cap} at this point`, { err: true }); el.value = rel.value; return; }
-    enqueue(key, { area: 'character', kind: 'set', val: v, label: `Relationship: ${rel.value} to ${v}`, put: (e) => pushTo(e, 'savit', { type: 'relationship', value: v }) });
+    enqueue(key, { area: 'character', kind: 'set', val: v, label: `Relationship: ${rel.value} to ${v}`, edit: { push: ['savit'], value: { type: 'relationship', value: v } } });
     paintArea();
   }
 }
@@ -203,7 +228,7 @@ function setSkills(k, want) {
   if (!up.length) return dequeue(key);
   const val = Object.fromEntries(up.map((s) => [s.slot, want[s.slot]]));
   enqueue(key, { area: 'character', val, label: up.length > 3 ? `${c.name}'s skills: ${up.length} raised` : `${c.name}'s ${up.map((s) => `skill ${s.slot} ${s.value} to ${val[s.slot]}`).join(', ')}`,
-    put: (e) => up.forEach((s) => pushTo(e, 'savit', { type: 'skill', character: k, slot: s.slot, value: val[s.slot] })) });
+    edit: up.map((s) => ({ push: ['savit'], value: { type: 'skill', character: k, slot: s.slot, value: val[s.slot] } })) });
 }
 
 // ---- Completion ----
@@ -212,22 +237,13 @@ function areaCompletion(r) {
 }
 function gymsPanel(g) {
   if (bad(g)) return partNote('Gyms', g);
-  const q = queued('completion:gyms'), picked = new Set(q?.val || []);
-  const rows = g.gyms.map((x) => `<label class="pick-row${x.owned ? ' done' : ''}"><input type="checkbox" data-gym="${esc(x.id)}" ${x.owned ? 'checked disabled' : picked.has(x.id) ? 'checked' : ''}>
-      <span><b>${esc(x.label)}</b><small>${esc(x.area)}${x.owned ? ', a member' : ''}</small></span>${x.grade !== 'confirmed' ? `<span class="faint" title="Save Garage's evidence for this gym's item: ${esc(x.grade)}">${esc(x.grade)}</span>` : ''}</label>`).join('');
-  return `<section class="panel"><h3>Gym memberships<small>${g.owned} of ${g.possible}${g.counter ? `, ${esc(g.counter.label || 'counter')} ${g.counter.value} of ${g.counter.of}` : ''}</small></h3>
-    <div class="pick-grid">${rows}</div>
-    <div class="row" style="margin-top:10px"><button class="small" data-gyms-all="1" ${g.owned >= g.possible ? 'disabled' : ''}>Pick every gym</button>${g.risk ? `<span class="faint">${esc(g.risk)}</span>` : ''}</div>
-    ${(g.notes || []).map((n) => `<p class="faint">${esc(n)}</p>`).join('')}</section>`;
-}
-function onGym(all) {
-  const r = reads(), g = r.gyms, key = 'completion:gyms';
-  const ids = all ? g.gyms.filter((x) => !x.owned).map((x) => x.id) : [...document.querySelectorAll('[data-gym]:checked:not(:disabled)')].map((x) => x.dataset.gym);
-  if (!ids.length) return dequeue(key), paintArea();
-  const names = ids.map((id) => g.gyms.find((x) => x.id === id));
-  enqueue(key, { area: 'completion', val: ids, exp: names.some((x) => x.grade !== 'confirmed'), label: `Gym memberships: ${names.length > 3 ? `${names.length} gyms` : names.map((x) => x.label).join(', ')}`,
-    put: (e) => setIn(e, ['completion', 'gyms'], { gyms: ids }) });
-  paintArea();
+  const items = g.gyms.map((x) => ({ id: x.id, label: x.label, sub: `${x.area}${x.owned ? ', a member' : ''}`, done: x.owned,
+    exp: x.grade !== 'confirmed' && `Save Garage's evidence for this gym's membership item: ${x.grade}` }));
+  const n = (v) => (Array.isArray(v) ? v.length : v);
+  return K.panel('Gym memberships', `${n(g.owned)} of ${n(g.possible)} owned${g.counter ? `, the game's count says ${g.counter.value}` : ''}`,
+    K.pick({ key: 'completion:gyms', area: 'completion', items, all: 'Pick every gym', put: (ids) => ({ set: ['completion', 'gyms'], value: { gyms: ids } }),
+      text: (c) => `Gym memberships: ${c.length > 3 ? `${c.length} gyms` : c.map((x) => x.label).join(', ')}` })
+    + (g.risk ? `<p class="faint">Save Garage rates the risk of this edit ${esc(g.risk)}.</p>` : '') + (g.notes || []).map((n) => `<p class="faint">${esc(n)}</p>`).join(''));
 }
 
 // ---- areas still to be laid out: what the save holds, read-only ----
@@ -261,7 +277,7 @@ async function edApply() {
       ${newest !== slot ? `<div class="note-box warn">Continue in the game loads ${esc(label(newest))}, not this slot: load this one from the Load menu.</div>` : ''}`, 'Apply');
     if (!ok) return;
     const r = await api('POST', '/api/sg/apply', { slot, edits, sha: sl.sha });
-    pend(slot).clear(); delete S.pendSha?.[slot];
+    clearQueue(slot);
     toast(r.unchanged ? 'No change needed' : `Applied as v${r.version}. Checkpoint #${r.before} has the save from before.`, {
       undo: r.before ? () => run('Undo', async () => { await api('POST', '/api/restore', { id: r.before, target: slot, makeNewest: false }); toast('Put back as it was'); await loadSlots(); await loadDetail(); render(); }) : null });
     await loadSlots(); await loadDetail(); render();
@@ -274,16 +290,14 @@ document.addEventListener('click', (e) => {
   const d = t.dataset;
   if (d.area) { ED.area = d.area; paintArea(); return; }
   if (d.unq) { dequeue(d.unq); paintArea(); return; }
-  if (t.id === 'edClear') { pend().clear(); paintBar(); paintAreaCounts(); paintArea(); return; }
+  if (t.id === 'edClear') { clearQueue(); paintBar(); paintAreaCounts(); paintArea(); return; }
   if (t.id === 'edApply') return edApply();
   if (d.moneyMax) { const el = t.parentElement.querySelector('[data-money]'); el.value = JSON.parse(el.dataset.money).max; onMoney(el); return; }
   if (d.skillsMax) { const k = d.skillsMax, top = S.detail.summary.limits?.skill ?? 99; setSkills(k, Object.fromEntries(S.detail.summary.characters[k].skills.map((s) => [s.slot, top]))); paintArea(); return; }
-  if (d.gymsAll) return onGym(true);
 });
 document.addEventListener('change', (e) => {
   const el = e.target; if (!el.closest?.('.ed')) return;
   if (el.dataset.money) return onMoney(el);
-  if (el.dataset.gym) return onGym(false);
   if (el.dataset.char || el.dataset.meter || el.dataset.skill2 || el.dataset.rel || el.dataset.relforce) return onChar(el);
 });
 document.addEventListener('input', (e) => { const el = e.target; if (el.dataset?.skill2 && el.nextElementSibling) el.nextElementSibling.textContent = el.value; });
@@ -302,3 +316,97 @@ function viewCredits() {
       <p>The vault, background capture, exact restores and the PC save format are Savit's own, built on Node.js alone.</p>
       <p>Grand Theft Auto VI is a trademark of Take-Two Interactive. Savit is a fan-made tool, not made, approved or endorsed by Rockstar Games or Take-Two Interactive.</p></div></div>`;
 }
+
+/* ---- the control kit: what every area builds its controls from ----
+   Each control takes a queue key (unique in the slot's queue), the area id, what the save holds now, and put(v), which
+   returns the edit as ops (applyOps above), e.g. put: (v) => ({ set: ['world', 'health'], value: v }). A control whose value goes back to what the save
+   holds takes itself out of the queue. Controls render as HTML strings; their handlers live in CTL by key. */
+const CTL = new Map(), PICKS = new Map();
+const K = {
+  q: (key) => queued(key),
+  // a number, with a Max button when max is given
+  num({ key, area, label, value, min = 0, max, step = 1, exp, put, text, fmt = (v) => Number(v).toLocaleString(), hint = '', maxLabel = 'Max', disabled }) {
+    const q = queued(key), cur = q ? q.val : value;
+    CTL.set(key, (el, ev) => {
+      if (ev.type === 'click' && el.tagName !== 'BUTTON') return;
+      if (ev.type === 'click') { el = el.parentElement.querySelector('input'); el.value = max; } else if (ev.type !== 'change') return;
+      const v = Number(el.value);
+      if (el.value === '' || v === value) { dequeue(key); return paintArea(); }
+      if (!Number.isFinite(v) || v < min || (max !== undefined && v > max) || (Number.isInteger(step) && !Number.isInteger(v))) {
+        toast(`${label}: ${fmt(min)} to ${max === undefined ? 'more' : fmt(max)}`, { err: true }); el.value = cur; return;
+      }
+      enqueue(key, { area, exp, val: v, label: text ? text(value, v) : `${label}: ${fmt(value)} to ${fmt(v)}`, edit: put(v) });
+      paintArea();
+    });
+    return `<div class="k-num${q ? ' queued' : ''}"><span class="k-l">${esc(label)}${exp ? ` ${expPill()}` : ''}</span><span class="row">
+      <input type="number" data-ctl="${esc(key)}" aria-label="${esc(label)}" min="${min}" ${max !== undefined ? `max="${max}"` : ''} step="${step}" value="${cur ?? ''}" ${disabled ? 'disabled' : ''}>
+      ${max !== undefined ? `<button type="button" class="small" data-ctl="${esc(key)}" ${disabled ? 'disabled' : ''}>${esc(maxLabel)}</button>` : ''}</span>${hint ? `<small class="faint">${hint}</small>` : ''}</div>`;
+  },
+  // a switch for a one-way change (unlock, add, fill): queued while it's on. done: the save has it already
+  check({ key, area, label, exp, put, text, done = false, disabled = false, hint = '' }) {
+    const q = queued(key);
+    CTL.set(key, (el, ev) => {
+      if (ev.type !== 'change') return;
+      if (!el.checked) return dequeue(key);
+      enqueue(key, { area, exp, val: true, label: text || label, edit: put(true) });
+    });
+    return `<label class="check k-check${done ? ' done' : ''}"><input type="checkbox" data-ctl="${esc(key)}" ${done || q ? 'checked' : ''} ${done || disabled ? 'disabled' : ''}><span>${esc(label)}${exp ? ` ${expPill()}` : ''}${hint ? `<small class="faint">${hint}</small>` : ''}</span></label>`;
+  },
+  // one of a few values
+  select({ key, area, label, value, options, exp, put, text, hint = '' }) {
+    const q = queued(key), cur = q ? q.val : value, name = (v) => options.find(([x]) => String(x) === String(v))?.[1] ?? String(v);
+    CTL.set(key, (el, ev) => {
+      if (ev.type !== 'change') return;
+      const raw = el.value, v = options.find(([x]) => String(x) === raw)?.[0];
+      if (v === undefined || String(v) === String(value)) { dequeue(key); return paintArea(); }
+      enqueue(key, { area, exp, val: v, label: text ? text(value, v) : `${label}: ${name(value)} to ${name(v)}`, edit: put(v) });
+      paintArea();
+    });
+    return `<label class="k-sel${q ? ' queued' : ''}"><span class="k-l">${esc(label)}${exp ? ` ${expPill()}` : ''}</span><select data-ctl="${esc(key)}">${options.map(([v, t]) => `<option value="${esc(String(v))}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>${hint ? `<small class="faint">${hint}</small>` : ''}</label>`;
+  },
+  // a list to pick from: items [{id, label, sub, done, exp, note, group}]. put(ids) returns the ops. Searchable when long; only
+  // the first `limit` matches are drawn, so catalogs of thousands stay quick.
+  pick({ key, area, items, put, text, all = 'Pick all', limit = 300, cols = 240, search = items.length > 16, empty = 'Nothing here.' }) {
+    PICKS.set(key, { key, area, items, put, text, limit, cols });
+    CTL.set(key, (el, ev) => {
+      const d = PICKS.get(key), q = queued(key), ids = new Set(q?.val || []);
+      if (ev.type === 'input' && el.type === 'search') { ED.search[key] = el.value; return paintPick(key); }
+      if (ev.type === 'click' && el.dataset.pickAll) { for (const x of visible(d)) if (!x.done) ids.add(x.id); }
+      else if (ev.type === 'click' && el.dataset.pickNone) ids.clear();
+      else if (ev.type === 'change' && el.dataset.id !== undefined) { if (el.checked) ids.add(el.dataset.id); else ids.delete(el.dataset.id); }
+      else return;
+      setPick(d, [...ids]);
+    });
+    const avail = items.filter((x) => !x.done).length;
+    return `<div class="k-pick" id="pk-${esc(key)}">${search || avail ? `<div class="row k-pick-bar">${search ? `<input type="search" data-ctl="${esc(key)}" placeholder="Search ${items.length.toLocaleString()}" value="${esc(ED.search[key] || '')}">` : ''}
+        ${avail ? `<button type="button" class="small" data-ctl="${esc(key)}" data-pick-all="1">${esc(all)}</button><button type="button" class="small quiet" data-ctl="${esc(key)}" data-pick-none="1">None</button>` : ''}<span class="faint k-pick-n"></span></div>` : ''}
+      <div class="pick-grid" style="--cols:${cols}px">${items.length ? pickRows(key) : `<p class="muted">${esc(empty)}</p>`}</div></div>`;
+  },
+  panel: (title, small, body, { exp = false, id = '' } = {}) => `<section class="panel"${id ? ` id="${esc(id)}"` : ''}><h3><span>${esc(title)}${exp ? ` ${expPill()}` : ''}</span>${small ? `<small>${small}</small>` : ''}</h3>${body}</section>`,
+  figs: (list) => `<div class="figs">${list.filter(Boolean).map(([l, v, cls = '', sub = '']) => `<div class="fig ${cls}"><span>${esc(l)}</span><b>${v}</b>${sub ? `<i>${sub}</i>` : ''}</div>`).join('')}</div>`,
+  note: (html, kind = '') => `<div class="note-box ${kind}">${html}</div>`,
+  // a part of the read: its panel, or why it can't be shown
+  part: (r, name, title, fn) => (bad(r[name]) ? partNote(title, r[name]) : fn(r[name])),
+};
+ED.search = {};
+const visible = (d) => { const s = (ED.search[d.key] || '').trim().toLowerCase(); return s ? d.items.filter((x) => `${x.label} ${x.sub || ''} ${x.group || ''} ${x.id}`.toLowerCase().includes(s)) : d.items; };
+function pickRows(key) {
+  const d = PICKS.get(key), ids = new Set(queued(key)?.val || []), vis = visible(d), shown = vis.slice(0, d.limit);
+  let g = null;
+  const rows = shown.map((x) => {
+    const head = x.group !== undefined && x.group !== g ? `<h4 class="pick-group">${esc((g = x.group))}</h4>` : '';
+    return `${head}<label class="pick-row${x.done ? ' done' : ''}"><input type="checkbox" data-ctl="${esc(key)}" data-id="${esc(x.id)}" ${x.done || ids.has(x.id) ? 'checked' : ''} ${x.done ? 'disabled' : ''}>
+      <span><b>${esc(x.label)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>${x.exp ? expPill(typeof x.exp === 'string' ? x.exp : undefined) : ''}${x.note ? `<span class="faint">${esc(x.note)}</span>` : ''}</label>`;
+  }).join('');
+  return rows + (vis.length > shown.length ? `<p class="faint pick-more">${(vis.length - shown.length).toLocaleString()} more: search to narrow the list.</p>` : '') + (!vis.length ? '<p class="muted">Nothing matches.</p>' : '');
+}
+function paintPick(key) { const box = document.querySelector(`#pk-${CSS.escape(key)} .pick-grid`); if (box) box.innerHTML = pickRows(key); }
+function setPick(d, ids) {
+  if (!ids.length) { dequeue(d.key); paintPick(d.key); return; }
+  const chosen = ids.map((id) => d.items.find((x) => x.id === id)).filter(Boolean);
+  enqueue(d.key, { area: d.area, val: ids, exp: chosen.some((x) => x.exp), edit: d.put(ids),
+    label: d.text ? d.text(chosen) : chosen.length > 3 ? `${chosen.length} picked` : chosen.map((x) => x.label).join(', ') });
+  paintPick(d.key);
+}
+const ctlEvent = (ev) => { const el = ev.target.closest?.('[data-ctl]'); if (!el || !el.closest('.ed')) return; const h = CTL.get(el.dataset.ctl); if (h) h(el, ev); };
+for (const t of ['click', 'change', 'input']) document.addEventListener(t, ctlEvent);

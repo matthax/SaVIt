@@ -15,6 +15,10 @@ CoreyLyu76 (the money editor), GarlicTransfer by earthonion, GTA-VI-61-CheatCode
 mapping, in `data/sg/cheatdata.json`), ViceHex by spk-c, and gta6-ps5-to-victory by Noamb15 (MIT). The parts of those
 that Savit carries came through Save Garage's engine; see its NOTICE (included in Savit's [NOTICE](NOTICE)).
 
+Merge Cars is a feature by [expcodes](https://github.com/expcodes) ([save-garage: My Mods edition](https://github.com/expcodes/save-garage)),
+ported into Save Garage and from there into Savit: the part-swap code and its slot data (`lib/sg/mm_gmods154.mjs`).
+Savit's Merge Cars panel lists the parts by slot in place of Save Garage's 3D Workbench.
+
 ## Savit
 
 - The vault, background capture, exact restores (an LZ4 encoder that reproduces the game's output), the PC save

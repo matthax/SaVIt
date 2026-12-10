@@ -81,7 +81,7 @@ so before you apply.
 | Character | Criminal profile and breaking points, skills, the special meter, the relationship and its override, levels and growth |
 | Weapons and ammo | Add weapons, fill ammo and consumables, attachments and tints, weapon gear |
 | Wardrobe | Add clothes from the game's catalog, saved outfits, the Outfit editor (piece by piece, with share codes and your own photo of each outfit), wearing an item by hash, story hairstyles, the barber, tattoos and nails, and taking things back out |
-| Garage | Add, replace, move and remove vehicles, mods and parts from other cars, plates, colours and liveries, police lights, share codes for a car, properties and the tracker |
+| Garage | Add, replace, move and remove vehicles, mods and parts from other cars, Merge Cars (any car’s parts, from expcodes’ My Mods), plates, colours and liveries, police lights, share codes for a car, properties and the tracker |
 | Completion | The 100% checklist: collectibles, activities, challenges and cheats, gyms, hobbies, robberies, side missions, gangs and more, with the 100% figure worked out the way the game does |
 | World | Time, health and armour, the map, where you load in, radio stations and phone contacts |
 | Stats | Every stat in the save, with names |
@@ -92,8 +92,7 @@ the same engine on PC saves and checks every edit by reading the save back.
 Not ported from Save Garage, on purpose:
 
 - **3D views** of outfits and cars. Save Garage loads models exported from the game from its own website; Savit
-  fetches nothing from anyone else's server.
-- **Merge Cars**, Save Garage's add-on for parts across models from its 3D manifests, which Savit can't check.
+  fetches nothing from anyone else's server. Merge Cars is here without them: Savit lists every car's parts by slot.
 - **PS5 and Xbox plumbing:** console pairing, decryption, cloud sync and the firewall helper. Savit is for PC saves.
 
 ### Explore and compare

@@ -4,7 +4,7 @@
    Save Garage, and some of it only runs with its "experimental" switch, which here is the switch at the top. */
 'use strict';
 (() => {
-  const G = { cls: null, open: new Set(), find: {}, ps: {}, psFrom: {} };
+  const G = { cls: null, open: new Set(), find: {}, ps: {}, psFrom: {}, mc: {}, mcFrom: {} };
   const WHY = { not_parked: 'only for a car parked in a garage', layout: "its rows aren't laid out as the game writes them", impounded: 'impounded',
     parking: "in a safehouse's parking: needs experimental edits", no_record: 'it has no record', share_not_parked: 'only for a parked car' };
   const why = (w) => WHY[w] || String(w || '').replace(/_/g, ' ');
@@ -184,13 +184,91 @@
       <label class="gr-sel"><span class="faint">Take parts from</span><select data-ctl="gr-ps" data-from data-car="${esc(id)}" ${dis}><option value="">Pick a car</option>${cat.donors.map((x) => `<option value="${x.model}" ${x.model === from ? 'selected' : ''}>${esc(x.label)} (${x.fits} of ${plural(x.parts, 'part', 'parts')} fit)</option>`).join('')}</select></label>
       ${parts}</div>`;
   }
-  // a car's folds (the mod shop) stay open across repaints
+  // a car's folds (the mod shop, Merge Cars) stay open across repaints
   CTL.set('gr-fold', (el, ev) => {
     if (ev.type !== 'toggle') return;
     const f = el.dataset.fold, was = G.open.has(f);
     if (el.open) G.open.add(f); else G.open.delete(f);
-    if (el.open && !was && f.startsWith('mods:')) paintArea();     // the mod shop's parts from other cars load when it opens
+    if (el.open && !was && /^(mods|mm):/.test(f)) paintArea();    // what they list loads when they open
   });
+
+  // ---- Merge Cars (garage.mmSwaps): Save Garage's My Mods, a feature by expcodes; experimental, largely untested on a
+  // console. Parts of any car put on this one, or its own parts taken off. Save Garage picks them in its 3D viewer;
+  // here they're listed by slot, from the slot data the swap uses. One queued edit per car:
+  // {put: {part: {name, slot, label, from, fit}}, drop: {part: {name, label}}}.
+  const mcCat = (v, donor) => {
+    const k = donor ? `${v.model}|${donor}` : `${carId(v)}|${v.mods.words.join('')}`;
+    if (G.mc[k] === undefined) {
+      G.mc[k] = null;
+      const q = donor ? `&donor=${donor}` : `&words=${v.mods.words.join(',')}`;
+      api('GET', `/api/sg/mergecars?model=${v.model}${q}`).then((r) => { G.mc[k] = r; }, (e) => { G.mc[k] = { error: e.message }; }).finally(paintArea);
+    }
+    return G.mc[k];
+  };
+  function putMerge(v, m) {
+    // a part put on takes the place of what the car has in that slot (as Save Garage's pmWords does)
+    const k = `gr:mm:${carId(v)}`, put = Object.keys(m.put);
+    const drop = [...new Set([...Object.keys(m.drop), ...Object.values(m.put).flatMap((x) => (x.replaces || []).map((r) => r.part))])].filter((w) => !put.includes(w));
+    if (!put.length && !drop.length) return dequeue(k);
+    const what = [put.length ? `${plural(put.length, 'part', 'parts')} put on` : '', drop.length ? `${plural(drop.length, 'part', 'parts')} taken off` : ''].filter(Boolean).join(', ');
+    enqueue(k, { area: 'garage', exp: true, val: m, label: `${v.label}: Merge Cars, ${what}`, edit: { push: ['garage', 'mmSwaps'], value: { key: v.key, put, drop } } });
+  }
+  CTL.set('gr-mm', (el, ev) => {
+    if (ev.type !== 'change') return;
+    const d = el.dataset, v = R.garage.vehicles.find((x) => carId(x) === d.car), id = carId(v);
+    if (d.from !== undefined) { G.mcFrom[id] = el.value; return paintArea(); }
+    const q = queued(`gr:mm:${id}`)?.val, m = { put: { ...(q?.put || {}) }, drop: { ...(q?.drop || {}) } };
+    if (d.drop) {
+      const p = (mcCat(v)?.onCar || []).find((x) => x.part === d.drop);
+      if (el.checked) m.drop[d.drop] = { name: p?.name || `Part ${d.drop}`, label: p?.label || '' }; else delete m.drop[d.drop];
+    } else if (d.put) {
+      const from = G.mcFrom[id], dc = mcCat(v, from), p = (dc?.parts || []).find((x) => x.part === d.put);
+      if (el.checked && p) {
+        for (const [w, x] of Object.entries(m.put)) if (x.slot === p.slot) delete m.put[w];   // one part a slot: the game keeps one
+        const replaces = (mcCat(v)?.onCar || []).filter((x) => x.slot === p.slot && x.part !== p.part).map((x) => ({ part: x.part, name: x.name || `Part ${x.part}` }));
+        m.put[p.part] = { name: p.name || `Part ${p.part}`, slot: p.slot, label: p.label, fit: p.fit, replaces, from: mcCat(v)?.donors.find((x) => x.model === from)?.label || from };
+      } else delete m.put[d.put];
+    }
+    putMerge(v, m);
+    paintArea();
+  });
+  function mergeCars(v) {
+    const id = carId(v), fold = `mm:${id}`, m = queued(`gr:mm:${id}`)?.val || { put: {}, drop: {} };
+    const n = Object.keys(m.put).length + Object.keys(m.drop).length;
+    const head = `<summary>Merge Cars: parts of any car${n ? `, ${n} changing` : ''} ${expPill('Save Garage’s My Mods, by expcodes: largely untested on a console')}</summary>`;
+    if (!G.open.has(fold)) return `<details class="gr-fold" data-ctl="gr-fold" data-fold="${esc(fold)}">${head}</details>`;
+    const cat = mcCat(v);
+    let body;
+    if (!cat) body = '<p class="faint">Loading every car’s parts…</p>';
+    else if (cat.error) body = `<p class="muted">${esc(cat.error)}</p>`;
+    else {
+      const own = cat.onCar.filter((x) => x.slot), mine = new Map(own.map((x) => [x.slot, x]));   // what each slot holds now
+      const row = (attr, on, title, sub) => `<label class="pick-row"><input type="checkbox" data-ctl="gr-mm" data-car="${esc(id)}" ${attr} ${on ? 'checked' : ''}><span><b>${esc(title)}</b><small>${esc(sub)}</small></span></label>`;
+      const sections = (list, rowOf) => {
+        const by = new Map();
+        for (const x of list) { if (!by.has(x.label)) by.set(x.label, []); by.get(x.label).push(x); }
+        return [...by].map(([lab, xs]) => `<div class="pick-sec${xs.length > 4 ? ' wide' : ''}"><h4 class="pick-group">${esc(lab)}</h4><div class="pick-sec-rows">${xs.map(rowOf).join('')}</div></div>`).join('');
+      };
+      const onCar = own.length ? `<h5>On this car <span class="faint">tick to take a part off</span></h5><div class="pick-grid" style="--cols:230px">${sections(own, (x) => row(`data-drop="${x.part}"`, m.drop[x.part], x.name || `Part ${x.part}`, x.fromLabel ? `from the ${x.fromLabel}` : x.part))}</div>` : '';
+      const from = G.mcFrom[id] || '', dc = from ? mcCat(v, from) : null;
+      let parts = '';
+      if (from && !dc) parts = '<p class="faint">Loading its parts…</p>';
+      else if (dc?.error) parts = `<p class="muted">${esc(dc.error)}</p>`;
+      else if (dc?.parts) {
+        parts = dc.parts.length ? `<div class="pick-grid" style="--cols:230px">${sections(dc.parts, (p) => row(`data-put="${p.part}"`, m.put[p.part],
+          p.name || `Part ${p.part}`, [mine.get(p.slot) ? `takes the place of ${mine.get(p.slot).name || mine.get(p.slot).part}${mine.get(p.slot).fromLabel ? ` (the ${mine.get(p.slot).fromLabel}’s)` : ''}` : p.fit === 'slot' ? 'goes in an empty slot' : '', p.fit === 'extra' ? 'a slot this car doesn’t have: may not show' : ''].filter(Boolean).join('; ')))}</div>` : '<p class="muted">It has no parts this car doesn’t have already.</p>';
+      }
+      const picked = [...Object.entries(m.put).map(([w, x]) => `<li>${esc(x.label)}: <b>${esc(x.name)}</b> <span class="faint">from the ${esc(x.from)}${x.replaces?.length ? `, in place of ${esc(x.replaces.map((r) => r.name).join(' and '))}` : ''}${x.fit === 'extra' ? ', may not show' : ''}</span></li>`),
+        ...Object.entries(m.drop).map(([w, x]) => `<li>${esc(x.label)}: <b>${esc(x.name)}</b> <span class="faint">taken off</span></li>`)].join('');
+      body = `<p class="faint">Put parts of other cars on this one, or take its own parts off. Save Garage picks these in a 3D viewer; Savit lists them by slot.
+          One part a slot: a part put on takes the place of what the car has in that slot. A part for a slot this car’s model doesn’t have may not show in the game.
+          Merge Cars is a feature by expcodes (github.com/expcodes/save-garage), ported into Save Garage.</p>
+        ${picked ? `<ul class="gr-ps-q">${picked}</ul>` : ''}${onCar}
+        <h5>Add parts</h5><label class="gr-sel"><span class="faint">Take parts from</span><select data-ctl="gr-mm" data-from data-car="${esc(id)}"><option value="">Pick a car</option>${cat.donors.map((x) => `<option value="${x.model}" ${x.model === from ? 'selected' : ''}>${esc(x.label)} (${plural(x.parts, 'part', 'parts')}, ${x.inSlots} for slots this car has)</option>`).join('')}</select></label>
+        ${parts}`;
+    }
+    return `<details class="gr-fold" data-ctl="gr-fold" data-fold="${esc(fold)}" open>${head}${body}</details>`;
+  }
   function modShop(v, g) {
     const slots = g.mods.models?.[v.model] || [], set = queued(`gr:mods:${carId(v)}`)?.val || {}, exp = expOn(), fold = `mods:${carId(v)}`;
     if (!slots.length) return '';
@@ -307,7 +385,7 @@
       <div class="gr-car-b">${plate}<div class="gr-ups">${ups}</div>${owner ? `<label class="gr-sel"><span class="faint">Registered to</span>${owner}</label>` : ''}${moves ? `<label class="gr-sel"><span class="faint">Move to</span>${moves}</label>` : ''}
         ${v.trackerEdit || v.trackerExp ? btn('untrack', `Take out the ${v.trackerKind || ''} tracker`.replace('  ', ' '), 'Tracker coming out') : ''}${v.untagEdit ? btn('untag', 'Clear the red tag', 'Red tag clearing', expOn() ? '' : 'disabled') : ''}${v.specEdit ? spec(v) : ''}${v.shareable ? `<button type="button" class="small quiet" data-ctl="gr-share" data-act="copy" data-car="${esc(carId(v))}">Copy share code</button><button type="button" class="small quiet" data-ctl="gr-share" data-act="file" data-car="${esc(carId(v))}">Save as file</button>` : ''}</div>
       ${G.vcode?.car === carId(v) ? `<input class="gr-code" readonly value="${esc(G.vcode.code)}" data-ctl="gr-share" data-act="selcode" aria-label="Share code of the ${esc(v.label)}">` : ''}
-      ${removing ? '' : queued(k('replace')) ? replace(v, g) : `${v.modEdit ? modShop(v, g) : ''}${v.sirenEdit ? siren(v, g) : ''}${v.where === 'garage' && v.spotId && !v.spotId.includes(':ambient:') && !v.heldBack ? replace(v, g) : ''}`}
+      ${removing ? '' : queued(k('replace')) ? replace(v, g) : `${v.modEdit ? modShop(v, g) + mergeCars(v) : ''}${v.sirenEdit ? siren(v, g) : ''}${v.where === 'garage' && v.spotId && !v.spotId.includes(':ambient:') && !v.heldBack ? replace(v, g) : ''}`}
       ${v.policeSpec && v.specEdit && !v.modEdit ? '<p class="faint">On its police spec, so its mods and lights can’t change here: switch police spec off, apply, change them, then switch it back on.</p>' : ''}</li>`;
   }
   function cars(g) {

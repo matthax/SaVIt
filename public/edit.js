@@ -104,10 +104,25 @@ function paintArea() {
   writeHash();
   document.querySelectorAll('#edAreas button').forEach((b) => b.setAttribute('aria-current', String(b.dataset.area === a.id)));
   if (!r || a.parts.some((p) => !(p in r))) { box.innerHTML = '<p class="muted">Reading the save…</p>'; loadParts(S.sel.slot, a.parts); return; }
-  const y = box.closest('.view')?.scrollTop;
+  const y = box.closest('.view')?.scrollTop, typing = typingIn(box);
   // a page bug in one area shows itself there, with the rest of the tab still working
   try { box.innerHTML = a.render(r); } catch (e) { console.error(e); box.innerHTML = `<div class="note-box bad">This area couldn't be drawn: ${esc(e.message || String(e))}. The other areas still work; please report it.</div>`; }
   if (y !== undefined) box.closest('.view').scrollTop = y;
+  typing?.();
+}
+// the text field being typed in, found again after a redraw by what names it (its data- attributes, name, label), so
+// a search that redraws the area keeps the cursor where it was
+function typingIn(box) {
+  const f = document.activeElement;
+  if (!f || !box.contains(f) || !/^(INPUT|TEXTAREA)$/.test(f.tagName) || /^(checkbox|radio|button|submit|file)$/.test(f.type)) return null;
+  const sel = f.tagName.toLowerCase() + [...f.attributes].filter((x) => /^(data-|name$|aria-label$|id$)/.test(x.name))
+    .map((x) => `[${x.name}="${CSS.escape(x.value)}"]`).join('');
+  let at = null; try { at = [f.selectionStart, f.selectionEnd]; } catch { /* number fields have no selection */ }
+  return () => {
+    const el = box.querySelector(sel); if (!el) return;
+    el.focus({ preventScroll: true });
+    if (at && at[0] !== null) try { el.setSelectionRange(at[0], at[1]); } catch { /* number fields */ }
+  };
 }
 function paintBar() {
   const bar = $('#edBar'); if (!bar) return;

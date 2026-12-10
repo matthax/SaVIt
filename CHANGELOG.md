@@ -7,6 +7,13 @@ Savit's versions, newest first. Each release on GitHub carries its section of th
 - **Garage: Merge Cars.** Save Garage's My Mods (a feature by expcodes): put any car's parts on a parked car, or take
   its own parts off. Save Garage picks them in a 3D viewer; Savit lists every model's parts by slot, and a part put on
   takes the place of what the car has in that slot. Experimental.
+- **Fixed: the Outfit editor's search took one letter.** Typing in "Add a piece" redrew the editor and lost the cursor
+  after the first key. A redraw of an Edit area now keeps the field you're typing in.
+- **Fixed: the review marked both wallets experimental** when Lucia's emptied wallet was changed with Jason's. Each
+  line now says whether its own account is experimental.
+- **The README** is shorter, with a banner, badges and four GIF demos; the long parts moved to `docs/`.
+  The demos are recorded by `scripts/demos.mjs` with a GIF encoder of its own (`scripts/gif.mjs`), and `npm test`
+  checks every link in the Markdown.
 
 ## 0.5.0
 

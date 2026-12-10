@@ -47,6 +47,27 @@ you sign in to Windows. [Running it](docs/RUNNING.md) has the details and the co
 
 Everything in each area, and what was left out of Save Garage on purpose: [Features](docs/FEATURES.md).
 
+## See it work
+
+**Every save, one click away.** Hover over the playthrough strip, open a checkpoint from it, then find one in History
+and offer to put it back.
+
+<img src="docs/demos/timeline.gif" alt="Hovering over the playthrough strip shows each checkpoint; clicking one opens it; History is searched for a mission and a checkpoint is offered for restore" width="100%">
+
+**Queue, review, apply, undo.** Two wallets changed, what the edit will do shown before anything is written, applied
+with a checkpoint first, then put back with Undo.
+
+<img src="docs/demos/edit.gif" alt="Jason's wallet set to the most it holds and Lucia's typed in; the review lists both; Apply makes a new version and Undo puts the old one back" width="100%">
+
+**Outfits piece by piece.** An empty outfit slot started from what Lucia wears, and a pair of shades added from the
+game's catalog.
+
+<img src="docs/demos/wardrobe.gif" alt="The Outfit editor: an empty slot filled from what Lucia wears, a search for shades, one added, and the review" width="100%">
+
+**Plates and Merge Cars.** A new plate, and the '20 Impaler's ducktail in place of the Comet's wing.
+
+<img src="docs/demos/garage.gif" alt="A plate typed on a parked Comet S2, then Merge Cars: the '20 Impaler picked, its Street Ducktail ticked in place of the Lipped Wing, and the review" width="100%">
+
 ## A look around
 
 | | |

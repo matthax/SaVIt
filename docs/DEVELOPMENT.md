@@ -25,6 +25,11 @@ How to propose a change: [CONTRIBUTING.md](../CONTRIBUTING.md).
   then `node scripts/shots.mjs http://localhost:5179 docs/screenshots`. It drives Edge or Chrome headless (or the browser
   in `SAVIT_BROWSER`) at 1440×900 and writes the README's pictures. It queues and cancels one money edit; nothing is
   written to the saves.
+- **Demos.** With the same second copy running, `node scripts/demos.mjs http://localhost:5179 docs/demos` records the
+  README's GIFs at 1280×800: it plays each scene with a drawn cursor and encodes it with `scripts/gif.mjs` (no
+  dependencies: one palette for the whole GIF, and each frame holds only what changed). The edit scene applies a money
+  change and undoes it, so it writes two versions of that slot: never point it at your own saves. Name scenes after the
+  folder to record only those (`timeline`, `edit`, `wardrobe`, `garage`); `SAVIT_FRAMES=<folder>` keeps every frame.
 - **The banner and badges.** `node scripts/art.mjs` draws `docs/img/banner.svg` and `docs/img/badges/*.svg` in the
   app's colours.
 - **Links.** `node scripts/check_links.mjs` checks every relative link and picture in the Markdown files, headings

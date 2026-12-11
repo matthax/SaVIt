@@ -434,7 +434,7 @@ function viewCredits() {
     <div class="panel"><h3>Save Garage</h3>
       <p class="attr">Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>)</p>
       <p>SaVIt's editor is a port of Save Garage's engine from Python to JavaScript. What the save holds, where it holds it and what the game accepts was worked out by NotHGM and the people Save Garage credits: the research, the reference saves and the tests are theirs.</p>
-      <p>SaVIt is a modified version of Save Garage, not the official one, and NotHGM doesn't make, check or support it. Report SaVIt's problems at <a href="https://github.com/matthax/savit/issues" target="_blank" rel="noopener">github.com/matthax/savit</a>, not to Save Garage.</p>
+      <p>SaVIt is a modified version of Save Garage, not the official one, and NotHGM doesn't make, check or support it. Report SaVIt's problems at <a href="https://github.com/matthax/SaVIt/issues" target="_blank" rel="noopener">github.com/matthax/SaVIt</a>, not to Save Garage.</p>
       <p>View in 3D shows Save Garage's 3D assets: models NotHGM exports from the game's files and hosts at savegarage.dev, loaded only while 3D views is on in Settings.</p>
       <p>Save Garage's own credits, and its notice with the terms the port follows, ship with SaVIt in <span class="mono">CREDITS-save-garage.md</span> and <span class="mono">NOTICE</span>.</p></div>
     <div class="panel"><h3>SaVIt</h3>

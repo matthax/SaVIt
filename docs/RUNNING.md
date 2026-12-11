@@ -4,7 +4,7 @@
 
 ## The Windows exe
 
-Download `SaVIt-<version>-windows-x64.exe` from [Releases](https://github.com/matthax/savit/releases) and run it. It
+Download `SaVIt-<version>-windows-x64.exe` from [Releases](https://github.com/matthax/SaVIt/releases) and run it. It
 starts in the background and opens http://localhost:5177 in your browser. Running it again just opens the page.
 
 - Windows SmartScreen may say it doesn't know the app, because the exe isn't signed: click **More info**, then

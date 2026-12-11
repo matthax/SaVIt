@@ -3,7 +3,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/matthax/savit/releases"><img src="docs/img/badges/windows.svg" alt="Windows: savit.exe, no install"></a>
+  <a href="https://github.com/matthax/SaVIt/releases"><img src="docs/img/badges/windows.svg" alt="Windows: savit.exe, no install"></a>
   <a href="docs/RUNNING.md#with-nodejs"><img src="docs/img/badges/node.svg" alt="Or Node 22.15+, no dependencies"></a>
   <img src="docs/img/badges/saves.svg" alt="Saves: GTA VI story, PC">
   <a href="https://github.com/NotHGM/save-garage"><img src="docs/img/badges/engine.svg" alt="Editor: Save Garage, ported"></a>
@@ -19,7 +19,7 @@ server for anything unless you turn on 3D views.
 >
 > SaVIt's editor is a port of Save Garage's engine to JavaScript. SaVIt is a modified version of Save Garage, not the
 > official one, and NotHGM doesn't make, check or support it. Please report SaVIt's problems
-> [here](https://github.com/matthax/savit/issues), not to Save Garage. See [CREDITS.md](CREDITS.md) and [NOTICE](NOTICE).
+> [here](https://github.com/matthax/SaVIt/issues), not to Save Garage. See [CREDITS.md](CREDITS.md) and [NOTICE](NOTICE).
 
 <p align="center">
   <img src="docs/img/showcase.jpg" alt="A save in SaVIt, in a window over a painted night coast: the playthrough strip across the top, the slots on the left, money, criminal profiles, the location and the relationship on the right" width="100%">
@@ -28,7 +28,7 @@ server for anything unless you turn on 3D views.
 ## Get it
 
 **Windows, nothing to install:** download `SaVIt-<version>-windows-x64.exe` from
-[Releases](https://github.com/matthax/savit/releases) and run it. It starts in the background and opens
+[Releases](https://github.com/matthax/SaVIt/releases) and run it. It starts in the background and opens
 http://localhost:5177 in your browser. Running it again just opens the page. The exe isn't signed, so SmartScreen may
 ask first: [what to click](docs/RUNNING.md#the-windows-exe).
 

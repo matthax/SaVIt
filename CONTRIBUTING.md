@@ -4,14 +4,14 @@ Thanks for helping. SaVIt changes saves people care about, so the rules are shor
 
 ## Reporting a problem
 
-- Use the [issue forms](https://github.com/matthax/savit/issues/new/choose): they ask for the version, how you run SaVIt
+- Use the [issue forms](https://github.com/matthax/SaVIt/issues/new/choose): they ask for the version, how you run SaVIt
   (the exe or Node) and what you did, which is usually enough to find the cause.
 - **Don't attach save files or `vault.db`.** If a save is needed, it will be asked for privately. Hide your Windows user
   name in screenshots of paths.
 - SaVIt is a modified version of [Save Garage](https://github.com/NotHGM/save-garage). Report SaVIt's problems here, not
   to Save Garage: NotHGM doesn't make, check or support SaVIt.
 - Nobody here will ask you to paste a command into PowerShell or download a "fix" from a comment. Download SaVIt only
-  from this repository's [releases](https://github.com/matthax/savit/releases).
+  from this repository's [releases](https://github.com/matthax/SaVIt/releases).
 
 ## Pull requests
 

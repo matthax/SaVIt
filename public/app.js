@@ -970,7 +970,7 @@ function viewSettings() {
       <label class="switch"><input type="checkbox" id="models3d" ${s.models3d?.on ? 'checked' : ''}><span><b>Load 3D models from savegarage.dev</b><br><span class="muted">Off: SaVIt asks no other server for anything. On: when you open the Garage or the Wardrobe, the page downloads the list of models from savegarage.dev (about 23 MB), and a model when you open a 3D view. The requests carry nothing about you or your saves, and the models stay in the browser's cache only.</span></span></label></div>
     <div class="panel"><h3>About</h3>
       <p>SaVIt ${esc(s.version)}. Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>): a modified version, not made or supported by NotHGM.</p>
-      <div class="row"><button data-go="credits">Credits</button><a href="https://github.com/matthax/savit" target="_blank" rel="noopener">github.com/matthax/savit</a></div></div>
+      <div class="row"><button data-go="credits">Credits</button><a href="https://github.com/matthax/SaVIt" target="_blank" rel="noopener">github.com/matthax/SaVIt</a></div></div>
   </div>`;
 }
 // the 3D switch: the page's policy names savegarage.dev only while it is on, so the page loads again to take it up

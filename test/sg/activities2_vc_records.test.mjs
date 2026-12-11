@@ -188,7 +188,7 @@ test('reading: vc stays available after race completion', () => {
 });
 
 // The Python test goes through savedit.apply({'completion': {'activities2': ...}}): the same edit through A.apply here, and
-// through Savit's savedit.apply (lib/sg/apply.mjs) below, which must come out the same.
+// through SaVIt's savedit.apply (lib/sg/apply.mjs) below, which must come out the same.
 test('stats: vc updates only its races and its part of the checklist (A.apply)', () => {
   const b = save();
   const [out] = A.apply(b, VC_ONLY);

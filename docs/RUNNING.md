@@ -1,20 +1,20 @@
-[Savit](../README.md) › [Docs](README.md) › Running it
+[SaVIt](../README.md) › [Docs](README.md) › Running it
 
-# Running Savit
+# Running SaVIt
 
 ## The Windows exe
 
-Download `Savit-<version>-windows-x64.exe` from [Releases](https://github.com/matthax/savit/releases) and run it. It
+Download `SaVIt-<version>-windows-x64.exe` from [Releases](https://github.com/matthax/savit/releases) and run it. It
 starts in the background and opens http://localhost:5177 in your browser. Running it again just opens the page.
 
 - Windows SmartScreen may say it doesn't know the app, because the exe isn't signed: click **More info**, then
   **Run anyway**. Each release lists the exe's SHA-256 in `SHA256SUMS.txt` if you want to check it.
-- The exe is Node.js with Savit inside it ([Node's single executable applications](https://nodejs.org/api/single-executable-applications.html)),
+- The exe is Node.js with SaVIt inside it ([Node's single executable applications](https://nodejs.org/api/single-executable-applications.html)),
   built from this repository by the release workflow.
 
 ## With Node.js
 
-You need Node.js 22.15 or newer. Download `Savit-<version>-node.zip` from Releases (or clone this repository) and
+You need Node.js 22.15 or newer. Download `SaVIt-<version>-node.zip` from Releases (or clone this repository) and
 double-click `start.cmd`, or run:
 
 ```powershell
@@ -25,7 +25,7 @@ There are no dependencies: SQLite and zstd come with Node.
 
 ## Stopping and starting
 
-Savit keeps running in the background so it can copy saves while you play. To stop it, go to **Settings** and click
+SaVIt keeps running in the background so it can copy saves while you play. To stop it, go to **Settings** and click
 **Stop the app**. To start it whenever you sign in to Windows, turn on **Start when I sign in to Windows** in Settings
 (a shortcut in your Startup folder; turning it off removes it).
 

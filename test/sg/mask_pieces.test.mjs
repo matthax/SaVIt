@@ -1,7 +1,7 @@
 // Port of NotHGM/save-garage tests/test_mask_pieces.py: masks in the Outfit editor (1.55.0, tryonpieces MASKS): the 27
 // masks the owner's PS5 dropped from the wardrobe, offered to try on instead of refused; other characters' ski masks,
 // diving masks and tactical masks made for each body (the neck gaiters were removed after a PS5 test); and the car trunk
-// tip on every outfit with a mask. The page checks (save-garage's ui/app.js and translations) are left out: Savit's page
+// tip on every outfit with a mask. The page checks (save-garage's ui/app.js and translations) are left out: SaVIt's page
 // is its own. The Outfit editor checks need outfiteditor (a later port): todo until then.
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -1,4 +1,4 @@
-[Savit](../README.md) › [Docs](README.md) › Format notes
+[SaVIt](../README.md) › [Docs](README.md) › Format notes
 
 # Format notes
 

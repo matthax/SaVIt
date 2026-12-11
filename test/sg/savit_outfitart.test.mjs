@@ -1,4 +1,4 @@
-// Savit's outfit photos (lib/outfitart.mjs, Save Garage's outfit-art rules): an image is taken by its bytes, under a
+// SaVIt's outfit photos (lib/outfitart.mjs, Save Garage's outfit-art rules): an image is taken by its bytes, under a
 // plain key, in its own folder, and nothing outside that folder is ever read, written or removed. In a temp folder.
 import test from 'node:test';
 import assert from 'node:assert/strict';

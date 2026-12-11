@@ -3,7 +3,7 @@
 // the synthetic saves of guns_rewards.test.mjs. gungear reads a character through items.mjs (items._State): every test
 // here is todo until the items port is there. savedit.apply({gunGear: x}) is gungear.apply(b, x) here. Left out: the
 // owner's game-written saves and the Xbox container round trip (paths and keys on his machine; guns_real.test.mjs
-// reads Savit's saves instead), app.patch_edits (the server's) and the page checks (the UI's).
+// reads SaVIt's saves instead), app.patch_edits (the server's) and the page checks (the UI's).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fl from '../../lib/sg/featurelib.mjs';

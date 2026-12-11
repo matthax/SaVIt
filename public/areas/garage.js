@@ -265,7 +265,7 @@
       }
       const picked = [...Object.entries(m.put).map(([w, x]) => `<li>${esc(x.label)}: <b>${esc(x.name)}</b> <span class="faint">from the ${esc(x.from)}${x.replaces?.length ? `, in place of ${esc(x.replaces.map((r) => r.name).join(' and '))}` : ''}${x.fit === 'extra' ? ', may not show' : ''}</span></li>`),
         ...Object.entries(m.drop).map(([w, x]) => `<li>${esc(x.label)}: <b>${esc(x.name)}</b> <span class="faint">taken off</span></li>`)].join('');
-      body = `<p class="faint">Put parts of other cars on this one, or take its own parts off. Save Garage picks these in a 3D viewer; Savit lists them by slot.
+      body = `<p class="faint">Put parts of other cars on this one, or take its own parts off. Save Garage picks these in a 3D viewer; SaVIt lists them by slot.
           One part a slot: a part put on takes the place of what the car has in that slot. A part for a slot this car’s model doesn’t have may not show in the game.
           Merge Cars is a feature by expcodes (github.com/expcodes/save-garage), ported into Save Garage.</p>
         ${picked ? `<ul class="gr-ps-q">${picked}</ul>` : ''}${onCar}
@@ -458,16 +458,16 @@
   const V_WHY = {
     share_empty: 'Paste a code first, or open a vehicle file.', share_not_code: 'That isn’t a vehicle code: they start with SGV1-.',
     share_outfit_code: 'That’s an outfit code: paste it in the Wardrobe’s Outfit editor.', share_checksum: 'This code doesn’t add up: a character is wrong or missing. Copy the whole code again.',
-    share_version: 'Made by a newer version of Savit or Save Garage. Update, then try again.', share_too_long: 'That’s too long to be a vehicle code.',
+    share_version: 'Made by a newer version of SaVIt or Save Garage. Update, then try again.', share_too_long: 'That’s too long to be a vehicle code.',
     share_bad_code: 'The code adds up, but what’s in it isn’t a car.', share_bad_file: 'That isn’t a vehicle file, or it breaks the format’s rules.',
-    share_too_big: 'That file is too big: a vehicle file holds at most 40 cars.', share_base_changed: 'Made from a build of this car that Savit has differently: ask for a new code.',
-    share_unknown_model: 'A model Savit doesn’t know.', model_held_back: 'This model crashed the game on a PS5, so it’s held back.',
+    share_too_big: 'That file is too big: a vehicle file holds at most 40 cars.', share_base_changed: 'Made from a build of this car that SaVIt has differently: ask for a new code.',
+    share_unknown_model: 'A model SaVIt doesn’t know.', model_held_back: 'This model crashed the game on a PS5, so it’s held back.',
     share_edition_car: 'An edition car: it only goes in its own edition garage.', share_edition_missing: 'An edition car of an edition this save doesn’t have.',
     share_tracker: 'It carries a tracker, which a shared car never does.', share_wrong_part: 'It has a part that isn’t this model’s.', share_foreign_row: 'It has a row the game never puts under a car.',
     share_not_parked: 'Only a car parked in a garage can be shared.', read_only: 'This car can’t be shared.', share_no_record: 'This car has no record to share.',
     record_shared: 'Its record is shared with another car.', share_unsupported: 'This car has something a code can’t carry.', stale_item: 'That car isn’t in the save any more: reload.',
     vehicle_active: 'It’s the car you’re using in the game: park it in a garage, save, and share it then.', bad_spot: 'That spot isn’t in this save.',
-    garage_layout: 'This save’s garage isn’t laid out the way Savit knows.', bad_request: 'Savit couldn’t read that request: reload and try again.',
+    garage_layout: 'This save’s garage isn’t laid out the way SaVIt knows.', bad_request: 'SaVIt couldn’t read that request: reload and try again.',
   };
   const vWhy = (m) => V_WHY[m] || String(m || '').replace(/_/g, ' ');
   CTL.set('gr-share', (el, ev) => {
@@ -544,7 +544,7 @@
           <label class="gr-sel"><span class="faint">Phone app name</span><span class="gr-name">${nameSel(i, 'n1', first, pk.n1 ?? o.car.name[0])}${nameSel(i, 'n2', last, pk.n2 ?? o.car.name[1])}</span></label>
           <button type="button" class="small" data-ctl="gr-share" data-act="put" data-i="${i}" ${dis}>${o.queued && queued(`gr:shared:${o.queued}`) ? 'Put in again' : 'Put it in'}</button></div></li>`;
     }).join('');
-    return K.panel('Shared cars', 'codes and files from Savit and Save Garage', `<p class="faint">Copy a parked car’s share code from its row above, or put in a car someone shared: its model, parts, paint, wheels, plate and phone app name, with fresh identities of its own. ${exp ? '' : 'Turn on experimental garage edits to put one in.'}</p>
+    return K.panel('Shared cars', 'codes and files from SaVIt and Save Garage', `<p class="faint">Copy a parked car’s share code from its row above, or put in a car someone shared: its model, parts, paint, wheels, plate and phone app name, with fresh identities of its own. ${exp ? '' : 'Turn on experimental garage edits to put one in.'}</p>
       <textarea rows="2" data-ctl="gr-share" data-paste placeholder="Paste a code (SGV1-…), or the chat message with one in it" aria-label="Vehicle code">${esc(G.vpaste || '')}</textarea>
       <div class="row"><button type="button" class="small" data-ctl="gr-share" data-act="read">Read the code</button>
         <label class="small btn-file quiet">Open vehicle file<input type="file" accept=".json,application/json" data-ctl="gr-share" data-file hidden></label></div>
@@ -563,7 +563,7 @@
     const g = r.garage;
     if (bad(g)) return partNote('Garage', g);
     return `<div class="gr-top">${K.figs([['Cars', `${g.vehicles.length} of ${g.maxVehicles}`], ['Free spots', g.freeSpots + g.spots.filter((s) => s.free && s.ambient).length], ['Properties owned', g.properties.filter((p) => p.owned).length], ['Item rows free', g.itemsFree.toLocaleString()]])}
-      <label class="check gr-exp"><input type="checkbox" data-ctl="gr" data-exp="1" ${expOn() ? 'checked' : ''}><span><b>Experimental garage edits</b>${tip('Safehouse parking, cars never parked in a game save, owners, moves and red tags. Keep a backup; Savit keeps one for you.', 'About experimental garage edits')} ${expPill()}</span></label></div>
+      <label class="check gr-exp"><input type="checkbox" data-ctl="gr" data-exp="1" ${expOn() ? 'checked' : ''}><span><b>Experimental garage edits</b>${tip('Safehouse parking, cars never parked in a game save, owners, moves and red tags. Keep a backup; SaVIt keeps one for you.', 'About experimental garage edits')} ${expPill()}</span></label></div>
       ${cars(g)}${properties(g)}${adding(g)}${policeAdd(g)}${standouts(g)}${shared(g)}${tracker(g)}`;
   }
 

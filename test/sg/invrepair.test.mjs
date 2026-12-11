@@ -1,7 +1,7 @@
 // Port of NotHGM/save-garage tests/test_invrepair.py (GPL-3.0, with the additional terms in NOTICE): fix the inventory
 // (lib/sg/invrepair.mjs). An inventory another tool left with a row written twice, an Items entry listed twice, or rows
 // whose container is gone is repaired; any other broken rule is named and left alone. Synthetic saves only (the
-// consumables tests' inventories); the page tests of the Python suite are Savit's own (public/areas/fix.js).
+// consumables tests' inventories); the page tests of the Python suite are SaVIt's own (public/areas/fix.js).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as fl from '../../lib/sg/featurelib.mjs';

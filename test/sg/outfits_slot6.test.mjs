@@ -3,7 +3,7 @@
 // from the first empty slot, so with the first five in use an added outfit went into a1205245 and never showed ("slot 6
 // doesn't work, slot 11 does"). Now an outfit never goes there: not by the first-empty fill, not by a place or a replace;
 // it can still be emptied. On the small synthetic save of outfits.test.mjs, and on the game-written saves on this
-// computer (test/sg/real.mjs, in memory: save-garage's own machine paths are Savit's real saves here).
+// computer (test/sg/real.mjs, in memory: save-garage's own machine paths are SaVIt's real saves here).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as fl from '../../lib/sg/featurelib.mjs';

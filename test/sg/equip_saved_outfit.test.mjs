@@ -1,7 +1,7 @@
 // lib/sg/equip.mjs when the character wears one of its saved outfits (ActiveOutfitSlot one of the 11 saved-outfit
 // slots): port of save-garage tests/test_equip_saved_outfit.py. The kit goes into that saved outfit, which keeps its
 // name; a saved outfit worn without a name is still refused. Its Api class (GET /api/equip through app.py) and the
-// real-save test pinned to one file on the author's machine are not ported: Savit has no app.py, and the real saves
+// real-save test pinned to one file on the author's machine are not ported: SaVIt has no app.py, and the real saves
 // are covered by equip.test.mjs.
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -1,6 +1,6 @@
 // lib/sg/trophydata.mjs: port of tests/test_trophies.py and of the Trophies and StatsMax parts of
 // test_trophy_awards.py (the Awards part tests challenges.mjs). The checks against save-garage's ui/app.js (LINE_PICK,
-// TROPHY_REASON) are left out: that UI isn't part of Savit. Plus a read-only check against the real saves.
+// TROPHY_REASON) are left out: that UI isn't part of SaVIt. Plus a read-only check against the real saves.
 import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';

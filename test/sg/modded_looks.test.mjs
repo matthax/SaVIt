@@ -3,7 +3,7 @@
 // check without acknowledgeUnverified or allowUntested; only the looks that say so need allowUnwritten; none holds a
 // piece a PS5 showed hiding an outfit or dropped; apply writes it and the record read back is the look; its share code
 // reads back as the look. Needs lib/sg/moddedlooks.mjs, outfiteditor.mjs, outfitshare.mjs and garmentdrops.mjs (todo
-// until they exist). Its Page class (ui/app.js and the translations) is not ported: Savit's page is not save-garage's.
+// until they exist). Its Page class (ui/app.js and the translations) is not ported: SaVIt's page is not save-garage's.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as fl from '../../lib/sg/featurelib.mjs';
@@ -122,4 +122,4 @@ test('built on whole game outfits', { todo }, () => {
   }
 });
 
-test('page: the group, its path, translations', { skip: "reads save-garage's ui/app.js and ui/i18n: not Savit's page" }, () => {});
+test('page: the group, its path, translations', { skip: "reads save-garage's ui/app.js and ui/i18n: not SaVIt's page" }, () => {});

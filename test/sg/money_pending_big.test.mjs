@@ -53,7 +53,7 @@ test('BigPendingQueue: lowering a big queue without the option goes back to the 
   assert.ok(ledger_pending(out).filter((e) => e[M.K_BALANCE] === -1).every((e) => e[M.K_DELTA] <= q.chunkSize));
 });
 
-// Savit: copyedits takes Savit's money edits ({kind, character, to, stacks?})
+// SaVIt: copyedits takes SaVIt's money edits ({kind, character, to, stacks?})
 test('BigPendingQueue: copying to other saves keeps the option', () => {
   const src = make_save({ tier: 2, bank_vals: { 0: 15000, 1: 85000 } }), dst = make_save({ tier: 2, bank_vals: { 0: 1000, 1: 2000 } });
   const out = copyedits._money(src, dst, [{ kind: 'pending', to: 50000000, stacks: true }], []);

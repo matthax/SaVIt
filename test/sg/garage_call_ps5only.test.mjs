@@ -4,4 +4,4 @@
 // call being added, under an aircraft standout's call, and on an aircraft standout's card; the option itself stays.
 // Left out: all of it (Text.test_note_in_page, Text.test_translated, Page.test_ps5_only_note). Every check reads or runs
 // save-garage's own page and translations (ui/app.js through a node subprocess, ui/i18n/*.json); there is no engine
-// check in it. Savit's page and texts are its own. The engine side of calls is in garage_aircraft_call.test.mjs.
+// check in it. SaVIt's page and texts are its own. The engine side of calls is in garage_aircraft_call.test.mjs.

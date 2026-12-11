@@ -1,9 +1,9 @@
 name: Release
 
-# Push a tag vX.Y.Z (scripts/release.mjs makes the commit and the tag) and this builds Savit for Windows, tests the
+# Push a tag vX.Y.Z (scripts/release.mjs makes the commit and the tag) and this builds SaVIt for Windows, tests the
 # executable, and publishes a GitHub release with:
-#   Savit-X.Y.Z-windows-x64.exe   one file, Node included: download and double-click
-#   Savit-X.Y.Z-node.zip          the app for people who have Node 22.15+ (start.cmd)
+#   SaVIt-X.Y.Z-windows-x64.exe   one file, Node included: download and double-click
+#   SaVIt-X.Y.Z-node.zip          the app for people who have Node 22.15+ (start.cmd)
 #   SHA256SUMS.txt                checksums of both
 # The release notes are the version's section of CHANGELOG.md.
 
@@ -59,11 +59,11 @@ jobs:
         run: |
           $v = '${{ steps.v.outputs.version }}'
           New-Item -ItemType Directory -Force out | Out-Null
-          Copy-Item dist/savit.exe "out/Savit-$v-windows-x64.exe"
+          Copy-Item dist/savit.exe "out/SaVIt-$v-windows-x64.exe"
           $stage = "stage/savit-$v"
           New-Item -ItemType Directory -Force $stage | Out-Null
           Copy-Item -Recurse server.mjs, start.cmd, package.json, README.md, CHANGELOG.md, LICENSE, NOTICE, CREDITS.md, CREDITS-save-garage.md, lib, public, data $stage
-          Compress-Archive -Path $stage -DestinationPath "out/Savit-$v-node.zip"
+          Compress-Archive -Path $stage -DestinationPath "out/SaVIt-$v-node.zip"
           Get-ChildItem out -File | ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $($_.Name)" } | Set-Content out/SHA256SUMS.txt
           node scripts/release-notes.mjs $v > notes.md
           Get-Content out/SHA256SUMS.txt
@@ -78,5 +78,5 @@ jobs:
           if ('${{ steps.v.outputs.version }}' -match '-') { $extra += '--prerelease' }
           gh release view $tag *> $null
           if ($LASTEXITCODE -eq 0) { gh release upload $tag @files --clobber }
-          else { gh release create $tag @files --title "Savit ${{ steps.v.outputs.version }}" --notes-file notes.md @extra }
+          else { gh release create $tag @files --title "SaVIt ${{ steps.v.outputs.version }}" --notes-file notes.md @extra }
           if ($LASTEXITCODE) { exit 1 }

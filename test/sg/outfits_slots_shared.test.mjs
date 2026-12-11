@@ -4,7 +4,7 @@
 // synthetic save of outfits.test.mjs (nothing from a real save).
 //
 // Left out: SharedView and Wiring, which run or read save-garage's own page (ui/app.js ofSlotPlan in Node, its buttons
-// and words); Savit's page is its own.
+// and words); SaVIt's page is its own.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as fl from '../../lib/sg/featurelib.mjs';

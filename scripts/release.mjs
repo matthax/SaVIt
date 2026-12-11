@@ -1,6 +1,6 @@
 // node scripts/release.mjs <version> [--trailer "Key: value"]...   e.g. node scripts/release.mjs 0.5.0
 // Prepares a release: checks that CHANGELOG.md has a "## <version>" section, sets the version in package.json, runs
-// the tests, commits "Savit <version>" and tags v<version>. It doesn't push: it prints the command that does, and the
+// the tests, commits "SaVIt <version>" and tags v<version>. It doesn't push: it prints the command that does, and the
 // tag's push starts .github/workflows/release.yml, which builds savit.exe and publishes the release.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -28,6 +28,6 @@ run(['--test', 'test/sg/*.test.mjs']);
 run(['test/money.mjs']);
 run(['server.mjs', '--selftest']);
 git('add', 'package.json');
-git('commit', '-m', `Savit ${v}`, ...trailers);
-git('tag', '-a', `v${v}`, '-m', `Savit ${v}`);
+git('commit', '-m', `SaVIt ${v}`, ...trailers);
+git('tag', '-a', `v${v}`, '-m', `SaVIt ${v}`);
 console.log(`\nTagged v${v}. Publish it with:\n  git push origin main v${v}`);

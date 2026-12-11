@@ -5,7 +5,7 @@
 //
 // savedit.apply({'outfits': X}) is outfits.apply(X) and {'items': X} items.apply(X); {'items': X, 'outfits': Y} is
 // items.apply then outfits.apply, savedit.apply's order. The note savedit.apply adds for a retired pick (skippedPicks)
-// comes from Savit's lib/sg/apply.mjs, checked below with outfits.retired_picks it is built from.
+// comes from SaVIt's lib/sg/apply.mjs, checked below with outfits.retired_picks it is built from.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as fl from '../../lib/sg/featurelib.mjs';
@@ -46,7 +46,7 @@ run('the report: saved, the outfit left out', (mods) => {
   assert.deepEqual(mods.outfits.retired_picks(edits.outfits), { lucia: ['Officer XXX'] });   // what the note names
 });
 
-// savedit.apply is Savit's lib/sg/apply.mjs
+// savedit.apply is SaVIt's lib/sg/apply.mjs
 run("the report: savedit.apply's note (skippedPicks)", async () => {
   const { apply } = await import('../../lib/sg/apply.mjs');
   const b = base();

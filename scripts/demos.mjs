@@ -1,7 +1,7 @@
-// node scripts/demos.mjs [Savit URL] [folder] [scene...]: the README's GIFs, recorded from a running Savit with the
+// node scripts/demos.mjs [SaVIt URL] [folder] [scene...]: the README's GIFs, recorded from a running SaVIt with the
 // Edge or Chrome already on this computer (scripts/browser.mjs) and encoded by scripts/gif.mjs.
 //
-// Point it at a Savit started on a copy of some saves, never your own folder: the "edit" scene applies a money edit
+// Point it at a SaVIt started on a copy of some saves, never your own folder: the "edit" scene applies a money edit
 // and then undoes it, which writes two new versions of the slot. The scenes expect a playthrough like the demo copy's
 // (an autosave in SARC0015 and cars and saved outfits in SARC0002). Default: http://localhost:5177 into docs/demos,
 // every scene, 1280 x 800. SAVIT_FRAMES=<folder> also keeps every frame as a PNG.
@@ -162,7 +162,7 @@ const SCENES = {
 };
 
 fs.mkdirSync(OUT, { recursive: true });
-console.log(`Savit at ${BASE}, into ${OUT}`);
+console.log(`SaVIt at ${BASE}, into ${OUT}`);
 try {
   for (const [name, scene] of Object.entries(SCENES)) {
     if (ONLY.length && !ONLY.includes(name)) continue;

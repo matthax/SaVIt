@@ -1,6 +1,6 @@
 // lib/sg/teleport.mjs: port of tests/test_teleport.py (a small synthetic save, the ground grid data/sg/ground.bin.gz,
 // teleportdata), and a read-only check against the real saves. Left out: the save-garage page's own files (ui/map,
-// teleport-map.js, the CSP, app.js), which Savit doesn't have; the savedit.apply routes wait for savedit.apply.
+// teleport-map.js, the CSP, app.js), which SaVIt doesn't have; the savedit.apply routes wait for savedit.apply.
 import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -138,7 +138,7 @@ describe('teleport: apply', () => {
       assert.equal(code(() => T.apply(b, bad)), 'bad_request', JSON.stringify(bad));
     }
   });
-  // savedit.apply is Savit's lib/sg/apply.mjs (world.teleport); its errors carry the module's code as the message
+  // savedit.apply is SaVIt's lib/sg/apply.mjs (world.teleport); its errors carry the module's code as the message
   test('through savedit.apply', async () => {
     const { apply } = await import('../../lib/sg/apply.mjs');
     const spot = teleportdata.SPOTS.at(-1);

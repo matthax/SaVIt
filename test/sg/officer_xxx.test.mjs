@@ -1,6 +1,6 @@
 // Port of NotHGM/save-garage tests/test_officer_xxx.py (GPL-3.0, with the additional terms in NOTICE): 1.51.0, Officer
 // XXX is consistent everywhere. 1.48.0 took Lucia's out (outfits.RETIRED) and kept Jason's. Left out: the docs/API.md
-// check (save-garage's own docs; Savit's docs are its own).
+// check (save-garage's own docs; SaVIt's docs are its own).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { data } from '../../lib/sg/data.mjs';

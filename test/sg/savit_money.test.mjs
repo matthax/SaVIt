@@ -1,4 +1,4 @@
-// Savit's money edits through the editor (lib/sg/apply.mjs moneyApply over lib/money.mjs): what the review shows.
+// SaVIt's money edits through the editor (lib/sg/apply.mjs moneyApply over lib/money.mjs): what the review shows.
 // On real saves, read only and in memory: nothing is written.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

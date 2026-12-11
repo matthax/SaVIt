@@ -102,13 +102,13 @@
     unknown_label: 'a mission title the game has, never seen naming an outfit: tick “Accept ways of wearing and names…”',
     slot_clash: 'two pieces at one wardrobe slot (a PS5 hid an outfit like that)', bad_label: 'a name the game doesn’t use',
     unverified_flag: 'a flag value nothing shows the game giving this outfit', too_many_kits: 'more than 60 pieces',
-    unnamed_outfit: 'an outfit with pieces needs a name', slot_worn: 'the outfit being worn now', slot_unknown: 'a slot Savit doesn’t know, which can only be emptied',
+    unnamed_outfit: 'an outfit with pieces needs a name', slot_worn: 'the outfit being worn now', slot_unknown: 'a slot SaVIt doesn’t know, which can only be emptied',
     outfits_layout: 'the saved outfits aren’t laid out the way the game writes them', bad_hash: 'a piece or name that isn’t a hash', bad_request: 'the edit isn’t one the editor understands',
   };
   const SHARE_WHY = {
     share_empty: 'Paste a code first, or open an outfit file.', share_not_code: 'That isn’t an outfit code: codes start with SG1-L- (Lucia) or SG1-J- (Jason).',
     share_checksum: 'This code doesn’t add up: a character is wrong or missing. Copy the whole code again and paste it.',
-    share_version: 'This code or file was made by a newer version of Savit or Save Garage. Update, then try again.',
+    share_version: 'This code or file was made by a newer version of SaVIt or Save Garage. Update, then try again.',
     share_too_long: 'That’s too long to be an outfit code.', share_bad_code: 'This code adds up, but what’s in it isn’t an outfit.',
     share_bad_file: 'That isn’t an outfit file, or it breaks the format’s rules.', share_too_big: 'That file is too big: an outfit file holds at most 50 outfits.',
   };
@@ -185,7 +185,7 @@
       oeShare(w, s, cur, 'code').then((r) => {
         OE.code = { key: `${w}:${s.slot}:${JSON.stringify(cur)}`, code: r.code };
         paintArea();
-        return navigator.clipboard?.writeText(r.code).then(() => toast('Share code copied. Paste it in a chat; Savit and Save Garage both read it.'), () => toast('Select the code below and copy it.'));
+        return navigator.clipboard?.writeText(r.code).then(() => toast('Share code copied. Paste it in a chat; SaVIt and Save Garage both read it.'), () => toast('Select the code below and copy it.'));
       }).catch((e) => toast(`Can’t make a code for this outfit: ${shareWhy(e.message)}`, { err: true }));
       return;
     }
@@ -203,7 +203,7 @@
     if (ev.type === 'change' && d.act === 'allow') { const t = { ...base }; if (el.checked) t.allowUnwritten = true; else delete t.allowUnwritten; return put(t); }
   });
 
-  // Your own photo of an outfit slot (GET/POST /api/outfit-art, lib/outfitart.mjs): kept in Savit's data folder under
+  // Your own photo of an outfit slot (GET/POST /api/outfit-art, lib/outfitart.mjs): kept in SaVIt's data folder under
   // "<character>-<slot>", Save Garage's name for it, so it stays with the slot across saves. A big screenshot is made
   // at most 1600 pixels across (WebP) in the page before it is sent to the local server.
   const OA = { items: null, loading: false, busy: null, err: null };
@@ -269,14 +269,14 @@
     const body = `<div class="oe-main"><div>${s.slot === worn ? K.note(`${chars[w]} is wearing this outfit right now, so it can’t be edited. Change into another in the game first.`)
       : editor(X, c, s, n)}</div>${photo(w, s, n)}</div>`;
     return K.panel('Outfit editor', `${chars[w]}: ${used} of ${c.slots.length} outfit slots hold an outfit`, `
-      <p class="faint">Make or change ${chars[w]}’s saved outfits piece by piece. Savit writes a piece only where the game has been seen writing it for ${w === 'lucia' ? 'her' : 'him'}: in this save, in a game outfit, or on a PS5. Anything else needs a tick below, and the game may then hide the outfit or drop the piece.</p>
+      <p class="faint">Make or change ${chars[w]}’s saved outfits piece by piece. SaVIt writes a piece only where the game has been seen writing it for ${w === 'lucia' ? 'her' : 'him'}: in this save, in a game outfit, or on a PS5. Anything else needs a tick below, and the game may then hide the outfit or drop the piece.</p>
       <div class="oe-chips" role="group" aria-label="Outfit slots">${chips}</div>${body}`, { exp: true });
   }
 
   function editor(X, c, s, n) {
     const w = c.key, q = queued(oeKey(w, s.slot)), t = draftOf(w, s);
     if (s.unknown) {
-      return `${K.note(`Savit doesn’t know what wrote outfit slot ${n} (${s.pieces} pieces and no name), so it can only empty it.`, 'warn')}
+      return `${K.note(`SaVIt doesn’t know what wrote outfit slot ${n} (${s.pieces} pieces and no name), so it can only empty it.`, 'warn')}
         <div class="row"><button type="button" data-ctl="oe" data-act="empty">Empty slot ${n}</button>${q ? '<button type="button" class="quiet" data-ctl="oe" data-act="reset">Put back the original</button>' : ''}</div>`;
     }
     oeCheck(w);
@@ -346,7 +346,7 @@
       <div class="row">
         <button type="button" class="small" data-ctl="oe" data-act="code" ${has ? '' : 'disabled'}>Copy share code</button>
         <button type="button" class="small quiet" data-ctl="oe" data-act="export" ${has ? '' : 'disabled'}>Save to a file</button>
-        <small class="faint">Codes and files work in Savit and Save Garage.</small></div>
+        <small class="faint">Codes and files work in SaVIt and Save Garage.</small></div>
       ${codeBox}
       <details data-ctl="oe" data-act="share" ${OE.share || OE.imp || OE.impErr ? 'open' : ''}><summary>Import a shared outfit</summary>
         <textarea rows="2" data-ctl="oe" data-paste placeholder="Paste a code (SG1-L-… or SG1-J-…), or the whole chat message with one in it" aria-label="Outfit code">${esc(OE.paste)}</textarea>
@@ -410,7 +410,7 @@
 
   // ---- the Barber (barber.mjs, edits.barber.<who>.<kind>: an offer id): hair, colour, beard, brows and lashes
   const B_LABEL = { style: 'Hairstyle', colour: 'Hair colour', beard: 'Beard', beardColour: 'Beard colour', brows: 'Brows', lashes: 'Lashes' };
-  const B_WHY = { barber_no_hair: 'no look of theirs holds a hairstyle Savit knows', barber_layout: 'their looks aren’t laid out the way Savit expects', items_layout: 'the inventory can’t be read' };
+  const B_WHY = { barber_no_hair: 'no look of theirs holds a hairstyle SaVIt knows', barber_layout: 'their looks aren’t laid out the way SaVIt expects', items_layout: 'the inventory can’t be read' };
   CTL.set('wdb', (el, ev) => {
     if (ev.type !== 'change') return;
     const w = D.who, kind = el.dataset.kind, key = `wd:barber:${w}:${kind}`, Bb = R.barber;
@@ -502,7 +502,7 @@
     const c = H.characters?.[0];
     if (D.who !== 'lucia') return K.panel('Story hairstyles', 'Lucia only', '<p class="muted">The story hairstyles are Lucia’s. Switch to Lucia above to pick one.</p>');
     if (!c || c.problem) {
-      const why = { no_hair: 'no look of hers holds a hairstyle Savit knows', hair_layout: 'her looks aren’t laid out the way Savit expects' }[c?.problem] || c?.problem || 'unknown';
+      const why = { no_hair: 'no look of hers holds a hairstyle SaVIt knows', hair_layout: 'her looks aren’t laid out the way SaVIt expects' }[c?.problem] || c?.problem || 'unknown';
       return K.panel('Story hairstyles', 'Lucia', K.note(`Can’t change her hair in this save: ${esc(why)}${c?.problemReason ? ` (${esc(c.problemReason)})` : ''}.`));
     }
     const q = queued(HAIR), cur = q ? q.val : '';
@@ -552,7 +552,7 @@
   const EQ = { q: '', r: null, busy: false, add: false, ack: false };
   const EQ_WHY = {
     bad_hash: 'That isn’t a hash: use 1 to 8 hexadecimal digits, such as 0xD63D6549.',
-    unknown_item: 'Savit doesn’t know this item, so it won’t write it. Unknown hashes are never written.',
+    unknown_item: 'SaVIt doesn’t know this item, so it won’t write it. Unknown hashes are never written.',
     not_compatible: 'This item isn’t for this character.',
     not_owned: 'The character doesn’t have this item. Tick “Add it to the wardrobe if missing”.',
     unverified_slot: 'No game-written save shows this kind of item worn, so writing it is a guess. Tick “I understand” to try it anyway.',
@@ -561,8 +561,8 @@
     unknown_state: 'Garments in this slot are worn in more than one way, and this save doesn’t show which one this item uses, so it won’t be written.',
     kept_elsewhere: 'The game keeps what is worn at this slot outside the outfit in this save (as it does for hats and glasses), so it can’t be changed here. Use a saved outfit and the in-game wardrobe instead.',
     same_slot: 'Two items for the same slot are queued; only one can be worn.',
-    hides_outfit: 'On a PS5 this item made the game hide a whole saved outfit and didn’t show when put on this way, so Savit won’t put it on.',
-    equip_layout: 'This save’s wardrobe or worn outfit isn’t laid out the way Savit expects, so nothing can be put on. If another tool edited this save, try one the game wrote itself.',
+    hides_outfit: 'On a PS5 this item made the game hide a whole saved outfit and didn’t show when put on this way, so SaVIt won’t put it on.',
+    equip_layout: 'This save’s wardrobe or worn outfit isn’t laid out the way SaVIt expects, so nothing can be put on. If another tool edited this save, try one the game wrote itself.',
     verify_failed: 'The change didn’t read back as planned, so nothing would be written.',
     empty_slot: 'Pick a save first.' };
   const eqWhy = (c) => EQ_WHY[c] || `Can’t look this up (${c}).`;

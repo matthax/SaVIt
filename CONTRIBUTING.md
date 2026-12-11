@@ -1,16 +1,16 @@
-# Contributing to Savit
+# Contributing to SaVIt
 
-Thanks for helping. Savit changes saves people care about, so the rules are short and strict.
+Thanks for helping. SaVIt changes saves people care about, so the rules are short and strict.
 
 ## Reporting a problem
 
-- Use the [issue forms](https://github.com/matthax/savit/issues/new/choose): they ask for the version, how you run Savit
+- Use the [issue forms](https://github.com/matthax/savit/issues/new/choose): they ask for the version, how you run SaVIt
   (the exe or Node) and what you did, which is usually enough to find the cause.
 - **Don't attach save files or `vault.db`.** If a save is needed, it will be asked for privately. Hide your Windows user
   name in screenshots of paths.
-- Savit is a modified version of [Save Garage](https://github.com/NotHGM/save-garage). Report Savit's problems here, not
-  to Save Garage: NotHGM doesn't make, check or support Savit.
-- Nobody here will ask you to paste a command into PowerShell or download a "fix" from a comment. Download Savit only
+- SaVIt is a modified version of [Save Garage](https://github.com/NotHGM/save-garage). Report SaVIt's problems here, not
+  to Save Garage: NotHGM doesn't make, check or support SaVIt.
+- Nobody here will ask you to paste a command into PowerShell or download a "fix" from a comment. Download SaVIt only
   from this repository's [releases](https://github.com/matthax/savit/releases).
 
 ## Pull requests
@@ -23,7 +23,7 @@ Thanks for helping. Savit changes saves people care about, so the rules are shor
   same names ([lib/sg/PORTING.md](lib/sg/PORTING.md)). A fix to its logic should say whether Save Garage has the same
   problem, so it can be reported there too.
 - **Source only.** No prebuilt binaries, bundles or minified code. Releases are built by the release workflow.
-- **No dependencies.** Savit runs on Node.js alone, and the page has no build step.
+- **No dependencies.** SaVIt runs on Node.js alone, and the page has no build step.
 - **Code from other projects:** say where it comes from and under which licence, so its notice can be kept.
 
 ## Testing
@@ -33,7 +33,7 @@ npm test
 ```
 
 runs the engine tests (synthetic saves, plus your own saves read-only when it finds them), the money tests and the
-self-test. Say in the pull request what you ran and, for a change to what Savit writes, whether you loaded an edited
+self-test. Say in the pull request what you ran and, for a change to what SaVIt writes, whether you loaded an edited
 save in the game. Tests never write to real saves: point the app at a copy (`--saves <copy>`) to try an edit.
 
 ## Licence

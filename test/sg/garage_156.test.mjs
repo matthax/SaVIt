@@ -3,7 +3,7 @@
 // (impound, not_parked, parking, no_record, shared, layout), and a car in a safehouse's parking has its tracker taken out
 // with Experimental. xjessi's police Tempesta: an add with no spot was the "owned already" no-op whenever the save held a
 // Tempesta, plain or police; the same car now is the same model with the same look. Left out: ThePage and Translations
-// (save-garage's ui/app.js run under Node, its wiring and its ui/i18n/*.json strings): Savit's page is its own. The
+// (save-garage's ui/app.js run under Node, its wiring and its ui/i18n/*.json strings): SaVIt's page is its own. The
 // owner's saves: DELIVERED's read check (its four cars in a parking) and PLAIN_TEMPESTA (a given car) are skipped;
 // the untrack in a parking (DELIVERED) and the impound (IMPOUNDED) checks run on realSaves() instead, on the saves that
 // hold such a car, skipping when none does. test_copied_to_another_save needs PLAIN_TEMPESTA too.

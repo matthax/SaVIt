@@ -1,5 +1,5 @@
 // Saves from other platforms (lib/platforms.mjs, EXPERIMENTAL). Port of NotHGM/save-garage tests/test_platforms.py
-// on saves made here (nothing in them comes from a real save), sealed with Savit's own codec. RealPlatforms runs the
+// on saves made here (nothing in them comes from a real save), sealed with SaVIt's own codec. RealPlatforms runs the
 // round trips on the real saves on this computer, in memory, and skips without them (CI).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -86,7 +86,7 @@ test('Platforms_ContainerFoldersAreTheNamesFnv1a64', () => {
   assert.equal(P.containerFolder('SARC0015'), 'SARC0015~f3ad35e1a05a7da0');
   assert.equal(P.containerFolder('Player'), 'Player~333dc56ddffd8ea0');                // as VIctory's save_share tests have it
   assert.equal(P.fileName('a b/c.d'), 'a%20b%2Fc%2Ed');
-  assert.equal(P.containerFolder('SARC0003'), C.containerFolder('SARC0003'));          // the same folders Savit writes
+  assert.equal(P.containerFolder('SARC0003'), C.containerFolder('SARC0003'));          // the same folders SaVIt writes
 });
 
 test('Platforms_ManifestRoundTrips', () => {

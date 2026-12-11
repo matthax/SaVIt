@@ -2,7 +2,7 @@
 // free spots refused (woodstret, 1.51.0), and the Garage says exactly why. The phone's 40 vehicles (vehicle_limit):
 // every vehicle of the save counts, so a save at 40 refuses with garage spots free; and a story safehouse's parking takes
 // a car only with Experimental on, so with no free garage spot the engine says parking_only, not no_free_spot. Left out:
-// the Page class (save-garage's ui/app.js gaAddBlock run under Node, and its ui/i18n/*.json strings): Savit's page is its
+// the Page class (save-garage's ui/app.js gaAddBlock run under Node, and its ui/i18n/*.json strings): SaVIt's page is its
 // own. The playthrough saves (REAL, PARKING, MEGA) run on realSaves() instead, each check on the saves that meet its
 // precondition (REAL: a garage spot free and a parked car, also checked on the synthetic save; PARKING: garages full,
 // parking free; MEGA: at the vehicle limit with a spot free), skipping when none does.

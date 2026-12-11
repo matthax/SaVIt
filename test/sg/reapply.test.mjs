@@ -2,7 +2,7 @@
 // (lib/sg/reapply.mjs). A Completion line the save already reads as done is offered again only when the page's pick
 // for it would still change bytes, and applying that pick twice is idempotent. Synthetic saves: the stunts line, from a
 // stats section with every stunt done (as an older version wrote it, without the county rows), and the race challenge
-// medals. The page's picks are checked against Savit's public/areas/completion.js (LINE_PICK), so the engine checks
+// medals. The page's picks are checked against SaVIt's public/areas/completion.js (LINE_PICK), so the engine checks
 // what the button sends. The real saves on this computer, in memory: completed this version's way, nothing is offered.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

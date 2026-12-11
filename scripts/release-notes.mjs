@@ -13,13 +13,13 @@ process.stdout.write(`${m[1].trim()}
 
 ### Download
 
-- **Savit-${v}-windows-x64.exe**: everything in one file, no Node needed. Download it, put it anywhere (a folder of
+- **SaVIt-${v}-windows-x64.exe**: everything in one file, no Node needed. Download it, put it anywhere (a folder of
   its own is tidy) and double-click it: it starts in the background and opens in your browser. Windows SmartScreen may
   warn about an unrecognised app the first time, because the file isn't code-signed: More info, then Run anyway.
-- **Savit-${v}-node.zip**: the same app for people who have [Node.js](https://nodejs.org) 22.15 or newer. Unzip and
+- **SaVIt-${v}-node.zip**: the same app for people who have [Node.js](https://nodejs.org) 22.15 or newer. Unzip and
   run \`start.cmd\`.
 - **SHA256SUMS.txt**: checksums, to check a download (\`Get-FileHash <file>\` in PowerShell).
 
-Savit is based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage). It is a modified version, not the
+SaVIt is based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage). It is a modified version, not the
 official Save Garage, and NotHGM doesn't make, check or support it.
 `);

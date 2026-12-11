@@ -1,6 +1,6 @@
 # Third-party code in the page
 
-Savit's 3D views (off until you turn on **3D views** in Settings) use these libraries, unmodified, each under its
+SaVIt's 3D views (off until you turn on **3D views** in Settings) use these libraries, unmodified, each under its
 own licence in its folder. Each file was checked against the SHA-256 that jsDelivr publishes for the official npm
 release (`https://data.jsdelivr.com/v1/packages/npm/<name>@<version>?structure=flat`), and
 `test/sg/vendor.test.mjs` checks them again on every `npm test`.

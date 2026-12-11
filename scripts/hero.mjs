@@ -1,7 +1,7 @@
 // node scripts/hero.mjs: the README's painted pictures, laid out as pages and captured with the Edge or Chrome on this
 // computer (scripts/browser.mjs):
 //   docs/img/hero.jpg      the banner: the name and the line over a striped sunset
-//   docs/img/showcase.jpg  Savit's real overview screenshot in a window over a calm night coast
+//   docs/img/showcase.jpg  SaVIt's real overview screenshot in a window over a calm night coast
 //   docs/img/social.jpg    the card GitHub shows where the repository is linked (1280 x 640)
 // The backgrounds in docs/img/art are painted art, made with image generation from our own brief (no text, logos or
 // anything from a game in them; see CREDITS.md). The UI is never painted: the window holds the real screenshot. The
@@ -49,7 +49,7 @@ const hero = `<div class="card" style="background: url('${url(art('dusk-sun.jpg'
     .top .mark svg { width: 78px; height: 78px; }
     .top .tag { font-size: 36px; color: #f3ecfa; }
   </style>
-  <div class="top"><div class="mark">${icon}<h1>Savit</h1></div><p class="tag">Keep every save. Edit anything in it.</p></div>
+  <div class="top"><div class="mark">${icon}<h1>SaVIt</h1></div><p class="tag">Keep every save. Edit anything in it.</p></div>
 </div>`;
 
 // the app in a window over the calm night coast: the art across the bottom, its sky carried up to the top
@@ -72,7 +72,7 @@ const social = `<div class="card" style="background: url('${url(art('dusk-social
     .right .chips { font-size: 18px; margin-top: 6px; }
   </style>
   <div class="right">
-    <div class="mark">${icon}<h1>Savit</h1></div>
+    <div class="mark">${icon}<h1>SaVIt</h1></div>
     <p class="tag">Keep every save.<br>Edit anything in it.</p>
     <p class="sub">A save manager and editor for GTA VI story saves on PC.</p>
     <div class="chips"><span><b>Windows</b> one exe</span><span><b>Node</b> no dependencies</span><span><b>GPL-3.0</b></span></div>

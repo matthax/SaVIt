@@ -6,7 +6,7 @@
 // with a plain reason. Plus a read-only check on the real saves on this computer (test/sg/real.mjs).
 //
 // savedit.apply({'removeClothing': X}) is removeclothes.apply(X), the one step savedit.apply runs for it. Left out: Wiring,
-// which reads or runs save-garage's own app.py and ui/app.js; Savit's page and server are its own.
+// which reads or runs save-garage's own app.py and ui/app.js; SaVIt's page and server are its own.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as fl from '../../lib/sg/featurelib.mjs';
@@ -222,7 +222,7 @@ run('the stall through the edit and back', (mods) => {
   assert.deepEqual(owned(mods, b3, 'lucia'), owned(mods, b, 'lucia'));
 });
 
-test("wiring: the API and the page", { skip: "save-garage's app.py and ui/app.js; Savit's server and page are their own" }, () => {});
+test("wiring: the API and the page", { skip: "save-garage's app.py and ui/app.js; SaVIt's server and page are their own" }, () => {});
 
 // ---------------------------------------------------------------- the real saves on this computer (read only)
 run('real saves: status works on every save, and removing leaves only the inventory changed', ({ removeclothes: R }, t) => {

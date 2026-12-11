@@ -1,5 +1,5 @@
 // In place of NotHGM/save-garage tests/test_rd3_money_153.py, which checks Save Garage's own page (ui/app.js and its 12
-// languages): Savit's Money area (public/edit.js) keeps every control Save Garage's money panel has, marks the
+// languages): SaVIt's Money area (public/edit.js) keeps every control Save Garage's money panel has, marks the
 // experimental ones, and wires each to its handler. Static checks on the page's source; no browser.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

@@ -1,4 +1,4 @@
-// Savit front end. Plain JS, no build step; talks to the local server, live updates over /api/events.
+// SaVIt front end. Plain JS, no build step; talks to the local server, live updates over /api/events.
 'use strict';
 const $ = (s, r = document) => r.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -523,7 +523,7 @@ const PLAT_KIND = { jsav: 'a decrypted PS5 save', asav: 'a save file', slayer: '
 const slotName = (s) => (s === 'SARC0015' ? 'Autosave' : /^SARC\d{4}$/.test(s || '') ? `Manual ${Number(s.slice(4)) + 1}` : s || '?');
 function platList() {
   const P = S.plat; if (!P) return '';
-  const i = P.info, head = `<p style="margin:10px 0 6px"><b>${esc(P.name)}</b>: ${esc(PLAT_KIND[i.kind] || 'not a save Savit knows')}${i.platform ? ` from ${esc(PLAT[i.platform] || i.platform)}` : ''}${i.saves.length ? `, ${plural(i.saves.length, 'save', 'saves')}` : ''}.</p>`;
+  const i = P.info, head = `<p style="margin:10px 0 6px"><b>${esc(P.name)}</b>: ${esc(PLAT_KIND[i.kind] || 'not a save SaVIt knows')}${i.platform ? ` from ${esc(PLAT[i.platform] || i.platform)}` : ''}${i.saves.length ? `, ${plural(i.saves.length, 'save', 'saves')}` : ''}.</p>`;
   if (!i.saves.length) return `${head}<p class="bad-text">${esc(i.whyText || 'No GTA VI story saves in it.')}</p>`;
   const rows = i.saves.map((s) => {
     const cp = P.added[s.id], act = cp ? `<button class="small" data-open="${cp}">Open checkpoint #${cp}</button>`
@@ -565,7 +565,7 @@ function exportSave(src) {
   return run('Export', async () => {
     const opts = PLAT_TARGETS.map(([v, t, d], i) => `<label class="folder"><input type="radio" name="to" value="${v}" ${i ? '' : 'checked'}><span><b>${esc(t)}</b><small>${esc(d)}</small></span></label>`).join('');
     const slots = Array.from({ length: 16 }, (_, i) => `SARC${String(i).padStart(4, '0')}`).map((s) => `<option value="${s}" ${s === slot ? 'selected' : ''}>${esc(slotName(s))} (${s})</option>`).join('');
-    const v = await ask(`Export ${what} for another platform`, `<p class="muted" style="margin-top:0"><span class="pill-exp">Experimental</span> Made on this computer as a file to download; nothing is sent anywhere. Savit hasn't tested these on the platforms themselves: keep a copy of the save it replaces there.</p>${opts}
+    const v = await ask(`Export ${what} for another platform`, `<p class="muted" style="margin-top:0"><span class="pill-exp">Experimental</span> Made on this computer as a file to download; nothing is sent anywhere. SaVIt hasn't tested these on the platforms themselves: keep a copy of the save it replaces there.</p>${opts}
       <label class="folder"><span><b>The slot it goes to there</b><select name="slot" style="margin-top:4px">${slots}</select></span></label>`, 'Download');
     if (!v) return;
     const r = await fetch(`/api/platform/export?src=${encodeURIComponent(src)}&to=${encodeURIComponent(v.to)}&slot=${encodeURIComponent(v.slot)}`);
@@ -960,16 +960,16 @@ function viewSettings() {
     <div class="panel"><h3>Import saves</h3>
       <p>Adds every story save under a folder: old backups, another loader's saves, or loose files. Saves already in the vault are skipped.</p>
       <form class="row" id="importForm"><input id="importDir" style="width:520px" placeholder="C:\\path\\to\\backups"><button type="submit" class="primary">Import</button></form></div>
-    <div class="panel" id="platPanel"><h3>Saves from other platforms <span class="pill-exp" title="Save Garage marks it experimental, and Savit hasn't tested it on those platforms: keep the original">Experimental</span></h3>
+    <div class="panel" id="platPanel"><h3>Saves from other platforms <span class="pill-exp" title="Save Garage marks it experimental, and SaVIt hasn't tested it on those platforms: keep the original">Experimental</span></h3>
       <p>Open a save from a PS5, an Xbox, VIctory, Whiplash or another PC port: a decrypted PS5 save (SARC0003, memory.dat), a PS5 save file from Garlic Manager, a GarlicSaves chives.dat, an Xbox Save Game Data or a cloud-save download, or a VIctory export or 7952987A backup, zipped or not. Its saves go into the vault as checkpoints, and Restore puts one into any slot. To send a save the other way, use Export… on a slot or a checkpoint.</p>
-      <p class="muted">The file is read by Savit on this computer and goes nowhere else.</p>
+      <p class="muted">The file is read by SaVIt on this computer and goes nowhere else.</p>
       <div class="row"><input type="file" id="platFile" aria-label="A save file or zip from another platform"></div>
       <div id="platOut">${platList()}</div></div>
     <div class="panel"><h3>3D views</h3>
-      <p>Adds View in 3D to the cars in the Garage and the garments in the Wardrobe, with Save Garage's models of them: turn them around, try the game's paints on a car. NotHGM exports the models from the game's files and hosts them at savegarage.dev; Savit doesn't include them. A 3D view is a preview and never changes the save.</p>
-      <label class="switch"><input type="checkbox" id="models3d" ${s.models3d?.on ? 'checked' : ''}><span><b>Load 3D models from savegarage.dev</b><br><span class="muted">Off: Savit asks no other server for anything. On: when you open the Garage or the Wardrobe, the page downloads the list of models from savegarage.dev (about 23 MB), and a model when you open a 3D view. The requests carry nothing about you or your saves, and the models stay in the browser's cache only.</span></span></label></div>
+      <p>Adds View in 3D to the cars in the Garage and the garments in the Wardrobe, with Save Garage's models of them: turn them around, try the game's paints on a car. NotHGM exports the models from the game's files and hosts them at savegarage.dev; SaVIt doesn't include them. A 3D view is a preview and never changes the save.</p>
+      <label class="switch"><input type="checkbox" id="models3d" ${s.models3d?.on ? 'checked' : ''}><span><b>Load 3D models from savegarage.dev</b><br><span class="muted">Off: SaVIt asks no other server for anything. On: when you open the Garage or the Wardrobe, the page downloads the list of models from savegarage.dev (about 23 MB), and a model when you open a 3D view. The requests carry nothing about you or your saves, and the models stay in the browser's cache only.</span></span></label></div>
     <div class="panel"><h3>About</h3>
-      <p>Savit ${esc(s.version)}. Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>): a modified version, not made or supported by NotHGM.</p>
+      <p>SaVIt ${esc(s.version)}. Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>): a modified version, not made or supported by NotHGM.</p>
       <div class="row"><button data-go="credits">Credits</button><a href="https://github.com/matthax/savit" target="_blank" rel="noopener">github.com/matthax/savit</a></div></div>
   </div>`;
 }
@@ -979,7 +979,7 @@ document.addEventListener('change', (e) => {
   const on = e.target.checked;
   run('3D views', async () => {
     S.status = await api('PUT', '/api/settings', { models3d: { on } });
-    toast(on ? '3D views are on' : '3D views are off: Savit asks no other server for anything');
+    toast(on ? '3D views are on' : '3D views are off: SaVIt asks no other server for anything');
     setTimeout(() => location.reload(), 600);
   }).finally(() => { if (S.status) e.target.checked = !!S.status.models3d?.on; });
 });

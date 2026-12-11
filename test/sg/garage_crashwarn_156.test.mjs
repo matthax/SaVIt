@@ -4,7 +4,7 @@
 // Police Riot on its own, the Pulsebike, and the aircraft / APC / helicopters called with ScooterBrothers). Save Garage
 // writes exactly what it wrote before; the only change is one calm in-app warning (CRASH_WARN_TEXT) on those cards. These
 // tests check the warning is carried for each listed vehicle / call and not for an unaffected one. Left out: Wiring and
-// Strings (save-garage's ui/app.js and ui/i18n/*.json): Savit's page is its own.
+// Strings (save-garage's ui/app.js and ui/i18n/*.json): SaVIt's page is its own.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from './garagesynth.mjs';

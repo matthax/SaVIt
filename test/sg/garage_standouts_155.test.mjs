@@ -7,7 +7,7 @@
 // The RealSave class ran on save-garage's private REAL save; its checks are generic (add to a free standard garage spot,
 // every other car as before), so here they run on each real save on this machine (read only, in memory): in a free
 // standard garage spot it has, or, for an early save with none, in one of a standard garage given in memory first
-// (e_garagehelp.realGarageSaves); they skip without real saves. Left out: the Page class (save-garage's ui/app.js under Node and ui/i18n): Savit's page
+// (e_garagehelp.realGarageSaves); they skip without real saves. Left out: the Page class (save-garage's ui/app.js under Node and ui/i18n): SaVIt's page
 // is its own. test_generator_is_in_step is skipped: it needs the game data and recipes on save-garage's machine (and
 // runs its Python generator).
 import { test } from 'node:test';

@@ -2,7 +2,7 @@
 // additional terms in NOTICE): standout weapons written exactly the way the game's pickup writes them (vyriith's Xbox
 // saves from just before and just after picking up Lyle's H&L .38, save-garage #156), and Gil's Kalinga .50 as a story
 // standout weapon (GitHub #194), on synthetic saves only. Left out: the owner's game-written saves and his game file for
-// the award generator (paths on his machine; the real-save checks in guns_real.test.mjs read Savit's saves instead), the
+// the award generator (paths on his machine; the real-save checks in guns_real.test.mjs read SaVIt's saves instead), the
 // generator's source, and the page and translation checks (the UI's). savedit.apply({guns: x}) and copyedits wait (todo).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

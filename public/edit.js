@@ -1,4 +1,4 @@
-/* Savit's Edit tab. Every area of the save that Save Garage edits, one area at a time. A change you make is queued in
+/* SaVIt's Edit tab. Every area of the save that Save Garage edits, one area at a time. A change you make is queued in
    the bar at the bottom, and nothing is written until you review the queue and apply it: then the server makes every
    queued change in one go (lib/sg/apply.mjs, in Save Garage's order), checkpoints the save first and writes it once.
    Shares app.js's globals (S, $, esc, api, ask, toast, run, ...). */
@@ -13,7 +13,7 @@ const QKEY = (slot) => `savit.queue.${slot}`;
 function pend(slot = S.sel?.slot) {
   if (!S.pends[slot]) {
     S.pends[slot] = new Map();
-    try { const j = JSON.parse(localStorage.getItem(QKEY(slot)) || 'null'); if (j?.entries?.length) { S.pends[slot] = new Map(j.entries); S.pendSha[slot] = j.sha; } } catch { /* a queue from an older Savit */ }
+    try { const j = JSON.parse(localStorage.getItem(QKEY(slot)) || 'null'); if (j?.entries?.length) { S.pends[slot] = new Map(j.entries); S.pendSha[slot] = j.sha; } } catch { /* a queue from an older SaVIt */ }
   }
   return S.pends[slot];
 }
@@ -323,7 +323,7 @@ function onMoneyStacks(el) {
 
 // ---- areas still to be laid out: what the save holds, read-only ----
 function genericPanel(title, v) {
-  return `<section class="panel"><h3>${esc(title)}<small>read from the save</small></h3><details><summary>What Savit read</summary><pre class="mono raw">${esc(JSON.stringify(v, null, 1).slice(0, 20000))}</pre></details></section>`;
+  return `<section class="panel"><h3>${esc(title)}<small>read from the save</small></h3><details><summary>What SaVIt read</summary><pre class="mono raw">${esc(JSON.stringify(v, null, 1).slice(0, 20000))}</pre></details></section>`;
 }
 function areaParts(r, names) { return Object.entries(names).map(([p, t]) => (bad(r[p]) ? partNote(t, r[p]) : genericPanel(t, r[p]))).join(''); }
 function areaWorld(r) { return areaParts(r, { world: 'Time, health and armour', fog: 'Map', teleport: 'Where you load in', radio: 'Radio', contacts: 'Phone contacts' }); }
@@ -372,7 +372,7 @@ async function edApply() {
 // why a change was left out of a copy, in words
 const COPY_WHY = { not_in_save: 'that save doesn’t have it', not_carried: 'not carried there', not_found: 'not found in this save', not_offered: 'not offered there',
   raw: 'Save data edits name this save’s own rows', own_save: 'repairs and removals name this save’s own things', slot_in_use: 'no empty outfit slot there',
-  standout_needs_spot: 'needs a spot picked in that save', bad_request: 'not something Savit can copy', outfits_layout: 'its outfits aren’t laid out as expected',
+  standout_needs_spot: 'needs a spot picked in that save', bad_request: 'not something SaVIt can copy', outfits_layout: 'its outfits aren’t laid out as expected',
   outfit_slots: 'edited outfits name this save’s slots: save one to a file and load it in the other save', autosave_too_big: 'the save would get too big', empty: 'the slot is empty', 'does not verify': 'the save doesn’t verify' };
 const copyWhy = (w) => COPY_WHY[w] || (String(w).startsWith('tracker_') ? 'the tracker removal isn’t open there' : `that save refused it (${w})`);
 const copyLabel = (x) => `${String(x.label || x.part).replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase())}${x.count > 1 ? ` (${x.count})` : ''}`;
@@ -430,17 +430,17 @@ document.addEventListener('toggle', (e) => { if (e.target.classList?.contains('e
 // ---- credits ----
 function viewCredits() {
   return `<div class="settings credits">
-    <div class="head"><div><h1>Credits</h1><div class="sub">Savit ${esc(S.status?.version || '')}, free software under the GNU GPL version 3.</div></div></div>
+    <div class="head"><div><h1>Credits</h1><div class="sub">SaVIt ${esc(S.status?.version || '')}, free software under the GNU GPL version 3.</div></div></div>
     <div class="panel"><h3>Save Garage</h3>
       <p class="attr">Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>)</p>
-      <p>Savit's editor is a port of Save Garage's engine from Python to JavaScript. What the save holds, where it holds it and what the game accepts was worked out by NotHGM and the people Save Garage credits: the research, the reference saves and the tests are theirs.</p>
-      <p>Savit is a modified version of Save Garage, not the official one, and NotHGM doesn't make, check or support it. Report Savit's problems at <a href="https://github.com/matthax/savit/issues" target="_blank" rel="noopener">github.com/matthax/savit</a>, not to Save Garage.</p>
+      <p>SaVIt's editor is a port of Save Garage's engine from Python to JavaScript. What the save holds, where it holds it and what the game accepts was worked out by NotHGM and the people Save Garage credits: the research, the reference saves and the tests are theirs.</p>
+      <p>SaVIt is a modified version of Save Garage, not the official one, and NotHGM doesn't make, check or support it. Report SaVIt's problems at <a href="https://github.com/matthax/savit/issues" target="_blank" rel="noopener">github.com/matthax/savit</a>, not to Save Garage.</p>
       <p>View in 3D shows Save Garage's 3D assets: models NotHGM exports from the game's files and hosts at savegarage.dev, loaded only while 3D views is on in Settings.</p>
-      <p>Save Garage's own credits, and its notice with the terms the port follows, ship with Savit in <span class="mono">CREDITS-save-garage.md</span> and <span class="mono">NOTICE</span>.</p></div>
-    <div class="panel"><h3>Savit</h3>
-      <p>The vault, background capture, exact restores and the PC save format are Savit's own, built on Node.js alone.</p>
+      <p>Save Garage's own credits, and its notice with the terms the port follows, ship with SaVIt in <span class="mono">CREDITS-save-garage.md</span> and <span class="mono">NOTICE</span>.</p></div>
+    <div class="panel"><h3>SaVIt</h3>
+      <p>The vault, background capture, exact restores and the PC save format are SaVIt's own, built on Node.js alone.</p>
       <p>The 3D views are drawn with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> and the decoder from <a href="https://github.com/zeux/meshoptimizer" target="_blank" rel="noopener">meshoptimizer</a>, both MIT licensed.</p>
-      <p>Grand Theft Auto VI is a trademark of Take-Two Interactive. Savit is a fan-made tool, not made, approved or endorsed by Rockstar Games or Take-Two Interactive.</p></div></div>`;
+      <p>Grand Theft Auto VI is a trademark of Take-Two Interactive. SaVIt is a fan-made tool, not made, approved or endorsed by Rockstar Games or Take-Two Interactive.</p></div></div>`;
 }
 
 /* ---- the control kit: what every area builds its controls from ----

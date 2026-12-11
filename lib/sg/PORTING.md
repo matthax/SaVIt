@@ -1,11 +1,11 @@
 # lib/sg: the save-garage engine, in JavaScript
 
 `lib/sg` is a port of the engine of [Save Garage](https://github.com/NotHGM/save-garage) by NotHGM (GPL-3.0, with
-the additional terms in its NOTICE, which Savit keeps: see `NOTICE` at the root). Each `engine/<name>.py` becomes
+the additional terms in its NOTICE, which SaVIt keeps: see `NOTICE` at the root). Each `engine/<name>.py` becomes
 `lib/sg/<name>.mjs`, with the same function and constant names, so a module ports line for line and a later
 save-garage change can be followed by diffing the Python.
 
-Savit runs on plain Node (22+) with no dependencies. Keep it that way: no npm packages, no build step for the library.
+SaVIt runs on plain Node (22+) with no dependencies. Keep it that way: no npm packages, no build step for the library.
 
 ## Layout
 

@@ -45,7 +45,7 @@ function noHides(fn) {
     try { return fn(); } finally { Object.assign(E.HIDES, keep); }
   };
 }
-// noHides for a test that awaits (Savit's savedit.apply, lib/sg/apply.mjs, is async)
+// noHides for a test that awaits (SaVIt's savedit.apply, lib/sg/apply.mjs, is async)
 function noHidesA(fn) {
   return async () => {
     const keep = { ...E.HIDES };
@@ -414,9 +414,9 @@ test('real saves: inspect every character, equip one owned garment, only the two
   assert.ok(edited > 0, 'no real save had a garment to put on');
 });
 
-// Savit: the Wardrobe's Wear by hash (public/areas/wardrobe.js EQ_WHY) has words for every refusal equip.mjs gives
+// SaVIt: the Wardrobe's Wear by hash (public/areas/wardrobe.js EQ_WHY) has words for every refusal equip.mjs gives
 // (bad_request is a malformed edit, which the page never builds)
-test("Savit's Wear by hash has words for every refusal", async () => {
+test("SaVIt's Wear by hash has words for every refusal", async () => {
   const fs = await import('node:fs');
   const src = fs.readFileSync(new URL('../../lib/sg/equip.mjs', import.meta.url), 'utf8');
   const codes = new Set([...src.matchAll(/FeatureError\('([a-z_]+)'/g)].map((m) => m[1]));

@@ -6,7 +6,7 @@
 // edit again changing nothing, and the refusals. Clearing and replacing a slot. Plus a read-only check on the real saves
 // on this computer (test/sg/real.mjs).
 //
-// Left out: the ui/i18n translation checks and the ui/app.js text checks (save-garage's page; Savit's page is its own),
+// Left out: the ui/i18n translation checks and the ui/app.js text checks (save-garage's page; SaVIt's page is its own),
 // and the tools/gen_gamewardrobe.py run (a subprocess of save-garage's code). savedit.apply({'outfits': X}) is
 // outfits.apply(X), the one step savedit.apply runs for it; {'items': .., 'outfits': ..} is items.apply then
 // outfits.apply, savedit.apply's order. copyedits is a later port: its test is todo.

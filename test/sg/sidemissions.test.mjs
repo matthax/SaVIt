@@ -1,7 +1,7 @@
 // Port of NotHGM/save-garage tests/test_sidemissions.py (GPL-3.0, with the additional terms in NOTICE): optional tasks
 // recorded as done (lib/sg/sidemissions.mjs). Synthetic saves first: which tasks a save offers, the refusals (choice
 // groups, missables, tasks not offered or withdrawn, the experimental switch), the exact shape written, and the
-// read-back check catching a wrong write. Then the catalog against its rules, the PS5-only gate (Savit edits PC saves),
+// read-back check catching a wrong write. Then the catalog against its rules, the PS5-only gate (SaVIt edits PC saves),
 // and the real saves on this computer, read-only and in memory. The generator checks (tools/gen_sidemissions_manifest.py)
 // are not ported: the catalog is data/sg/sidemissionsdata.json, converted from Save Garage's module.
 import { test } from 'node:test';
@@ -210,7 +210,7 @@ test('Catalog: rules', () => {
   assert.equal(SMD.TASKS.size, 264);
   assert.equal(SMD.REFUSED.size, 37);
 });
-test('Gate: PS5 only, so Savit refuses it on PC saves before writing', () => {
+test('Gate: PS5 only, so SaVIt refuses it on PC saves before writing', () => {
   assert.deepEqual(A.ps5Only({ completion: { sidemissions: { experimental: true, tasks: 'offered' } } })[0], 'completion.sidemissions');
   assert.equal(A.ps5Only({ completion: { gangs: { counter_only: true } } }), null);
   assert.equal(A.ps5Only({}), null);

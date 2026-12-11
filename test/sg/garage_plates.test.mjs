@@ -6,7 +6,7 @@
 // record and another plate instead, and the in-place change of a record's plate and CRC-32. Synthetic records only
 // (record() and section() are in garagesynth.mjs). Python bytes plates are latin1 strings here, so a Python str where
 // bytes belong (the wrong type) is a Buffer. Left out: EveryCar.test_the_page and PageBoxes (save-garage's own
-// ui/app.js, the latter run under node by subprocess; Savit's page is its own).
+// ui/app.js, the latter run under node by subprocess; SaVIt's page is its own).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from './garagesynth.mjs';

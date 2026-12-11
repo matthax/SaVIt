@@ -1,6 +1,18 @@
 # Changelog
 
-Savit's versions, newest first. Each release on GitHub carries its section of this file.
+SaVIt's versions, newest first. Each release on GitHub carries its section of this file.
+
+## 0.9.1
+
+The name is written **SaVIt** now, with the VI in capitals, in the app, its exports, the docs and the release files
+(`SaVIt-0.9.1-windows-x64.exe`, `SaVIt-0.9.1-node.zip`). Nothing else changes: the exe is still `savit.exe`, the
+address and the vault are where they were, and a start-at-sign-in shortcut made by an older version keeps working.
+
+- **A painted README.** A banner and the overview in a window over a night coast, painted with image generation from
+  our own brief (no game art), with the real UI and real text over them. `scripts/hero.mjs` rebuilds them, and
+  `docs/img/art/README.md` holds the prompts. The screenshots and demos are retaken with the new name.
+- **Money cards** are a little wider, so the wallets and the stash fill the row and a card's name stays on one line
+  with its (i) when it is marked Experimental.
 
 ## 0.9.0
 
@@ -26,7 +38,7 @@ A calmer Edit tab, from a review of the UI: less text in the way, long areas fol
 View in 3D, Save Garage's 3D views, for the cars in the Garage and the garments in the Wardrobe. Off until you turn
 it on.
 
-- **3D views (Settings).** One switch. Off, Savit asks no other server for anything, as before. On, the Garage and the
+- **3D views (Settings).** One switch. Off, SaVIt asks no other server for anything, as before. On, the Garage and the
   Wardrobe load the list of Save Garage's 3D models from savegarage.dev, where NotHGM hosts the models exported from
   the game's files, and View in 3D loads a model when you open it. The requests carry no cookies, no referrer and
   nothing about your saves.
@@ -48,7 +60,7 @@ it on.
 
 The Money area catches up with Save Garage's money panel.
 
-- **BuckMe pending (experimental).** Deposits BuckMe hasn't paid in yet get their own card. Savit writes them the way
+- **BuckMe pending (experimental).** Deposits BuckMe hasn't paid in yet get their own card. SaVIt writes them the way
   Save Garage does: one inventory row, and the ledger's queue split into entries of half the BuckMe limit, at most 100,
   that the game pays into checking as room opens up. Entries the game wrote are kept.
 - **Fixes for the bank.** Money an older Save Garage put in Family Savings boxes under the bank, where the game can't
@@ -80,7 +92,7 @@ Saves from other platforms, a real map of Leonida for where you load in, and pla
   longer counted as experimental. The plates Save Garage hasn't seen the game keep (the placeholder plate, or a record
   the game sometimes saves as the placeholder) are marked Experimental with the reason, and a plate that ends in a blank
   says the game will show the car's registered plate instead.
-- **Large replies are compressed again.** A mangled pattern had stopped Savit from gzipping big API replies since
+- **Large replies are compressed again.** A mangled pattern had stopped SaVIt from gzipping big API replies since
   0.2.0.
 - **The skipped tests, listed.** `docs/SKIPPED-TESTS.md` sorts the engine tests that skip by
   why: most need Save Garage's private saves or a save further into the game. `npm run test:skips` makes the list
@@ -88,10 +100,10 @@ Saves from other platforms, a real map of Leonida for where you load in, and pla
 
 ## 0.5.1
 
-Merge Cars, the last of Save Garage's edits Savit didn't have, and a README with demos.
+Merge Cars, the last of Save Garage's edits SaVIt didn't have, and a README with demos.
 
 - **Garage: Merge Cars.** Save Garage's My Mods (a feature by expcodes): put any car's parts on a parked car, or take
-  its own parts off. Save Garage picks them in a 3D viewer; Savit lists every model's parts by slot, and a part put on
+  its own parts off. Save Garage picks them in a 3D viewer; SaVIt lists every model's parts by slot, and a part put on
   takes the place of what the car has in that slot. Experimental.
 - **Fixed: the Outfit editor's search took one letter.** Typing in "Add a piece" redrew the editor and lost the cursor
   after the first key. A redraw of an Edit area now keeps the field you're typing in.
@@ -103,10 +115,10 @@ Merge Cars, the last of Save Garage's edits Savit didn't have, and a README with
 
 ## 0.5.0
 
-Savit now edits what Save Garage edits. Its engine is ported to JavaScript in `lib/sg`, one module per Python module.
+SaVIt now edits what Save Garage edits. Its engine is ported to JavaScript in `lib/sg`, one module per Python module.
 Features Save Garage calls experimental are marked Experimental here too.
 
-- **`savit.exe`**: Savit in one file with Node included, for Windows without Node. Built by the release workflow,
+- **`savit.exe`**: SaVIt in one file with Node included, for Windows without Node. Built by the release workflow,
   with `SHA256SUMS.txt`. Also `--version` and `--selftest`.
 - **The Edit tab.** Changes wait in a queue that survives a restart. Review shows what the edit does, worked out on the
   save, before anything is written, and the save is checkpointed first. Queued edits can be copied to other saves, and
@@ -135,7 +147,7 @@ Not ported, on purpose: Save Garage's 3D views, Merge Cars, and its PS5 and Xbox
 
 ## 0.3.0
 
-- Renamed to Savit. Settings and the vault move from `%LOCALAPPDATA%\vi-save-manager` on their own.
+- Renamed to SaVIt. Settings and the vault move from `%LOCALAPPDATA%\vi-save-manager` on their own.
 - Edit the relationship (and an experimental override), the criminal profile's breaking points, every skill and the
   special meter.
 

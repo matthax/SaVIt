@@ -1,5 +1,5 @@
 // Ports of NotHGM/save-garage tests/test_remove_items.py and tests/test_items_no_base_kit.py (the synthetic parts; the
-// game-written saves of the save-garage owner aren't here). savedit.apply is Savit's apply.mjs apply (async).
+// game-written saves of the save-garage owner aren't here). savedit.apply is SaVIt's apply.mjs apply (async).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as fl from '../../lib/sg/featurelib.mjs';

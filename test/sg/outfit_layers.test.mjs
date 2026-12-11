@@ -2,7 +2,7 @@
 // tests/test_outfit_layers.py: LAYERS against the game's own outfits, each allowed pair through the Outfit editor's check
 // and apply (and what apply wrote passes the same check again), two pieces at one slot still refused, the page's pairs.
 // Every test needs lib/sg/outfiteditor.mjs (todo until it exists). Its Page class (ui/app.js and the translations) is not
-// ported: Savit's page is not save-garage's.
+// ported: SaVIt's page is not save-garage's.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as fl from '../../lib/sg/featurelib.mjs';
@@ -98,4 +98,4 @@ test('the page gets the pairs', { todo }, () => {
   assert.ok('lucia' in chars(b));
 });
 
-test('page: picker, add piece by code, translations', { skip: "reads save-garage's ui/app.js and ui/i18n: not Savit's page" }, () => {});
+test('page: picker, add piece by code, translations', { skip: "reads save-garage's ui/app.js and ui/i18n: not SaVIt's page" }, () => {});

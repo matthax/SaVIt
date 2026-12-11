@@ -154,7 +154,7 @@ test('page: races and drones are the tested lines', () => {
   assert.deepEqual(A.LINES.filter((x) => x[5] === 'experimental'), []);
 });
 
-// Save Garage's page half (strings of its ui/app.js) has no counterpart: Savit's page is its own; the engine half is here
+// Save Garage's page half (strings of its ui/app.js) has no counterpart: SaVIt's page is its own; the engine half is here
 test('page: reapply.choice writes races and drones full', async () => {
   const reapply = await import('../../lib/sg/reapply.mjs');
   for (const line of [{ key: 'races', confidence: 'tested' }, { key: 'drones', confidence: 'tested' }]) {

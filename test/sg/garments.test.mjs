@@ -1,7 +1,7 @@
 // lib/sg/garments.mjs (and the garmentdata table): port of save-garage tests/test_garments.py. Every name found by
 // hashing hashes to its garment, the StateName words hash to their states, the priority garments read as the research
 // found them, candidates are never shown as a garment's own model, and nothing in it reaches the tables that decide what
-// an edit writes. Its Route class (GET /api/garments through app.py) is not ported: Savit has no app.py; build() is what
+// an edit writes. Its Route class (GET /api/garments through app.py) is not ported: SaVIt has no app.py; build() is what
 // that route returns, and the tests here call it.
 import test from 'node:test';
 import assert from 'node:assert/strict';

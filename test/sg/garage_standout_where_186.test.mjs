@@ -3,7 +3,7 @@
 // Port Gellhorn Station Garage (an edition garage) and the Billionaire penthouse's parking had room. The refusal was
 // right (a standout goes only in an indoor spot of a standard garage); the engine's half: a standout's bad_spot names
 // the garage and the reason as its detail (an edition garage, parking, a garage given in the same edit), on a synthetic
-// save. Left out: the Page class (save-garage's ui/app.js run under Node, and its gaGarages source): Savit's page is its
+// save. Left out: the Page class (save-garage's ui/app.js run under Node, and its gaGarages source): SaVIt's page is its
 // own. test_backup_with_the_reporters_layout is skipped: it needs save-garage's private backup.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

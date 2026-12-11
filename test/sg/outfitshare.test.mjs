@@ -4,7 +4,7 @@
 // from a chat with its formatting, fitting a code's flag and name to the slot it goes into, and an imported outfit going
 // through the Outfit editor's own check (the synthetic saves; the real saves on this computer, read in memory, when there
 // are any). Save Garage's checks of its own page script and translations (ui/outfitshare.js, app.js, i18n) have no
-// counterpart: Savit's page reads codes and files through the server, with this module.
+// counterpart: SaVIt's page reads codes and files through the server, with this module.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { crc32 } from 'node:zlib';

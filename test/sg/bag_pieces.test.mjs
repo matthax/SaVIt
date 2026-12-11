@@ -1,7 +1,7 @@
 // Port of NotHGM/save-garage tests/test_bag_pieces.py: bags in the Outfit editor (after 1.54.0, tryonpieces BAGS):
 // other characters' air tank colours to try on (the waist bags were removed after the owner's PS5 test), the game's own
 // air tanks, the "for looks only" line, and the gloves the catalogue files under "bags". The page checks (save-garage's
-// ui/app.js and its translations) are left out: Savit's page is its own. The edit checks need the Outfit editor
+// ui/app.js and its translations) are left out: SaVIt's page is its own. The edit checks need the Outfit editor
 // (outfiteditor, a later port): todo until then.
 import test from 'node:test';
 import assert from 'node:assert/strict';

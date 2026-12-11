@@ -100,7 +100,7 @@ test('PendingMoney: bank and pending stats stay in step in either order', () => 
   }
 });
 
-// Savit: copyedits takes Savit's money edits ({kind, character, to}), so the copy names pending by kind
+// SaVIt: copyedits takes SaVIt's money edits ({kind, character, to}), so the copy names pending by kind
 test('PendingMoney: copyedits matches and clamps pending', () => {
   const src = make_save({ tier: 4, bank_vals: { 0: 15000, 1: 85000, 2: 400000, 3: 1500000 } });
   const dst = make_save({ tier: 1, bank_vals: { 0: 5000 } });

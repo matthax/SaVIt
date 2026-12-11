@@ -1,7 +1,7 @@
 // Port of NotHGM/save-garage tests/test_models3d.py (GPL-3.0, with the additional terms in NOTICE): where the page may
 // ever reach for a model, what a model file must be before it is shown, and the page's Content-Security-Policy.
 // Save Garage's endpoint tests (its own server) are here as checks of lib/app.mjs's routes and policy; the vendored
-// files' hashes are test/sg/vendor.test.mjs. Savit: 3D is off until the player turns it on.
+// files' hashes are test/sg/vendor.test.mjs. SaVIt: 3D is off until the player turns it on.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -33,7 +33,7 @@ test('Addresses: the assets address', () => {
   assert.equal(M.settings({ models3d: { assetsBase: '' } }).assetsBase, '');
 });
 
-test('Savit: off until the player turns it on', () => {
+test('SaVIt: off until the player turns it on', () => {
   for (const s of [undefined, {}, { models3d: {} }, { models3d: { on: false } }, { models3d: { on: 'yes' } }]) {
     assert.equal(M.settings(M.savitConfig(s)).assetsBase, '', JSON.stringify(s));
   }

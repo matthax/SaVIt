@@ -2,7 +2,7 @@
 // in NOTICE), on synthetic saves only: an empty checking account ($0 with own boxes) read, filled, repaired and copied;
 // the safehouse bed stash under property_storage read apart from Lucia's wallet, filled and lowered, its stats kept in
 // step, protected in the stats editor, and copied. MissingAmmo is in ammo.test.mjs; app.py's helpers are the page's.
-// savedit.apply is lib/sg/apply.mjs's apply here, and copies take Savit's money edits ({kind, character, to}).
+// savedit.apply is lib/sg/apply.mjs's apply here, and copies take SaVIt's money edits ({kind, character, to}).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as M from '../../lib/sg/money.mjs';
@@ -208,7 +208,7 @@ test('BedStash: stash, bank repair and cash in one edit', () => {
   assert.equal(by_kind(out, 'bank')[0].foreignBoxes, 0);
 });
 
-// Savit: ITEM_MAX is a constant of the module here, so the inventory is filled to the item budget instead
+// SaVIt: ITEM_MAX is a constant of the module here, so the inventory is filled to the item budget instead
 test('BedStash: refused at the item limit', () => {
   const base = money_save({ tier: 2, stash_boxes: emptyStash() });
   const b = money_save({ tier: 2, stash_boxes: emptyStash(), filler: M.ITEM_MAX + M.ITEM_HEADROOM - inv0(base).items_n });
@@ -219,8 +219,8 @@ test('BedStash: refused at the item limit', () => {
   }
 });
 
-// Savit: the Money area's read and apply (lib/sg/apply.mjs) carry Save Garage's bank fields and flags
-test('Savit: the read gives the fields the Money area uses, and apply takes stacks and repair', async () => {
+// SaVIt: the Money area's read and apply (lib/sg/apply.mjs) carry Save Garage's bank fields and flags
+test('SaVIt: the read gives the fields the Money area uses, and apply takes stacks and repair', async () => {
   const b = money_save({ tier: 2, bank_money: { 0: [5000] }, foreign: true });
   const r = await A.read(b, ['money']), bank = r.money.items.find((x) => x.kind === 'bank');
   assert.deepEqual([bank.tier, bank.max, bank.foreignBoxes, bank.stuck, bank.spendable], ['silver', 100000, 1, 0, 5000]);

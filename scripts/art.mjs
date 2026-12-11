@@ -42,7 +42,7 @@ function banner() {
   // the sun: the app icon's striped sunset, bars widening towards the horizon
   const sx = 196, sy = 150, sr = 92;
   const cuts = [[0.1, 5], [0.34, 7], [0.56, 9], [0.76, 12]].map(([f, h]) => `<rect x="${sx - sr}" y="${r1(sy + f * sr)}" width="${2 * sr}" height="${h}" fill="#000"/>`).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="Savit: keep every save, edit anything in it">
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" aria-label="SaVIt: keep every save, edit anything in it">
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.night}"/><stop offset="1" stop-color="#231a36"/></linearGradient>
     <linearGradient id="sun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.deep}"/><stop offset=".55" stop-color="${C.flamingo}"/><stop offset="1" stop-color="${C.sodium}"/></linearGradient>
@@ -55,7 +55,7 @@ function banner() {
     <rect width="${W}" height="${H}" fill="url(#glow)"/>
     <g fill="${C.lilac}" opacity=".45">${stars}</g>
     <circle cx="${sx}" cy="${sy}" r="${sr}" fill="url(#sun)" mask="url(#stripes)"/>
-    <text x="336" y="150" font-family="${FONT}" font-size="112" font-weight="700" letter-spacing="-2" fill="${C.text}">Savit</text>
+    <text x="336" y="150" font-family="${FONT}" font-size="112" font-weight="700" letter-spacing="-2" fill="${C.text}">SaVIt</text>
     <text x="340" y="196" font-family="${FONT}" font-size="30" font-weight="600" fill="${C.text}" opacity=".92">Keep every save. Edit anything in it.</text>
     <text x="340" y="228" font-family="${FONT}" font-size="19" fill="${C.muted}">A save manager and editor for GTA VI story saves on PC</text>
     <line x1="${x0}" y1="${base + 0.5}" x2="${x1}" y2="${base + 0.5}" stroke="${C.haze}" stroke-width="1"/>

@@ -1,4 +1,4 @@
-[Savit](../README.md) › [Docs](README.md) › How it works
+[SaVIt](../README.md) › [Docs](README.md) › How it works
 
 # How it works
 
@@ -12,7 +12,7 @@
 - **Checkpoints are the rollback.** One is taken before every write.
 - **Local only.** The server listens on 127.0.0.1, rejects other Host headers, and needs an `x-vi: 1` header for
   anything that changes something, so a web page can't drive it.
-- **Game files are never touched.** Savit writes only to the saves folder and its own data folder.
+- **Game files are never touched.** SaVIt writes only to the saves folder and its own data folder.
 
 ## The vault
 

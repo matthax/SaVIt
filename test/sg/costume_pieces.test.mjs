@@ -3,7 +3,7 @@
 // port). Display data (names, families, notes, search words); never a catalogue item, so never added to a wardrobe; an
 // outfit holding one is written only with the outfit's allowUnwritten, refused plainly without, and refused on the other
 // character. The search and page checks (save-garage's ui/garmentsearch.js, ui/app.js, translations) are left out:
-// Savit's page is its own. The edit checks need outfiteditor and the looks moddedlooks (later ports): todo until then.
+// SaVIt's page is its own. The edit checks need outfiteditor and the looks moddedlooks (later ports): todo until then.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as fl from '../../lib/sg/featurelib.mjs';

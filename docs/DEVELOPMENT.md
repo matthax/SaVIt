@@ -1,4 +1,4 @@
-[Savit](../README.md) › [Docs](README.md) › Development
+[SaVIt](../README.md) › [Docs](README.md) › Development
 
 # Development
 

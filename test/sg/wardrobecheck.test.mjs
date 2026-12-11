@@ -1,7 +1,7 @@
 // Port of NotHGM/save-garage tests/test_wardrobecheck.py (lib/sg/wardrobecheck.mjs, 1.52.0): the clothes an earlier
 // download's saved edit added are looked for in every save of a new download, and the page is told when no save has
 // them ('missing') or another save does ('elsewhere'). On the small synthetic save of test_outfits (wardrobesynth), and
-// read only on the real saves. The Python's App tests drive save-garage's app.py (its download folders): Savit's server
+// read only on the real saves. The Python's App tests drive save-garage's app.py (its download folders): SaVIt's server
 // is its own, so only their given() check is ported. The Python edits through savedit.apply (a later port), which hands
 // the 'items' choice to items.apply: here items.apply directly.
 import test from 'node:test';

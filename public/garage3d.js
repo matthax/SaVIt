@@ -1,7 +1,7 @@
 // Port of NotHGM/save-garage ui/garage3d.js (GPL-3.0, with the additional terms in NOTICE): what to load for a car of
 // the Save Garage 3D assets, read from their manifest.json (format "save-garage-web3d/1", made by the web3d export from
 // the game's own files). No three.js here: the page reads the manifest with readGarage() and hands assemble()'s answer
-// to the Showroom (viewer3d.js), which loads the files. Savit shows a car as it is (its configuration, its mods and its
+// to the Showroom (viewer3d.js), which loads the files. SaVIt shows a car as it is (its configuration, its mods and its
 // paint); Save Garage's Mod shop and its parts from other cars aren't here.
 //
 // THE FORMAT (vehicles, keyed by the model hash):

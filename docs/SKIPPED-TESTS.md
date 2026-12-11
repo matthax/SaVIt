@@ -1,4 +1,4 @@
-[Savit](../README.md) › [Docs](README.md) › Skipped tests
+[SaVIt](../README.md) › [Docs](README.md) › Skipped tests
 
 # Skipped tests
 
@@ -10,11 +10,11 @@
 | [Data exported from the game](#data-exported-from-the-game) | 3 |
 | [Save Garage's own page and tools](#save-garages-own-page-and-tools) | 9 |
 | [Save Garage's private saves](#save-garages-private-saves) | 57 |
-| [Cases Savit doesn't have](#cases-savit-doesnt-have) | 1 |
+| [Cases SaVIt doesn't have](#cases-savit-doesnt-have) | 1 |
 
 ## A save further into the game than the ones here
 
-Checks on real saves that need something the saves on this computer don't have yet: a free spot in a bought garage, parked cars with records, an edition car. They run, read only, on any saves Savit finds that have it.
+Checks on real saves that need something the saves on this computer don't have yet: a free spot in a bought garage, parked cars with records, an edition car. They run, read only, on any saves SaVIt finds that have it.
 
 - [garage_156.test.mjs](../test/sg/garage_156.test.mjs)
   - TrackerInTheParking: only with experimental: no real save has a tracked car in a safehouse parking
@@ -58,7 +58,7 @@ Checks on real saves that need something the saves on this computer don't have y
 
 ## Data exported from the game
 
-Checks that the data tables match the game's own files, which Save Garage exports on its machine. Savit ships the tables, not the game files.
+Checks that the data tables match the game's own files, which Save Garage exports on its machine. SaVIt ships the tables, not the game files.
 
 - [garage_coverage.test.mjs](../test/sg/garage_coverage.test.mjs)
   - GameList: every game model is catalogued or documented: needs the game's vehicle data save-garage reads (vehicles.json, not on this machine)
@@ -69,28 +69,28 @@ Checks that the data tables match the game's own files, which Save Garage export
 
 ## Save Garage's own page and tools
 
-Checks of Save Garage's page (ui/app.js, its translations), its server or its build tools. Savit's page and server are its own; Savit never runs Save Garage's code.
+Checks of Save Garage's page (ui/app.js, its translations), its server or its build tools. SaVIt's page and server are its own; SaVIt never runs Save Garage's code.
 
 - [garage_saved_draft.test.mjs](../test/sg/garage_saved_draft.test.mjs)
   - SavedGarageDraft: reopen keeps edits local to the original save: left out: checks save-garage's own page (ui/app.js), not lib/sg
   - SavedGarageDraft: gaTidy drops per car edits on spot remove and shared replace: left out: checks save-garage's own page (ui/app.js), not lib/sg
   - SavedGarageDraft: gaTidy drops per car edits of a loose car removed by its guid: left out: checks save-garage's own page (ui/app.js), not lib/sg
 - [levels.test.mjs](../test/sg/levels.test.mjs)
-  - the page's text (save-garage's ui/app.js and i18n): save-garage's own page; Savit's page is its own
+  - the page's text (save-garage's ui/app.js and i18n): save-garage's own page; SaVIt's page is its own
 - [modded_looks.test.mjs](../test/sg/modded_looks.test.mjs)
-  - page: the group, its path, translations: reads save-garage's ui/app.js and ui/i18n: not Savit's page
+  - page: the group, its path, translations: reads save-garage's ui/app.js and ui/i18n: not SaVIt's page
 - [outfit_layers.test.mjs](../test/sg/outfit_layers.test.mjs)
-  - page: picker, add piece by code, translations: reads save-garage's ui/app.js and ui/i18n: not Savit's page
+  - page: picker, add piece by code, translations: reads save-garage's ui/app.js and ui/i18n: not SaVIt's page
 - [removeclothes.test.mjs](../test/sg/removeclothes.test.mjs)
-  - wiring: the API and the page: save-garage's app.py and ui/app.js; Savit's server and page are their own
+  - wiring: the API and the page: save-garage's app.py and ui/app.js; SaVIt's server and page are their own
 - [story_outfits.test.mjs](../test/sg/story_outfits.test.mjs)
   - writer: story_rows and read_missions: runs save-garage's tools/gen_gamewardrobe.py
 - [trunk_outfits.test.mjs](../test/sg/trunk_outfits.test.mjs)
-  - the page shows the tip in 12 languages: save-garage's ui/app.js and i18n; Savit's page is its own
+  - the page shows the tip in 12 languages: save-garage's ui/app.js and i18n; SaVIt's page is its own
 
 ## Save Garage's private saves
 
-Checks Save Garage runs on saves its owner and testers sent in: they aren't published, so Savit can't run them. The same code is checked on synthetic saves in the same files.
+Checks Save Garage runs on saves its owner and testers sent in: they aren't published, so SaVIt can't run them. The same code is checked on synthetic saves in the same files.
 
 - [garage_156.test.mjs](../test/sg/garage_156.test.mjs)
   - TrackerInTheParking: read: needs save-garage's private DELIVERED (not on this machine): its four cars in a safehouse's parking
@@ -169,9 +169,9 @@ Checks Save Garage runs on saves its owner and testers sent in: they aren't publ
   - OnARealSave: with mods in one edit: needs save-garage's private A6a (not on this machine)
   - OnARealSave: an own part is a mod: needs save-garage's private A6a (not on this machine)
 
-## Cases Savit doesn't have
+## Cases SaVIt doesn't have
 
-Checks for a build without a module Savit includes.
+Checks for a build without a module SaVIt includes.
 
 - [activities2_unlocks.test.mjs](../test/sg/activities2_unlocks.test.mjs)
   - without weaponunlocks: read reports the lists, the extra is refused, a line still writes: weaponunlocks is there

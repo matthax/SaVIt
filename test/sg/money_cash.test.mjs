@@ -134,7 +134,7 @@ test('ByName: a short stats group reads', () => {
   assert.deepEqual(M.scan(save([5000, 300], { stats: [[CASH, 2, 300]] })).statCash, [null, 300]);
 });
 
-// Savit: savedit.apply's stats are lib/sg/apply.mjs's (A.apply), and the stats table is savedit_more's
+// SaVIt: savedit.apply's stats are lib/sg/apply.mjs's (A.apply), and the stats table is savedit_more's
 test('ByName: the stats editor protects the named rows', async () => {
   const stats = [[13, 1, 5000], [12, 1, 9000], [CASH, 1, 5000]];
   const b = save([5000, 0], { names: names(), stats });

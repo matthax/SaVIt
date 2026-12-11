@@ -1,4 +1,4 @@
-// node scripts/build-exe.mjs  ->  dist/savit.exe (dist/savit elsewhere): Savit as one executable, Node included.
+// node scripts/build-exe.mjs  ->  dist/savit.exe (dist/savit elsewhere): SaVIt as one executable, Node included.
 //
 // Uses Node's own single-executable support (node --build-sea, Node 26.9 or newer for the virtual file system): the
 // app's files go in as they are, read-only, and import / fs.readFileSync find them inside the executable. Nothing is
@@ -44,7 +44,7 @@ fs.writeFileSync(config, JSON.stringify({
   assets,
 }, null, 2));
 const bytes = Object.values(assets).reduce((s, f) => s + fs.statSync(f).size, 0);
-console.log(`Savit ${pkg.version}: ${Object.keys(assets).length} files, ${(bytes / 1048576).toFixed(1)} MB, into ${path.relative(root, exe)}`);
+console.log(`SaVIt ${pkg.version}: ${Object.keys(assets).length} files, ${(bytes / 1048576).toFixed(1)} MB, into ${path.relative(root, exe)}`);
 fs.rmSync(exe, { force: true });
 execFileSync(process.execPath, ['--build-sea', config], { stdio: 'inherit', cwd: root });
 const sha = crypto.createHash('sha256').update(fs.readFileSync(exe)).digest('hex');

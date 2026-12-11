@@ -1,7 +1,7 @@
 {
   "name": "savit",
   "version": "0.9.0",
-  "description": "Savit: a save manager and editor for GTA VI on PC. A compact vault of every save, exact restores, and the whole Save Garage editor in a local web app.",
+  "description": "SaVIt: a save manager and editor for GTA VI on PC. A compact vault of every save, exact restores, and the whole Save Garage editor in a local web app.",
   "license": "GPL-3.0-only",
   "private": true,
   "type": "module",

@@ -1,7 +1,7 @@
 // Port of NotHGM/save-garage tests/test_guns_155.py (GPL-3.0, with the additional terms in NOTICE): Save Garage 1.55.0's
 // weapons gaps (five shop guns and the Goodwin LMG 6's standard kit, the Molotov and the Flash Grenade, the any-gun
 // camos), on synthetic saves only. Left out: the checks against the owner's decoded item database and his game-written
-// saves (paths on his machine; the real-save checks in guns_real.test.mjs read Savit's saves instead), the round trip
+// saves (paths on his machine; the real-save checks in guns_real.test.mjs read SaVIt's saves instead), the round trip
 // through savedit.apply (todo until it is there), and the page and translation checks (the UI's). The special ammo
 // checks are in ammo.test.mjs.
 import { test } from 'node:test';

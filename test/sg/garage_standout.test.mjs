@@ -3,7 +3,7 @@
 // Since 1.51.0: no tracker in any recipe or anything written, and no police standout (the Valiant Tempesta is in the
 // Police & emergency section). Left out: test_the_generator_gives_the_module (runs save-garage's Python generator and
 // reads engine/standoutdata.py), test_captures (save-garage's own ui/art/standouts photos) and
-// test_page_text_in_every_language (save-garage's ui/app.js and ui/i18n): Savit's page and files are its own.
+// test_page_text_in_every_language (save-garage's ui/app.js and ui/i18n): SaVIt's page and files are its own.
 // test_invalid_recipe_fails_before_edits patches _apply_removes and _write_inventory to see that neither runs; an ES
 // module's exports can't be patched, so the port checks that _choice (which runs before _apply, the only caller of both)
 // already refuses the request.

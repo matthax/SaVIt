@@ -1,7 +1,7 @@
 // lib/sg/heistprep.mjs, radio.mjs and phonecontacts.mjs: port of tests/test_monty_156.py (synthetic saves) and of
 // test_progress_155.py, whose checks ran on the save-garage owner's own saves: here they run on synthetic saves built the
 // same way and on the real saves of this computer (read only, in memory). The savedit.apply routes and save-garage's own
-// page are left out (savedit.apply is not ported yet; the page is Savit's).
+// page are left out (savedit.apply is not ported yet; the page is SaVIt's).
 import test, { describe } from 'node:test';
 import assert from 'node:assert/strict';
 import * as HP from '../../lib/sg/heistprep.mjs';

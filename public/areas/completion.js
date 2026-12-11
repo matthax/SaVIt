@@ -142,7 +142,7 @@
     if (queued('cp:coll:sets')) collToggle('sets', true);
     if (queued('cp:coll:repair:card_items')) collToggle('repair:card_items', true);
   }
-  const partWhy = (p) => { const x = C.r?.[p]; return x?.missing ? 'Savit hasn’t ported this part of Save Garage yet.' : x?.error ? `This save’s ${p} couldn’t be read (${x.error}).` : 'Not offered for this save.'; };
+  const partWhy = (p) => { const x = C.r?.[p]; return x?.missing ? 'SaVIt hasn’t ported this part of Save Garage yet.' : x?.error ? `This save’s ${p} couldn’t be read (${x.error}).` : 'Not offered for this save.'; };
   const actOps = (ids) => ({ set: ['completion', 'activities'], value: { spots: ids || 'all', character: 'lucia' } });
   const hoopOps = (ids) => ({ set: ['completion', 'hoops'], value: { hoops: ids ? ids.map(Number) : 'all', scored: true, county_counters: 'update' } });
   const chOps = (ids) => ({ set: ['completion', 'challenges'], value: { categories: ids || 'all' } });
@@ -213,7 +213,7 @@
     return `<section class="panel cp-hero" id="cp-hero">
       <div class="cp-fig"><span class="cp-now">${num(now)}<small>%</small></span><span class="muted">100% completion, ${ck.complete} of ${ck.of} checklist lines done${ck.overall && !ck.overall.consistent ? ', <span class="bad-text">out of step with its lines</span>' : ''}${tip('Each block is one checklist line, as wide as it counts toward 100% (the story is half). Complete everything leaves out the experiments, which you can tick one by one below.', 'About the 100% figure')}</span></div>
       <div class="cp-spine" role="img" aria-label="The 100% figure as the checklist's lines, each as wide as it counts">${bar}</div>
-      <div class="cp-hero-act">${pvLine}<button type="button" data-ctl="cp" data-everything="1">Complete everything Savit can</button></div></section>`;
+      <div class="cp-hero-act">${pvLine}<button type="button" data-ctl="cp" data-everything="1">Complete everything SaVIt can</button></div></section>`;
   }
   function paintHero() { const el = document.getElementById('cp-hero'); if (el) el.outerHTML = hero(); }
 
@@ -428,7 +428,7 @@
       ${keys}${H.locations.length ? `<ul class="cp-mes">${H.locations.map(card).join('')}</ul>` : keys ? '' : '<p class="muted">No hideout in this save has a luxury watch left to pick up.</p>'}`, { exp: true });
   }
   // ---- optional tasks (sidemissions.mjs): read only. Save Garage records them on PS5 saves only, the only platform it
-  // was tried on, and Savit's server refuses the write on these PC saves the same way (apply.mjs PS5_ONLY)
+  // was tried on, and SaVIt's server refuses the write on these PC saves the same way (apply.mjs PS5_ONLY)
   function optionalTasks(T) {
     const n = (k) => num(T.count?.[k] || 0), offered = T.tasks.filter((x) => x.state === 'offered');
     const named = offered.filter((x) => x.title), unnamed = offered.length - named.length;
@@ -444,7 +444,7 @@
       return `<li class="cp-tro ${t.grade}"><span class="cp-medal" aria-label="${t.grade}"></span><div><b>${esc(t.name)}</b><small class="faint">${esc(t.req)}</small></div>
         <span class="faint">${t.settable ? (d ? `${num(d.value)} of ${num(d.of)}` : 'the edits here can earn it') : 'earned in play'}</span></li>`;
     }).join('');
-    return K.panel('Trophies', `${T.summary.settable} of ${T.summary.total} can come from the edits here`, `<p class="faint">Savit doesn't touch PSN or Xbox trophies. These are the ones whose counters the edits above fill; the game awards a trophy when it next sees the counter reach its goal.</p><ul class="cp-tros">${rows}</ul>`);
+    return K.panel('Trophies', `${T.summary.settable} of ${T.summary.total} can come from the edits here`, `<p class="faint">SaVIt doesn't touch PSN or Xbox trophies. These are the ones whose counters the edits above fill; the game awards a trophy when it next sees the counter reach its goal.</p><ul class="cp-tros">${rows}</ul>`);
   }
 
   function render(r) {

@@ -2,7 +2,7 @@
 // only ever offers catalogue wardrobe items the character can own (npcgarments, display only), written by items.apply
 // like any garment; Lucia's Chapter 1 light blue crop top, which can't be owned, comes as the game's own outfit
 // (outfitdata, src 'game'); the five swapped looks' pieces are never offered. The checks of save-garage's page
-// (ui/app.js) are left out: Savit's page is its own. The Python adds the garment through savedit.apply (a later port),
+// (ui/app.js) are left out: SaVIt's page is its own. The Python adds the garment through savedit.apply (a later port),
 // which hands the 'items' choice to items.apply: here items.apply directly.
 import test from 'node:test';
 import assert from 'node:assert/strict';

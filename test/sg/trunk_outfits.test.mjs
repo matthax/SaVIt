@@ -3,7 +3,7 @@
 // the trunk tip, never written to a save), and a pullover hoodie in BASE hid Jason's All-black tryhard (equip.no_base).
 // Synthetic saves only.
 //
-// Left out: the page's tip in 12 languages (save-garage's ui/app.js and i18n; Savit's page is its own). The Outfit editor
+// Left out: the page's tip in 12 languages (save-garage's ui/app.js and i18n; SaVIt's page is its own). The Outfit editor
 // (outfiteditor) and the modded looks (moddedlooks) are later ports: their parts are todo until they are there.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -68,7 +68,7 @@ runM('reads carry them: the Outfit editor and the modded looks', ({ outfits: O, 
   assert.deepEqual(looks['j-md-riot-hero'].trunkPieces, []);
 });
 
-test('the page shows the tip in 12 languages', { skip: "save-garage's ui/app.js and i18n; Savit's page is its own" }, () => {});
+test('the page shows the tip in 12 languages', { skip: "save-garage's ui/app.js and i18n; SaVIt's page is its own" }, () => {});
 
 // ---------------------------------------------------------------- the hoodie state
 run('the game never wears a pullover hoodie in BASE', ({ equip }) => {

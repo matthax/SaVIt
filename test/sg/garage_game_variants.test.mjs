@@ -12,7 +12,7 @@
 // the owner's PS5 LAZER test save (its particular car); test_a_car_keeps_its_own_rule reads no save and runs.
 // test_police_spec_apply_order patches _apply_specs/_apply_mods/_apply_sirens through garage._patch. Left out: the Page
 // class (save-garage's ui/app.js under Node) and the Generator class (runs save-garage's Python generator on its machine's
-// game data): Savit's page is its own.
+// game data): SaVIt's page is its own.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import * as T from './garagesynth.mjs';

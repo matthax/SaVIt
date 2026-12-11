@@ -5,7 +5,7 @@
 // word refused as mod_tracker, a non-hex word as mod_unknown_part, a bad shape as bad_request); the request parse
 // (_choice reads mmSwaps, rejects a duplicate key, needs no Experimental); the frozen 1.54 slot data (mm_gmods154:
 // SLOTS/MODS/slots()/words()/LOOSE_SLOT, and that no slot option is a tracker word). Left out: ThePage (save-garage's
-// ui/app.js, viewer3d.js and garage3d.js): Savit's page is its own. OnARealSave is skipped: it works on one given car (the
+// ui/app.js, viewer3d.js and garage3d.js): SaVIt's page is its own. OnARealSave is skipped: it works on one given car (the
 // Comet S2, record f01edcde) of save-garage's private game-written save A6a.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

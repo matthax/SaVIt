@@ -3,9 +3,9 @@
 // refused, the checksum catching a typo anywhere, the frozen tables, the shortening against every build, and a shared
 // car going from one synthetic save into another (a free spot, a replaced car, the same save) and reading back exactly,
 // with nothing else changed. Synthetic saves only: nothing from a real save.
-// Save Garage's Api class drives its own server's /api/garage/share and /api/garage/import; Savit's routes
+// Save Garage's Api class drives its own server's /api/garage/share and /api/garage/import; SaVIt's routes
 // (/api/sg/vehicle-export and vehicle-import, lib/store.mjs) are thin wrappers over exportCar, build_file, read and
-// preview, so the same checks run on those functions here, plus Savit's page having words for every refusal.
+// preview, so the same checks run on those functions here, plus SaVIt's page having words for every refusal.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -556,8 +556,8 @@ test('Preview', () => {
   assert.equal(t.trial.refused, 'spot_taken');
 });
 
-// ---------------------------------------------------------------- what Savit's routes do with these
-test('Savit: share then import, as /api/sg/vehicle-export and vehicle-import do', () => {
+// ---------------------------------------------------------------- what SaVIt's routes do with these
+test('SaVIt: share then import, as /api/sg/vehicle-export and vehicle-import do', () => {
   const x = vs.exportCar(B, '00001001');
   const file = vs.build_file([{ ...x.car, label: `${x.label} "${x.appName}"` }]);
   assert.match(x.code, /^SGV1-/);
@@ -575,7 +575,7 @@ test('Savit: share then import, as /api/sg/vehicle-export and vehicle-import do'
   assert.equal(err(() => vs.read({})), 'share_empty');
 });
 
-test('Savit: every refusal of the share module has words on the Garage page', () => {
+test('SaVIt: every refusal of the share module has words on the Garage page', () => {
   const src = fs.readFileSync(new URL('../../lib/sg/vehicleshare.mjs', import.meta.url), 'utf8');
   const page = fs.readFileSync(new URL('../../public/areas/garage.js', import.meta.url), 'utf8');
   const codes = new Set([...src.matchAll(/_err\('([a-z_]+)'/g)].map((m) => m[1]));

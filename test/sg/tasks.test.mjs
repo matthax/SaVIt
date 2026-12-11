@@ -110,7 +110,7 @@ test('CounterOnly: gangs need the flag and reach 100', { todo: !has('gangs') && 
   const [out] = gangs.apply(sb({ cleared: 4, gangs_pct: 10.256411 }), { counter_only: true });
   assert.equal(synth.stats_of(out).value('ganglocationscleared', 'allgangs'), 39);
 });
-// savedit.apply is Savit's lib/sg/apply.mjs; app.summarize is its summarize (the log as the page lists it)
+// savedit.apply is SaVIt's lib/sg/apply.mjs; app.summarize is its summarize (the log as the page lists it)
 test('CounterOnly: the savedit wiring', async () => {
   const A = await import('../../lib/sg/apply.mjs');
   const [out] = await A.apply(sb({ sidetasks: 10, cleared: 2 }), { completion: { tasks: { counter_only: true }, gangs: { counter_only: true } } });

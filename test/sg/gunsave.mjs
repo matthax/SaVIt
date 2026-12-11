@@ -32,7 +32,7 @@ const _req = createRequire(import.meta.url);
 export function needs(...mods) {
   for (const m of mods) {
     if (m === 'savedit.apply') {
-      // savedit.apply is Savit's lib/sg/apply.mjs (async): sapply below
+      // savedit.apply is SaVIt's lib/sg/apply.mjs (async): sapply below
       if (!fs.existsSync(new URL('../../lib/sg/apply.mjs', import.meta.url))) return 'needs savedit.apply';
     } else if (!fs.existsSync(new URL(`../../lib/sg/${m}.mjs`, import.meta.url))) return `needs ${m}`;
   }

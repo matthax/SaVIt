@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Savit, a save manager and editor for GTA VI. No dependencies: needs Node 22.15 or newer (built-in SQLite and
+// SaVIt, a save manager and editor for GTA VI. No dependencies: needs Node 22.15 or newer (built-in SQLite and
 // zstd), or none at all as savit.exe.
 //
 //   node server.mjs               run here, print the address (Ctrl+C stops it)
@@ -19,7 +19,7 @@ process.on('warning', (w) => { if (w.name !== 'ExperimentalWarning') console.war
 const [major, minor] = process.versions.node.split('.').map(Number);
 const zlib = await import('node:zlib');
 if (major < 22 || (major === 22 && minor < 15) || typeof zlib.zstdCompressSync !== 'function') {
-  console.error(`Savit needs Node 22.15 or newer (this is ${process.version}). Get it from https://nodejs.org`);
+  console.error(`SaVIt needs Node 22.15 or newer (this is ${process.version}). Get it from https://nodejs.org`);
   process.exit(1);
 }
 const { main, VERSION, SEA } = await import('./lib/app.mjs');

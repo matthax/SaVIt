@@ -1,4 +1,4 @@
-// Savit's Merge Cars (lib/mergecars.mjs over garage.mmSwaps, Save Garage's My Mods by expcodes): the parts catalogue
+// SaVIt's Merge Cars (lib/mergecars.mjs over garage.mmSwaps, Save Garage's My Mods by expcodes): the parts catalogue
 // the page lists, and merges on a car added in memory to a free spot (a synthetic garage save, and each real save on
 // this computer with a free spot). Save Garage's own checks of mmSwaps are in garage_mergecars_156.test.mjs; its
 // real-save ones need its private A6a. These stand in for them. Nothing is written to disk.

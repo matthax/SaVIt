@@ -1,7 +1,7 @@
 # The painted backgrounds
 
 These pictures were made with OpenAI image generation, through the Codex CLI, from our own brief: a calm coast at
-dusk in Savit’s colours, with no text, logos, people or anything from a game. `scripts/hero.mjs` lays the real
+dusk in SaVIt’s colours, with no text, logos, people or anything from a game. `scripts/hero.mjs` lays the real
 screenshot and real text over them. Each was saved as a JPEG at quality 90 from the generated PNG. The prompts below
 are verbatim.
 

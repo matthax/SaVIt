@@ -1,15 +1,15 @@
-Savit
+SaVIt
 https://github.com/matthax/savit
 
-Savit is free software under the GNU General Public License version 3 (see LICENSE), together with the additional
+SaVIt is free software under the GNU General Public License version 3 (see LICENSE), together with the additional
 terms of Save Garage's notice below, which apply to the material ported from it. It comes with no warranty.
 
 Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 
-Savit is a modified version of Save Garage: its save editing engine (lib/sg and data/sg) is a port of Save Garage's
-engine from Python to JavaScript, and lib/money.mjs follows its money editor. Savit is not the official Save Garage,
-and NotHGM doesn't make, check or support it. Savit has its own name and logo, and asks nobody for money.
-Savit's vault, save capture, PC save format support and web app are its own.
+SaVIt is a modified version of Save Garage: its save editing engine (lib/sg and data/sg) is a port of Save Garage's
+engine from Python to JavaScript, and lib/money.mjs follows its money editor. SaVIt is not the official Save Garage,
+and NotHGM doesn't make, check or support it. SaVIt has its own name and logo, and asks nobody for money.
+SaVIt's vault, save capture, PC save format support and web app are its own.
 
 Save Garage's notice follows unchanged, as its terms ask.
 

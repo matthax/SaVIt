@@ -5,7 +5,7 @@
 // before (no slot of theirs holds another model's part: on the real saves on this computer). The refusals and round
 // trips on a copy of save-garage's private game-written save A6a are skipped (they edit its Comet S2). Left out:
 // test_generated_file_is_current (runs save-garage's tools/gen_garagepartswap.py), ThreeD (save-garage's
-// ui/garage3d.js) and ThePage (save-garage's ui/app.js and ui/viewer3d.js): Savit's page is its own.
+// ui/garage3d.js) and ThePage (save-garage's ui/app.js and ui/viewer3d.js): SaVIt's page is its own.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { realSaves, hasRealSaves } from './real.mjs';

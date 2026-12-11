@@ -1,8 +1,8 @@
-// node scripts/shots.mjs [Savit URL] [folder] [names...]: the README's screenshots (all, or the names given), taken
-// from a running Savit with the Edge or Chrome already on this computer (scripts/browser.mjs). Point it at a Savit
+// node scripts/shots.mjs [SaVIt URL] [folder] [names...]: the README's screenshots (all, or the names given), taken
+// from a running SaVIt with the Edge or Chrome already on this computer (scripts/browser.mjs). Point it at a SaVIt
 // started on a copy of some saves, never your own folder: the review screenshot queues a change (it is never
 // applied). Default: http://localhost:5177 into docs/screenshots, 1440 x 900 at twice the pixels. view3d needs 3D
-// views turned on in that Savit's Settings.
+// views turned on in that SaVIt's Settings.
 import fs from 'node:fs';
 import path from 'node:path';
 import { openBrowser, sleep } from './browser.mjs';
@@ -26,7 +26,7 @@ const scrollTo = (sel, text) => js(`const el = [...document.querySelectorAll(${J
   if (el) { el.scrollIntoView({ block: 'start' }); el.closest('.view')?.scrollBy(0, -12); } await new Promise((r) => setTimeout(r, 400)); return !!el;`);
 
 fs.mkdirSync(OUT, { recursive: true });
-console.log(`Savit at ${BASE}, into ${OUT}`);
+console.log(`SaVIt at ${BASE}, into ${OUT}`);
 // each picture and how to get to it; [names...] after the folder takes only those
 const ONLY = new Set(process.argv.slice(4));
 const STEPS = [
@@ -44,7 +44,7 @@ const STEPS = [
   ['weapons', async () => { await open('#/edit/SARC0015/weapons', 3500); }],
   ['garage', async () => { await open('#/edit/SARC0002/garage', 3500); }],
   ['wardrobe', async () => { await open('#/edit/SARC0002/wardrobe', 4000); await unfold('Outfit editor'); await scrollTo('.panel h3', 'Outfit editor'); }],
-  // View in 3D on a car (needs 3D views on in that Savit's Settings): the turntable stopped, the model fully loaded
+  // View in 3D on a car (needs 3D views on in that SaVIt's Settings): the turntable stopped, the model fully loaded
   ['view3d', async () => {
     await open('#/edit/SARC0002/garage', 2000);
     const ok = await js(`for (let i = 0; i < 120 && !document.querySelector('.m3d-btn'); i++) await new Promise((r) => setTimeout(r, 500));
@@ -52,7 +52,7 @@ const STEPS = [
       for (let i = 0; i < 240; i++) { await new Promise((r) => setTimeout(r, 500)); if (document.querySelector('dialog.m3d .m3d-status')?.hidden && document.querySelector('dialog.m3d canvas')) break; }
       const t = document.querySelector('[data-m3d-act=spin]'); if (t?.getAttribute('aria-pressed') === 'true') t.click();
       document.querySelector('[data-m3d-act=reset]')?.click(); document.activeElement?.blur(); await new Promise((r) => setTimeout(r, 1500)); return true;`);
-    if (!ok) throw new Error('view3d: no View in 3D button (is 3D views on in that Savit?)');
+    if (!ok) throw new Error('view3d: no View in 3D button (is 3D views on in that SaVIt?)');
   }],
   // two autosaves a few minutes apart: what one stretch of play changed
   ['compare', async () => {

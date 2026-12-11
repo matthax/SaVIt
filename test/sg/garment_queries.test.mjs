@@ -1,7 +1,7 @@
 // Port of NotHGM/save-garage tests/test_garment_queries.py (1.53.0): player-style clothes searches. The Python runs
 // save-garage's page matcher (ui/garmentsearch.js, through node in a subprocess) over a corpus built from the engine's
 // tables, and reads ui/app.js for the page's category words: both are save-garage's page code, not ported and never run
-// (Savit's page is its own). What is ported is the engine side: the corpus each garment gives the search (corpus(),
+// (SaVIt's page is its own). What is ported is the engine side: the corpus each garment gives the search (corpus(),
 // as the Python builds it) and, for each query the players typed, that the garment the page must rank first is there
 // with the words that find it, and that the queries with no match (prison clothes, a rat mask, the removed waist bags'
 // words) have no garment to find.

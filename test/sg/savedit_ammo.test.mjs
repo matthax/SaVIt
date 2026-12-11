@@ -13,7 +13,7 @@ import * as synth from './synth.mjs';
 import { gtest, needs, sapply } from './gunsave.mjs';
 
 // ---- test_edit_order.py
-// ---- test_edit_order.py's ammo edit (the money edits it orders against the ammo edit are Savit's lib/money.mjs and
+// ---- test_edit_order.py's ammo edit (the money edits it orders against the ammo edit are SaVIt's lib/money.mjs and
 // savedit.apply's, outside this port)
 const AMMO = M.joaat('ammo_pistol'), SLOT_AMMO = M.joaat('slotid_ammo');
 const col = (kind, vals) => ({ $content: kind, $data: [...vals] });
@@ -64,7 +64,7 @@ test('ammo refusals: a stale row, a value out of range', () => {
   assert.equal(err(() => applyAmmo(b, [{ inv: 0, idx: a.idx, value: 50, newValue: 'x' }])), 'bad_value');
 });
 
-// test_edit_order.py's test_ammo_alone, and its cash-and-ammo order with Savit's own money edit ({kind, character, to})
+// test_edit_order.py's test_ammo_alone, and its cash-and-ammo order with SaVIt's own money edit ({kind, character, to})
 gtest('ammo alone through savedit.apply leaves the cash', needs('savedit.apply'), async () => {
   const b = orderSave();
   const a = ammoRows(b)[0];

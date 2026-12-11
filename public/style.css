@@ -1,4 +1,4 @@
-/* Savit. Leonida at night: plum dark, sodium-light orange for what's yours and selected, palm green for
+/* SaVIt. Leonida at night: plum dark, sodium-light orange for what's yours and selected, palm green for
    money and verified, flamingo for edits and anything destructive. The one loud thing is the playthrough strip. */
 :root {
   --night: #16131f; --dusk: #201b2d; --dusk2: #272135; --haze: #332b47; --haze2: #463b60;
@@ -275,7 +275,7 @@ em.exp, .exp-text { color: var(--flamingo); font-style: normal; font-size: 12px;
 .pill-exp { display: inline-block; border: 1px solid rgba(255,122,154,.5); color: var(--flamingo); border-radius: 999px; padding: 0 8px; font-size: 11.5px; line-height: 18px; font-weight: 500; white-space: nowrap; }
 
 /* money cards: the amount is the point */
-.mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+.mgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; }
 .mcard { background: var(--dusk); border: 1px solid var(--haze); border-radius: 12px; padding: 12px 14px; display: grid; gap: 6px; align-content: start; }
 .mcard.queued { border-color: rgba(255,180,94,.6); }
 .mcard .mtop { display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--muted); font-size: 12.5px; }
@@ -345,7 +345,9 @@ button.linkish { background: none; border: 0; padding: 0; color: var(--sodium); 
 /* the Money area: the bank's card is the wide one, with its problem (what is wrong, how to fix it) and "Allow more" */
 .mcard.main { grid-column: 1 / -1; }
 .mcard.main > small { max-width: 72ch; }
-.mcard .mtop > span:last-child { display: flex; gap: 6px; align-items: center; }
+.mcard .mtop { flex-wrap: wrap; }
+.mcard .mtop > span:first-child { white-space: nowrap; }
+.mcard .mtop > span:last-child { display: flex; gap: 6px; align-items: center; margin-left: auto; }
 .mcard .tier { color: var(--palm); font-size: 12px; }
 .mcard .row { flex-wrap: wrap; }
 .mprob { border-left: 3px solid var(--sodium); background: rgba(255,180,94,.06); border-radius: 0 8px 8px 0; padding: 8px 12px; display: grid; gap: 6px; max-width: 80ch; }

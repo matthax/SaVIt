@@ -1,7 +1,7 @@
 // copyedits: copy one save's queued edits to other saves (Save Garage's engine/copyedits.py, GitHub issue #27). The
 // per-part translations are also tested where their parts are: ammo.test.mjs (missingAmmo), guns_copy.test.mjs and
 // guns_standout.test.mjs (guns), outfits.test.mjs and outfits_place.test.mjs (outfits), and the garage_*.test.mjs files
-// (garage). Here: Savit's own shapes (money by account, savit edits), what is never copied, the Autosave size limit
+// (garage). Here: SaVIt's own shapes (money by account, savit edits), what is never copied, the Autosave size limit
 // and count().
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

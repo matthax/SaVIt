@@ -4,7 +4,7 @@
 // left out the same way. The Python checks the catalogue against save-garage's tool (tools/gen_storyitems.py: its
 // build() and its STORY groups); that tool isn't run here, so the catalogue's own 'story'-tagged garments stand for
 // G.wanted() (191: the count the tool's check gives) and the group sizes the Python reads from G.STORY are left out.
-// The page check (save-garage's ui/app.js bulk buttons) is left out: Savit's page is its own. The edit goes through
+// The page check (save-garage's ui/app.js bulk buttons) is left out: SaVIt's page is its own. The edit goes through
 // items.apply (savedit.apply, a later port, hands it the 'items' choice). Synthetic save only (test_outfits).
 import test from 'node:test';
 import assert from 'node:assert/strict';

@@ -4,5 +4,5 @@
 // the ground. The Python file pins the reworded in-app notes (ui/app.js GA_ARMED_NOTE and GA_CALL_PS5_ONLY) and their
 // translations.
 // Left out: all of it (App.test_armed_note, App.test_call_note, App.test_translated). Every check reads save-garage's
-// own page and translations (ui/app.js, ui/i18n/*.json); there is no engine check in it. Savit's page and texts are its
+// own page and translations (ui/app.js, ui/i18n/*.json); there is no engine check in it. SaVIt's page and texts are its
 // own. The engine side of armed builds and calls is in garage_armed.test.mjs and garage_aircraft_call.test.mjs.

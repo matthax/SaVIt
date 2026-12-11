@@ -39,7 +39,7 @@
       let body;
       if (c.state === 'ok') body = '<p class="muted">Nothing to repair: the inventory keeps every rule the game keeps.</p>';
       else if (c.state === 'layout') body = K.note('This inventory can’t be read, so it is left as it is.');
-      else if (c.state === 'damaged') body = `<ul class="fx-list">${list}</ul>${K.note('These can’t be repaired safely: each needs a guess about what the tool that wrote them meant. Restore a backup from before that edit if you have one; Savit keeps every version in the Timeline.', 'warn')}`;
+      else if (c.state === 'damaged') body = `<ul class="fx-list">${list}</ul>${K.note('These can’t be repaired safely: each needs a guess about what the tool that wrote them meant. Restore a backup from before that edit if you have one; SaVIt keeps every version in the Timeline.', 'warn')}`;
       else body = `<ul class="fx-list">${list}</ul>${K.check({ key: `fx:inv:${w}`, area: 'fix', exp: true, label: `Repair ${chars[w]}’s inventory`,
         hint: `${fiHow(c.changes)} The result is checked against every rule before it is written.`,
         put: () => ({ push: ['fixInventory', 'characters'], value: w }), text: `Repair ${chars[w]}’s inventory` })}`;

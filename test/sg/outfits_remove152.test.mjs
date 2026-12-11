@@ -7,7 +7,7 @@
 //
 // savedit.apply({'outfits': X}) is outfits.apply(X); a savedit.apply with both 'outfits' and 'outfitEditor' needs the
 // Edit tab's whole apply with the Outfit editor (todo). Left out: PageModel and PageWords, which run or read save-garage's
-// own page (ui/app.js); Savit's page is its own.
+// own page (ui/app.js); SaVIt's page is its own.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as fl from '../../lib/sg/featurelib.mjs';
@@ -65,7 +65,7 @@ runX('the proven refusals stay', ({ outfiteditor: X, equip }) => {
   assert.deepEqual([e.code, e.field], ['hides_outfit', `lucia:${hex(SPARE)}`]);
 });
 
-// savedit.apply is Savit's lib/sg/apply.mjs: its error carries the code, the garment, and part and field for the page
+// savedit.apply is SaVIt's lib/sg/apply.mjs: its error carries the code, the garment, and part and field for the page
 runX('the job error names the outfit', async ({ outfiteditor: X }) => {
   const { apply } = await import('../../lib/sg/apply.mjs');
   const [o, b, target] = heist(X);

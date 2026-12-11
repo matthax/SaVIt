@@ -1,11 +1,11 @@
 name: An idea
-description: Something Savit could do, or do better.
+description: Something SaVIt could do, or do better.
 labels: [enhancement]
 body:
   - type: textarea
     id: idea
     attributes:
-      label: What would you like Savit to do?
+      label: What would you like SaVIt to do?
     validations:
       required: true
   - type: textarea

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/img/hero.jpg" alt="Savit: keep every save, edit anything in it. The name and the line over a painted striped sun setting on a calm sea between palms." width="100%">
+  <img src="docs/img/hero.jpg" alt="SaVIt: keep every save, edit anything in it. The name and the line over a painted striped sun setting on a calm sea between palms." width="100%">
 </p>
 
 <p align="center">
@@ -10,39 +10,39 @@
   <a href="LICENSE"><img src="docs/img/badges/licence.svg" alt="Licence: GPL-3.0"></a>
 </p>
 
-Savit copies every save GTA VI writes on PC into a small vault, so any point in your playthrough is one click away.
+SaVIt copies every save GTA VI writes on PC into a small vault, so any point in your playthrough is one click away.
 It edits everything Save Garage edits: money, the characters, weapons and ammo, the wardrobe, the garage, completion
 and the world. It runs on your computer and opens in your browser. Nothing is uploaded anywhere, and it asks no other
 server for anything unless you turn on 3D views.
 
 > Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 >
-> Savit's editor is a port of Save Garage's engine to JavaScript. Savit is a modified version of Save Garage, not the
-> official one, and NotHGM doesn't make, check or support it. Please report Savit's problems
+> SaVIt's editor is a port of Save Garage's engine to JavaScript. SaVIt is a modified version of Save Garage, not the
+> official one, and NotHGM doesn't make, check or support it. Please report SaVIt's problems
 > [here](https://github.com/matthax/savit/issues), not to Save Garage. See [CREDITS.md](CREDITS.md) and [NOTICE](NOTICE).
 
 <p align="center">
-  <img src="docs/img/showcase.jpg" alt="A save in Savit, in a window over a painted night coast: the playthrough strip across the top, the slots on the left, money, criminal profiles, the location and the relationship on the right" width="100%">
+  <img src="docs/img/showcase.jpg" alt="A save in SaVIt, in a window over a painted night coast: the playthrough strip across the top, the slots on the left, money, criminal profiles, the location and the relationship on the right" width="100%">
 </p>
 
 ## Get it
 
-**Windows, nothing to install:** download `Savit-<version>-windows-x64.exe` from
+**Windows, nothing to install:** download `SaVIt-<version>-windows-x64.exe` from
 [Releases](https://github.com/matthax/savit/releases) and run it. It starts in the background and opens
 http://localhost:5177 in your browser. Running it again just opens the page. The exe isn't signed, so SmartScreen may
 ask first: [what to click](docs/RUNNING.md#the-windows-exe).
 
-**With Node.js 22.15 or newer:** download `Savit-<version>-node.zip` (or clone this repository) and double-click
+**With Node.js 22.15 or newer:** download `SaVIt-<version>-node.zip` (or clone this repository) and double-click
 `start.cmd`. There are no dependencies.
 
-Savit keeps running in the background so it can copy saves while you play. **Settings** stops it, and can start it when
+SaVIt keeps running in the background so it can copy saves while you play. **Settings** stops it, and can start it when
 you sign in to Windows. [Running it](docs/RUNNING.md) has the details and the command-line options.
 
 ## What it does
 
 | | |
 |---|---|
-| **Keeps every save** | The game keeps only the newest version of each slot. Savit copies every version as it's written, shows your playthrough as a strip of checkpoints by play session, and puts any of them back, byte for byte. |
+| **Keeps every save** | The game keeps only the newest version of each slot. SaVIt copies every version as it's written, shows your playthrough as a strip of checkpoints by play session, and puts any of them back, byte for byte. |
 | **Edits anything in it** | Money, Character, Weapons and ammo, Wardrobe, Garage, Completion, World, Stats, Save data and Fix. Changes wait in a queue; Review shows what they'll do before anything is written, and Undo puts the save back. |
 | **Explores and compares** | Every section of a save as a JSON tree, and any two saves or checkpoints side by side, field by field. |
 | **Shows cars and clothes in 3D** | Turn on 3D views in Settings and the Garage and the Wardrobe get View in 3D: Save Garage's models of the game's cars and garments, loaded from savegarage.dev, to turn around and try the game's paints on. Off until you turn it on. |
@@ -95,12 +95,12 @@ The pictures come from a copy of a save, taken by `node scripts/shots.mjs` ([Dev
 ## Safe by design
 
 > [!IMPORTANT]
-> **Close the game before you edit or restore.** Savit refuses to write to the game's folder while `larp.exe` runs,
+> **Close the game before you edit or restore.** SaVIt refuses to write to the game's folder while `larp.exe` runs,
 > because the game would overwrite the change. Capturing saves and reading them work while you play.
 
 > [!NOTE]
-> Every write is a new version of the slot, read back and checked before Savit calls it done, and a checkpoint of the
-> save is taken first. Savit listens only on 127.0.0.1 and never touches the game's own files.
+> Every write is a new version of the slot, read back and checked before SaVIt calls it done, and a checkpoint of the
+> save is taken first. SaVIt listens only on 127.0.0.1 and never touches the game's own files.
 > [How it works](docs/HOW-IT-WORKS.md).
 
 > [!WARNING]
@@ -129,5 +129,5 @@ The pictures come from a copy of a save, taken by `node scripts/shots.mjs` ([Dev
 - **Slot files and companion layout:** ViceHex. **Format research:** Neon Tide.
 
 GNU General Public License version 3 ([LICENSE](LICENSE)), with the additional terms in [NOTICE](NOTICE) for the
-material from Save Garage. Grand Theft Auto VI is a trademark of Take-Two Interactive; Savit is a fan-made tool, not
+material from Save Garage. Grand Theft Auto VI is a trademark of Take-Two Interactive; SaVIt is a fan-made tool, not
 made, approved or endorsed by Rockstar Games or Take-Two Interactive.

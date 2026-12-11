@@ -135,7 +135,7 @@
       <div class="tp-plot"><div class="tp-frame">${plot(T, q)}<div class="tp-zoom" role="group" aria-label="Map view">
           <button type="button" class="small" data-ctl="tp" data-tp-zoom="in" aria-label="Zoom in">+</button><button type="button" class="small" data-ctl="tp" data-tp-zoom="out" aria-label="Zoom out">−</button>
           <button type="button" class="small" data-ctl="tp" data-tp-zoom="all">Whole map</button>${T.position ? `<button type="button" class="small" data-ctl="tp" data-tp-zoom="now">${esc(who)}</button>` : ''}</div></div>
-        <p class="faint tp-key"><span class="k save"></span>save spots <span class="k ground"></span>checked ground <span class="k here"></span>${esc(who)} now. Drag to move, scroll to zoom; click a dot, or anywhere to drop a marker.</p></div>
+        <p class="faint tp-key"><span class="k save"></span>save spots <span class="k ground"></span>checked ground <span class="k here"></span>${esc(who)} now${tip('Drag to move, scroll to zoom; click a dot, or anywhere to drop a marker.', 'How to use the map')}</p></div>
       <div class="tp-side">
         ${K.figs([['Saved as', esc(who)], ['Area now', esc(T.area || '—')], ['Position', `<span class="mono">${now}</span>`]])}
         ${T.nearest ? `<p class="faint">Nearest known spot: ${esc(T.nearest.label)}, ${T.nearest.distance} m away.</p>` : ''}
@@ -146,7 +146,7 @@
             <button type="button" class="small" data-ctl="tp" data-tp-custom="1">Use these</button></div>
           <p class="faint">Metres: x east, y north, z up. There must be ground under x and y; z can't be more than ${T.belowM} m below it.</p></details>
         ${q ? `<div class="tp-q"><b>${esc(q.label)}</b><button type="button" class="quiet small" data-ctl="tp" data-tp-clear="1">Don't move</button></div>` : ''}
-        <p class="faint">Only ${esc(who)} moves: the save keeps a position for the character it was made as. A wrong height can drop the player or put them under the map, so the ground grid picks the height for places and markers.</p>
+        <p class="faint">Only ${esc(who)} moves.${tip(`The save keeps a position for the character it was made as. A wrong height can drop the player or put them under the map, so the ground grid picks the height for places and markers.`)}</p>
       </div></div>`;
     return K.panel('Where you load in', 'teleport', body, { exp: T.risk !== 'tested' });
   }
@@ -176,7 +176,7 @@
     const armour = W.armourMax > 0
       ? K.check({ key: 'world:armour', area: 'world', label: W.armour >= W.armourMax ? `Armour full (${W.armour})` : `Fill the armour: ${W.armour} to ${W.armourMax}`, done: W.armour >= W.armourMax,
         text: `Armour filled to ${W.armourMax}`, put: () => ({ set: ['world', 'armour'], value: 'full' }) })
-      : '<p class="faint">No armour to fill: the character wearing a vest has armour. Vests are in the Character area.</p>';
+      : '<p class="faint">No armour to fill: put on a vest in the Character area.</p>';
     return K.panel('Time and health', '', `<div class="w-row">${clock(W)}
       ${K.num({ key: 'world:health', area: 'world', label: 'Health', value: W.health, min: 1, max: W.healthMax, maxLabel: `Full (${W.healthMax})`, put: (v) => ({ set: ['world', 'health'], value: v }), text: (a, b) => `Health: ${a} to ${b}` })}</div>${armour}`);
   }
@@ -189,13 +189,14 @@
     const opts = [['', 'Keep the map as it is'], ['known', 'Reveal the whole map'],
       ...leave.map((r) => [`leave:${r.key}`, `Reveal all but ${r.name}${r.key === F.leaveDefault ? ' (suggested)' : ''}`])];
     const sel = K.select({ key: 'world:fog', area: 'world', label: 'Reveal', value: '', options: opts, exp: F.risk !== 'tested',
+      help: 'Leaving one area covered lets you discover it yourself; an area you’ve visited can’t be left. Fog can’t be put back once revealed.',
       put: (v) => ({ set: ['world', 'fog'], value: v === 'known' ? 'known' : { leave: v.slice(6) } }),
       text: (_, v) => (v === 'known' ? 'Map: reveal everything' : `Map: reveal all but ${leave.find((r) => `leave:${r.key}` === v)?.name}`) });
     const pct = F.mapTotal ? Math.round((known / F.mapTotal) * 100) : 0;
     return K.panel('Map', `${known.toLocaleString()} of ${F.mapTotal.toLocaleString()} map pieces revealed`, `
       <div class="w-meter" aria-hidden="true"><span style="width:${pct}%"></span></div>
       ${K.figs([['Named areas', `${F.namedRegions.filter((r) => r.revealed).length} of ${F.namedRegions.length}`], ['Visited', String(F.visited)], ['Still covered', F.missing.toLocaleString()]])}
-      ${sel}<p class="faint">Leaving one area covered lets you discover it yourself; an area you've visited can't be left. Fog can't be put back once revealed.</p>`);
+      ${sel}`);
   }
 
   // ---- radio ----
@@ -205,8 +206,8 @@
     const rows = R.stations.map((s) => `<li><span>${esc(s.name || `Station ${s.id}`)}${s.talk ? ' <small class="faint">talk</small>' : ''}</span><span class="faint">${s.locked ? `${s.locked} of ${s.rows} locked` : `${s.rows} unlocked`}</span></li>`).join('');
     return K.panel('Radio', locked ? `${locked} story tracks locked` : 'nothing locked', `<ul class="w-list">${rows}</ul>
       ${locked ? K.select({ key: 'world:radio', area: 'world', label: 'Tracks', value: '', options: opts, exp: R.risk !== 'tested',
-        put: (v) => ({ set: ['world', 'radio'], value: { unlock: v } }), text: (_, v) => (v === 'all' ? 'Radio: unlock every track' : 'Radio: unlock the music tracks') }) : ''}
-      <p class="faint">Only the story-gated tracks the save lists can be turned on; ordinary songs are always there. VCRR's talk episodes lock again after they air.</p>`);
+        help: 'Only the story-gated tracks the save lists can be turned on; ordinary songs are always there. VCRR’s talk episodes lock again after they air.',
+        put: (v) => ({ set: ['world', 'radio'], value: { unlock: v } }), text: (_, v) => (v === 'all' ? 'Radio: unlock every track' : 'Radio: unlock the music tracks') }) : ''}`);
   }
 
   // ---- phone contacts ----

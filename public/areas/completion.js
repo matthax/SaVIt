@@ -211,10 +211,9 @@
       : pv?.checklist ? `<span>After the queued changes: <b class="cp-then">${num(then)}%</b>, ${pv.checklist.complete} of ${pv.checklist.of} lines complete</span>`
       : queuedN ? `<button type="button" class="small" data-ctl="cp" data-preview="1">Work out the new figure</button>` : '';
     return `<section class="panel cp-hero" id="cp-hero">
-      <div class="cp-fig"><span class="cp-now">${num(now)}<small>%</small></span><span class="muted">100% completion, ${ck.complete} of ${ck.of} checklist lines done${ck.overall && !ck.overall.consistent ? ', <span class="bad-text">out of step with its lines</span>' : ''}</span></div>
+      <div class="cp-fig"><span class="cp-now">${num(now)}<small>%</small></span><span class="muted">100% completion, ${ck.complete} of ${ck.of} checklist lines done${ck.overall && !ck.overall.consistent ? ', <span class="bad-text">out of step with its lines</span>' : ''}${tip('Each block is one checklist line, as wide as it counts toward 100% (the story is half). Complete everything leaves out the experiments, which you can tick one by one below.', 'About the 100% figure')}</span></div>
       <div class="cp-spine" role="img" aria-label="The 100% figure as the checklist's lines, each as wide as it counts">${bar}</div>
-      <div class="cp-hero-act">${pvLine}<button type="button" data-ctl="cp" data-everything="1">Complete everything Savit can</button></div>
-      <p class="faint">Each block is one checklist line, as wide as it counts toward 100% (the story is half). Complete everything leaves out the experiments, which you can tick one by one below.</p></section>`;
+      <div class="cp-hero-act">${pvLine}<button type="button" data-ctl="cp" data-everything="1">Complete everything Savit can</button></div></section>`;
   }
   function paintHero() { const el = document.getElementById('cp-hero'); if (el) el.outerHTML = hero(); }
 
@@ -241,7 +240,7 @@
       : done ? '<span class="cp-done" aria-label="Done">✓</span>'
       : p.key ? `<input type="checkbox" data-ctl="cp" data-line="${esc(l.key)}" ${q ? 'checked' : ''} aria-label="Complete ${esc(pretty(l.label))}">` : '<span class="cp-no" aria-hidden="true"></span>';
     return `<li class="cp-line${done ? ' done' : ''}${q || aq ? ' q' : ''}"><label class="cp-l">${box}<span class="cp-name">${esc(pretty(l.label))}${p.key && p.exp && !done ? ` ${expPill(EXP_LINES.has(l.key) ? 'An experiment: written from what 100% saves hold, not checked in the game' : 'Not tried on a console yet')}` : ''}
-        ${!done && p.why ? `<small class="faint">${esc(p.why)}</small>` : ''}${again ? `<small class="faint">Done, but applying it again writes ${again.changes === 1 ? '1 thing' : `${num(again.changes)} things`} an older edit left out.</small>` : ''}</span></label>
+        ${!done && p.why ? brief(esc(p.why), 70) : ''}${again ? `<small class="faint">Done, but applying it again writes ${again.changes === 1 ? '1 thing' : `${num(again.changes)} things`} an older edit left out.</small>` : ''}</span></label>
       <span class="cp-val">${val}</span><span class="cp-bar" aria-hidden="true"><i style="width:${pct}%"></i></span><span class="cp-w faint">${l.weight}%</span></li>`;
   }
   function groups() {
@@ -250,9 +249,9 @@
       const ls = keys.map((k) => lines.find((l) => l.key === k)).filter(Boolean);
       const open = ls.filter(safe), picked = ls.some((l) => plan(l).key && queued(plan(l).key));
       const doneN = ls.filter(full).length;
-      return `<section class="panel cp-group"><h3><span>${esc(name)}</span><small>${doneN} of ${ls.length} done</small></h3>
+      return foldPanel(name, `<h3><span>${esc(name)}</span><small>${doneN} of ${ls.length} done</small></h3>`, `
         <ul class="cp-lines">${ls.map(lineRow).join('')}</ul>
-        <div class="cp-gacts">${open.length ? `<button type="button" class="small" data-ctl="cp" data-group="${id}" data-on="1">Complete these (${open.length})</button>` : ''}${picked ? `<button type="button" class="small quiet" data-ctl="cp" data-group="${id}" data-on="0">Untick all</button>` : ''}</div></section>`;
+        <div class="cp-gacts">${open.length ? `<button type="button" class="small" data-ctl="cp" data-group="${id}" data-on="1">Complete these (${open.length})</button>` : ''}${picked ? `<button type="button" class="small quiet" data-ctl="cp" data-group="${id}" data-on="0">Untick all</button>` : ''}</div>`, { cls: 'cp-group' });
     }).join('');
   }
 
@@ -285,7 +284,7 @@
     return K.panel('Challenges', `${Ch.done} of ${Ch.of} done`, K.pick({ key: 'cp:challenges', area: 'completion', all: 'Pick every group', cols: 260,
       items: Ch.categories.map((c) => ({ id: c.key, label: c.label, sub: `${c.done} of ${c.of} done${c.rewards?.length ? `; unlocks ${c.rewards.join(', ')}` : ''}`, done: c.done >= c.of })),
       put: (ids) => chOps(ids.length === Ch.categories.filter((c) => c.done < c.of).length ? null : ids), text: (c) => `Challenges: ${c.map((x) => x.label).join(', ')}` })
-      + `<p class="faint">Completes every challenge in the groups picked, the way the game records them, and the rewards come with them.</p>`, { exp: true });
+, { exp: true, help: 'Completes every challenge in the groups picked, the way the game records them, and the rewards come with them.' });
   }
   function cheats(Ch) {
     if (Ch.problem) return K.panel('Cheats', '', K.note(`Can't be changed here: ${esc(Ch.problem)}.`));
@@ -334,7 +333,7 @@
         body = `<p>${esc(ME_STATE.missed)} ${ev.alreadyOn ? 'Re-offered already: the records that mark it as over are cleared.' : post || !exp ? 'There’s no way back from the save yet: what would re-arm it isn’t known.' : 'This part of the save isn’t laid out the way the game writes it, so it’s left alone.'}</p>`;
       } else body = `<p class="muted">${esc((ev.state === 'done' && ME_DONE[ev.key]) || ME_STATE[ev.state] || ME_STATE.unknown)}</p>`;
       const tag = can ? (ev.status === 'tested' ? ' <span class="pill ok" title="Tested in the game to the end">Tested</span>' : exp ? ` ${expPill()}` : '') : '';
-      return `<li class="cp-me" data-state="${esc(ev.state)}"><div class="cp-me-h"><b>${esc(ev.name)}</b>${tag}</div><small class="faint">${esc(ME_HELP[ev.key] || '')}</small>${body}</li>`;
+      return `<li class="cp-me" data-state="${esc(ev.state)}"><div class="cp-me-h"><b>${esc(ev.name)}</b>${ME_HELP[ev.key] ? tip(esc(ME_HELP[ev.key]), `About ${ev.name}`) : ''}${tag}</div>${body}</li>`;
     }).join('');
     const n = M.events.filter((e) => e.canReoffer).length;
     return K.panel('Missed events', n ? `${n} can be re-offered` : 'Nothing to re-offer', `<p class="faint">Brings back a time-limited side activity that can no longer be started. Only the event’s own records change, not the murals, car or garage: you play it in the game. The 1010 method was found by eversi1ver on a GTA forum, and Kumima wrote up the steps.</p>
@@ -344,13 +343,13 @@
   // repairs a bulk edit can need. A switch here is a 'cp' control (data-card, data-coll, data-back), so the edits that
   // must not go together (cards marked found, put back) can take each other out of the queue.
   const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
-  const ckRow = (attrs, on, label, hint = '', exp = true) => `<label class="check k-check"><input type="checkbox" data-ctl="cp" ${attrs} ${on ? 'checked' : ''}><span>${esc(label)}${exp ? ` ${expPill(typeof exp === 'string' ? exp : undefined)}` : ''}${hint ? `<small class="faint">${esc(hint)}</small>` : ''}</span></label>`;
+  const ckRow = (attrs, on, label, hint = '', exp = true) => `<label class="check k-check"><input type="checkbox" data-ctl="cp" ${attrs} ${on ? 'checked' : ''}><span>${esc(label)}${exp ? ` ${expPill(typeof exp === 'string' ? exp : undefined)}` : ''}${hint ? brief(esc(hint), 70) : ''}</span></label>`;
   function collectibles(K2) {
     const cats = K2.categories.filter((c) => c.state !== 'alias' && c.entries);
     const row = (c) => {
       const done = c.found >= c.entries;
       return `<li class="cp-line${done ? ' done' : ''}"><span class="cp-l">${done ? '<span class="cp-done" aria-label="Done">✓</span>' : '<span class="cp-no" aria-hidden="true"></span>'}<span class="cp-name">${esc(cap(COLL_NAME[c.key] || pretty(c.label)))}${c.state === 'experimental' ? ` ${expPill('An experiment: written from what other saves hold, not checked in the game')}` : ''}
-          ${c.blocked ? `<small class="faint">${esc(heldWhy(c))}</small>` : ''}</span></span>
+          ${c.blocked ? brief(esc(heldWhy(c)), 70) : ''}</span></span>
         <span class="cp-val">${num(c.found)} of ${num(c.entries)}</span><span class="cp-bar" aria-hidden="true"><i style="width:${Math.min(100, (c.found / c.entries) * 100)}%"></i></span><span class="cp-w"></span></li>`;
     };
     const extras = COLL_EXTRAS.map((k) => cats.find((c) => c.key === k)).filter((c) => c && !c.blocked);
@@ -436,7 +435,7 @@
     const kind = { objective: 'an objective', mission: 'a side mission' };
     return K.panel('Optional tasks', `${n('done')} done, ${n('offered')} on offer now`, `<p class="faint">The optional tasks the game has recorded in other players’ saves, and where this save stands on each: ${n('done')} done, ${n('offered')} on offer now, ${n('not_offered')} not offered yet, ${num((T.count?.withdrawn || 0) + (T.count?.refused || 0))} closed. Play the ones on offer in the game.</p>
       ${offered.length ? `<ul class="cp-tasks">${named.map((x) => `<li><b>${esc(x.title)}</b> <small class="faint">${esc(kind[x.kind] || '')}, from Chapter ${x.chapter}</small></li>`).join('')}${unnamed ? `<li class="faint">${unnamed === 1 ? '1 task' : `${unnamed} tasks`} the game gives no name to</li>` : ''}</ul>` : ''}
-      ${K.note('Recording a task as done without playing it is an experiment Save Garage offers on PS5 saves only, the only platform it was tried on, so it isn’t offered for these PC saves.')}`);
+      ${K.note(`Marking a task done without playing it isn’t offered for PC saves.${tip('Recording a task as done without playing it is an experiment Save Garage offers on PS5 saves only, the only platform it was tried on.')}`)}`);
   }
   function trophies(T) {
     const by = { platinum: 0, gold: 1, silver: 2, bronze: 3 };

@@ -19,6 +19,9 @@ async function shot(name) {
   fs.writeFileSync(path.join(OUT, `${name}.png`), await B.png());
   console.log(`  ${name}.png`);
 }
+// a folded panel of a long Edit area, opened the way a click would (so the page remembers it for the run)
+const unfold = (title) => js(`const p = [...document.querySelectorAll('#edArea details.panel')].find((x) => x.dataset.fold === ${JSON.stringify(title)});
+  if (p && !p.open) p.querySelector('summary').click(); await new Promise((r) => setTimeout(r, 300)); return !!p;`);
 const scrollTo = (sel, text) => js(`const el = [...document.querySelectorAll(${JSON.stringify(sel)})].find((x) => x.textContent.trim().startsWith(${JSON.stringify(text)}));
   if (el) { el.scrollIntoView({ block: 'start' }); el.closest('.view')?.scrollBy(0, -12); } await new Promise((r) => setTimeout(r, 400)); return !!el;`);
 
@@ -40,14 +43,14 @@ const STEPS = [
   ['completion', async () => { await open('#/edit/SARC0015/completion', 3500); }],
   ['weapons', async () => { await open('#/edit/SARC0015/weapons', 3500); }],
   ['garage', async () => { await open('#/edit/SARC0002/garage', 3500); }],
-  ['wardrobe', async () => { await open('#/edit/SARC0002/wardrobe', 4000); await scrollTo('.panel h3', 'Outfit editor'); }],
+  ['wardrobe', async () => { await open('#/edit/SARC0002/wardrobe', 4000); await unfold('Outfit editor'); await scrollTo('.panel h3', 'Outfit editor'); }],
   // View in 3D on a car (needs 3D views on in that Savit's Settings): the turntable stopped, the model fully loaded
   ['view3d', async () => {
     await open('#/edit/SARC0002/garage', 2000);
     const ok = await js(`for (let i = 0; i < 120 && !document.querySelector('.m3d-btn'); i++) await new Promise((r) => setTimeout(r, 500));
       const b = document.querySelector('.m3d-btn'); if (!b) return false; b.click();
       for (let i = 0; i < 240; i++) { await new Promise((r) => setTimeout(r, 500)); if (document.querySelector('dialog.m3d .m3d-status')?.hidden && document.querySelector('dialog.m3d canvas')) break; }
-      const t = document.querySelector('[data-m3d-act=spin]'); if (t?.checked) t.click();
+      const t = document.querySelector('[data-m3d-act=spin]'); if (t?.getAttribute('aria-pressed') === 'true') t.click();
       document.querySelector('[data-m3d-act=reset]')?.click(); document.activeElement?.blur(); await new Promise((r) => setTimeout(r, 1500)); return true;`);
     if (!ok) throw new Error('view3d: no View in 3D button (is 3D views on in that Savit?)');
   }],

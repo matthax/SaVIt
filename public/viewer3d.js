@@ -171,6 +171,24 @@ export function lowEnd() {
     || (typeof matchMedia === 'function' && matchMedia('(max-width: 720px), (pointer: coarse)').matches);
 }
 
+// How far back along dir (from target) the camera must sit for every corner of box to fall inside fill of the view:
+// a perspective fit, so a long car seen from three quarters gets the room its nearest corner needs.
+function fitDistance(camera, box, target, dir, fill) {
+  const z = dir.clone().normalize();
+  let x = new THREE.Vector3(0, 1, 0).cross(z);
+  if (x.lengthSq() < 1e-8) x = new THREE.Vector3(1, 0, 0); else x.normalize();
+  const y = z.clone().cross(x);
+  const tv = Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2) * fill, th = tv * camera.aspect;
+  const p = new THREE.Vector3();
+  let d = 0;
+  for (let i = 0; i < 8; i++) {
+    p.set(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).sub(target);
+    const depth = p.dot(z);
+    d = Math.max(d, depth + Math.abs(p.dot(x)) / th, depth + Math.abs(p.dot(y)) / tv);
+  }
+  return d;
+}
+
 export class Viewer {
   // host: the element the canvas goes in. view: the direction the camera looks from, [x, y, z]. quality: 'hd' or
   // 'web'. spin: turn slowly on its own (a turntable; never with reduced motion)
@@ -357,7 +375,7 @@ export class Viewer {
     const r = Math.max(size.length() / 2, 0.05), fov = THREE.MathUtils.degToRad(this.camera.fov);
     // a standing figure: its height and width fit the view with a margin; anything else its bounding sphere
     const tall = size.y > Math.max(size.x, size.z) * 1.2, t = Math.tan(fov / 2);
-    const dist = tall ? Math.max((size.y * 0.54) / t, (size.x * 0.54) / (t * this.camera.aspect)) + size.z / 2 : (r / Math.sin(Math.min(fov, fov * this.camera.aspect) / 2)) * 1.05;
+    const dist = tall ? Math.max((size.y * 0.64) / t, (size.x * 0.64) / (t * this.camera.aspect)) + size.z / 2 : Math.max(fitDistance(this.camera, box, centre, this.view, 0.78), r * 1.2);
     this.controls.target.copy(centre);
     this.camera.near = Math.max(dist / 200, 0.005);
     this.camera.far = dist * 20;
@@ -451,7 +469,7 @@ function radial(stops) {
   g.fillStyle = r; g.fillRect(0, 0, 128, 128);
   return new THREE.CanvasTexture(c);
 }
-const contactShadow = () => Object.assign(radial([[0, 'rgba(0,0,0,0.62)'], [0.55, 'rgba(0,0,0,0.3)'], [1, 'rgba(0,0,0,0)']]), { colorSpace: THREE.SRGBColorSpace });
+const contactShadow = () => Object.assign(radial([[0, 'rgba(0,0,0,0.78)'], [0.5, 'rgba(0,0,0,0.42)'], [1, 'rgba(0,0,0,0)']]), { colorSpace: THREE.SRGBColorSpace });
 const floorFade = () => radial([[0, '#fff'], [0.45, '#fff'], [1, '#000']]);
 function rgbOnly(geo) {
   const a = geo?.attributes?.color;
@@ -531,12 +549,15 @@ export class Showroom extends Viewer {
     super.frame();
     const box = new THREE.Box3().setFromObject(this.root, true);
     if (box.isEmpty()) return;
-    const size = box.getSize(new THREE.Vector3()), fov = THREE.MathUtils.degToRad(this.camera.fov);
-    const need = Math.max((size.y * 0.5) / Math.tan(fov / 2), (Math.max(size.x, size.z) * 0.5) / Math.tan(Math.atan(Math.tan(fov / 2) * this.camera.aspect))) * 1.12;
-    const off = this.camera.position.clone().sub(this.controls.target).setLength(Math.max(need, size.length() * 0.5));
-    this.camera.position.copy(this.controls.target).add(off);
+    const size = box.getSize(new THREE.Vector3()), t = this.controls.target;
+    t.y -= size.y * 0.08;   // the car sits a touch above the middle, clear of the footer
+    const dir = this.camera.position.clone().sub(t).normalize();
+    const d = fitDistance(this.camera, box, t, dir, 0.86);
+    this.camera.position.copy(t).addScaledVector(dir, d);
+    this.camera.near = Math.max(d / 200, 0.005); this.camera.far = d * 20; this.camera.updateProjectionMatrix();
+    this.controls.minDistance = d * 0.25; this.controls.maxDistance = d * 3;
     this.controls.update();
-    this.home = { target: this.controls.target.clone(), position: this.camera.position.clone() };
+    this.home = { target: t.clone(), position: this.camera.position.clone() };
     this.render();
   }
   // the showroom materials: every mesh its own; clear-coated paint on the body's primary paint shader, see-through
@@ -600,17 +621,17 @@ export class Showroom extends Viewer {
     const box = new THREE.Box3().setFromObject(car, true);
     if (box.isEmpty()) return;
     const size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3()), y = box.min.y;
-    const blob = new THREE.Mesh(new THREE.PlaneGeometry(size.x * 1.5, size.z * 1.25), new THREE.MeshBasicMaterial({ map: this.shadowTex, transparent: true, depthWrite: false, toneMapped: false }));
+    const blob = new THREE.Mesh(new THREE.PlaneGeometry(size.x * 1.35, size.z * 1.18), new THREE.MeshBasicMaterial({ map: this.shadowTex, transparent: true, depthWrite: false, toneMapped: false }));
     blob.rotation.x = -Math.PI / 2; blob.position.set(c.x, y + 0.004, c.z); blob.renderOrder = 1;
     this.floor.add(blob);
     this.key.position.set(c.x + size.z * 0.5, y + size.z * 1.8, c.z + size.z * 0.8);
     this.key.target.position.copy(c);
     this.key.target.updateMatrixWorld();
+    const r = Math.max(size.x, size.z) * 1.6;
+    const floor = new THREE.Mesh(new THREE.CircleGeometry(r, 64), new THREE.MeshBasicMaterial({ color: 0x0c0a12, transparent: true, opacity: 0.88, alphaMap: this.fadeTex, depthWrite: false, toneMapped: false }));
+    floor.rotation.x = -Math.PI / 2; floor.position.set(c.x, y, c.z);
+    this.floor.add(floor);
     if (this.quality === 'hd') {
-      const r = Math.max(size.x, size.z) * 1.5;
-      const floor = new THREE.Mesh(new THREE.CircleGeometry(r, 64), new THREE.MeshBasicMaterial({ color: 0x101116, transparent: true, opacity: 0.9, alphaMap: this.fadeTex, depthWrite: false }));
-      floor.rotation.x = -Math.PI / 2; floor.position.set(c.x, y, c.z);
-      this.floor.add(floor);
       const shade = new THREE.Mesh(new THREE.CircleGeometry(r, 64), new THREE.ShadowMaterial({ opacity: 0.45, depthWrite: false }));
       shade.rotation.x = -Math.PI / 2; shade.position.set(c.x, y + 0.002, c.z); shade.receiveShadow = true; shade.renderOrder = 1;
       this.floor.add(shade);

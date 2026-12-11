@@ -114,20 +114,18 @@
       const total = f.autoTotal ? f.entries.find((e) => e.owner === 0) : null;
       const unit = UNIT[f.unit]?.[0];
       return `<li class="st-row" data-hay="${esc(hay)}" ${q && !hay.includes(q) ? 'hidden' : ''}>
-        <div class="st-name"><span class="st-title"><b>${esc(f.label)}</b>${exp ? ` ${expPill(f.risk === 'danger' ? 'Risky' : 'Not tried on a console yet')}` : ''}</span>
-          <small class="faint">${esc(limitText(f))}</small>
-          <details class="st-more"><summary>About</summary><p>${esc(f.help)}</p></details></div>
+        <div class="st-name"><span class="st-title"><b>${esc(f.label)}</b>${f.help ? tip(esc(f.help), `About ${f.label}`) : ''}${exp ? ` ${expPill(f.risk === 'danger' ? 'Risky' : 'Not tried on a console yet')}` : ''}</span>
+          <small class="faint">${esc(limitText(f))}</small></div>
         <div class="st-vals">${ents.map((e) => `<label class="st-val"><span class="k-l">${OWNER[e.owner]}${unit ? `, ${unit}` : ''}</span>
           ${input(e, { unit: f.unit === 'flag' ? 'flag' : f.unit, label: `${f.label}${f.entries.length > 1 ? ` (${OWNER[e.owner]})` : ''}`, exp, max: maxShown(f), aria: `${f.label}, ${OWNER[e.owner]}` })}</label>`).join('')}
-          ${total ? `<div class="st-val auto"><span class="k-l">Total</span><span class="st-auto">${esc(words(total.value, f.unit, total.type))}</span><small class="faint">follows Lucia + Jason</small></div>` : ''}</div></li>`;
+          ${total ? `<div class="st-val auto" title="Follows Lucia + Jason"><span class="k-l">Total</span><span class="st-auto">${esc(words(total.value, f.unit, total.type))}</span></div>` : ''}</div></li>`;
     };
     return K.panel('Stats screens', `${F.length} stats the game shows`, `
       <div class="st-tools"><input type="search" data-ctl="st-fq" placeholder="Search stats, e.g. kills or time" value="${esc(ST.fq)}" aria-label="Search the stats">
         <nav class="st-jump" aria-label="Groups">${cats.map(([id, name]) => `<a class="chip" href="#st-${id}">${esc(name)}</a>`).join('')}</nav></div>
-      <div class="st-max"><button type="button" class="small" data-ctl="st-max">Max all stats</button><button type="button" class="small quiet" data-ctl="st-max-undo" hidden>Undo</button><span class="faint"></span>
-        <small class="faint">Raises every stat below with a limit up to it. Never lowers one; leaves Progress to the Completion area.</small></div>
+      <div class="st-max"><button type="button" class="small" data-ctl="st-max">Max all stats</button><button type="button" class="small quiet" data-ctl="st-max-undo" hidden>Undo</button><span class="faint"></span>${tip('Raises every stat below with a limit up to it. Never lowers one; leaves Progress to the Completion area.', 'About Max all stats')}</div>
       <div class="st-feat">${cats.map(([id, name, help, list]) => `<section class="st-cat" id="st-${id}" ${q && !list.some((f) => `${f.label} ${name} ${f.id}`.toLowerCase().includes(q)) ? 'hidden' : ''}>
-        <h4>${esc(name)}</h4>${id === 'trophies' ? K.note(esc(help), 'warn') : `<p class="faint">${esc(help)}</p>`}<ul>${list.map((f) => row(f, name)).join('')}</ul></section>`).join('')}
+        ${id === 'trophies' ? `<h4>${esc(name)}</h4>${K.note(esc(help), 'warn')}` : `<h4>${esc(name)}${help ? tip(esc(help), `About ${name}`) : ''}</h4>`}<ul>${list.map((f) => row(f, name)).join('')}</ul></section>`).join('')}
         <p class="muted st-none" ${cats.some(([, name, , list]) => !q || list.some((f) => `${f.label} ${name} ${f.id}`.toLowerCase().includes(q))) ? 'hidden' : ''}>No stats match this search.</p></div>`);
   }
 
@@ -186,7 +184,7 @@
     }
     const total = index(T).length;
     return K.panel('All stats', `${total.toLocaleString()} in this save`, `
-      <p class="muted">Every stat row. Names the game shows on its stats screens use its own words; others were matched by hash. Where the real name is unknown but the saves show what a stat holds, it's described <i>in italics</i>. Change one thing at a time.</p>
+      <p class="faint">Every stat row. Names the game shows on its stats screens use its own words; others were matched by hash. Where the real name is unknown but the saves show what a stat holds, it's described <i>in italics</i>. Change one thing at a time.</p>
       <div class="st-tools"><input type="search" data-ctl="st-q" placeholder="Search, e.g. kills, running or #103" value="${esc(ST.q)}" aria-label="Search every stat">
         <div class="st-filters" id="st-filters">${filters()}</div></div>
       <div id="st-all-rows">${allRows(T)}</div>`, { exp: true });

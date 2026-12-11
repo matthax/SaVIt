@@ -2,6 +2,25 @@
 
 Savit's versions, newest first. Each release on GitHub carries its section of this file.
 
+## 0.9.0
+
+A calmer Edit tab, from a review of the UI: less text in the way, long areas folded, and a cleaner 3D view.
+
+- **Help in tooltips.** The long explanations under titles, options and items moved into an (i) beside them: point
+  at it, focus it or click it to read it, and screen readers read it as the control's description. Warnings that
+  matter before you apply something stay on the page.
+- **Long areas fold.** In Completion, the Wardrobe, the Garage, Weapons and Stats each panel folds to its title row,
+  with what it holds and whether it's experimental. The first panel starts open, the page remembers the ones you open
+  or fold, and one button opens or folds them all. Completion went from about 7,500 pixels tall to 1,500.
+- **Stats** rows are tighter, with each stat's note in its tooltip, and the long list of every stat row starts
+  folded.
+- **Dropdowns** draw their own arrow, so a long choice ends in an ellipsis instead of running under it; the full text
+  is in its tooltip.
+- **The 3D view** keeps Reset view, Turntable and High detail on the stage, the configuration and paints in one row
+  below, and the note about the model in a tooltip. Cars and garments are framed by their corners with room around
+  them, and cars stand on a soft floor at every detail level.
+- The README's screenshots and GIFs show the new layout.
+
 ## 0.8.0
 
 View in 3D, Save Garage's 3D views, for the cars in the Garage and the garments in the Wardrobe. Off until you turn

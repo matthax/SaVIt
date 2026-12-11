@@ -52,8 +52,7 @@
       ${it.min !== undefined ? `<small class="faint">${it.min} to ${it.max}</small>` : ''}${q ? `<small class="sd-was">was ${esc(it.raw)}</small>` : ''}`;
   }
   function nodeHtml() {
-    if (!D.sec) return `<div class="sd-empty"><p class="muted">Pick a section on the left to look inside it.</p>
-      <p class="faint">This is the save as the game wrote it. The other areas change things in step across every place the game keeps them; here you change one value at a time, so use it for what they don't cover.</p></div>`;
+    if (!D.sec) return `<div class="sd-empty"><p class="muted">Pick a section on the left to look inside it.${tip('This is the save as the game wrote it. The other areas change things in step across every place the game keeps them; here you change one value at a time, so use it for what they don’t cover.')}</p></div>`;
     const sec = SECS.find((s) => s.hash === D.sec);
     const crumbs = [`<button type="button" class="linkish" data-ctl="sd" data-crumb="0">${esc(sec?.name || D.sec)}</button>`,
       ...D.crumbs.map((c, i) => `<button type="button" class="linkish" data-ctl="sd" data-crumb="${i + 1}">${esc(String(c.label))}</button>`)].join('<span class="sd-sep" aria-hidden="true">›</span>');
@@ -113,7 +112,7 @@
     ITEMS.clear();
     const ro = SECS.filter((s) => s.readOnly).length;
     return K.panel('Save data', `${SECS.length} sections, ${ro} read-only`, `
-      <p class="muted">Every section of the save, the way the game wrote it. Numbers and true/false values can be changed one at a time; the old value must still be there when you apply, and a number keeps its style.</p>
+      <p class="faint">Every section of the save, the way the game wrote it. Numbers and true/false values can be changed one at a time; the old value must still be there when you apply, and a number keeps its style.</p>
       <div class="sd">
         <div class="sd-side"><input type="search" data-ctl="sd" data-q="1" placeholder="Search ${SECS.length} sections" value="${esc(D.q)}" aria-label="Search the sections"><div id="sd-list" class="sd-list">${listHtml(SECS)}</div></div>
         <div id="sd-node" class="sd-node">${nodeHtml()}</div></div>`, { exp: true });

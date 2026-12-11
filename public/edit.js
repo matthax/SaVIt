@@ -46,12 +46,12 @@ function buildEdits(slot = S.sel.slot) { const e = {}; for (const x of pend(slot
 const AREAS = [
   { id: 'money', name: 'Money', parts: ['money'], render: areaMoney },
   { id: 'character', name: 'Character', parts: ['player', 'levels', 'growth'], render: (r) => areaParts(r, { player: 'Lucia and Jason' }) },
-  { id: 'weapons', name: 'Weapons and ammo', parts: ['guns'], render: (r) => areaParts(r, { guns: 'Weapons' }) },
-  { id: 'wardrobe', name: 'Wardrobe', parts: ['outfits'], render: (r) => areaParts(r, { outfits: 'Saved outfits' }) },
-  { id: 'garage', name: 'Garage', parts: ['garage'], render: (r) => areaParts(r, { garage: 'Garage' }) },
-  { id: 'completion', name: 'Completion', parts: ['completion'], render: (r) => areaParts(r, { completion: 'The 100% checklist' }) },
+  { id: 'weapons', fold: true, name: 'Weapons and ammo', parts: ['guns'], render: (r) => areaParts(r, { guns: 'Weapons' }) },
+  { id: 'wardrobe', fold: true, name: 'Wardrobe', parts: ['outfits'], render: (r) => areaParts(r, { outfits: 'Saved outfits' }) },
+  { id: 'garage', fold: true, name: 'Garage', parts: ['garage'], render: (r) => areaParts(r, { garage: 'Garage' }) },
+  { id: 'completion', fold: true, name: 'Completion', parts: ['completion'], render: (r) => areaParts(r, { completion: 'The 100% checklist' }) },
   { id: 'world', name: 'World', parts: ['world', 'fog', 'teleport', 'radio', 'contacts'], render: areaWorld },
-  { id: 'stats', name: 'Stats', parts: ['stats'], render: (r) => areaParts(r, { stats: 'Stats' }) },
+  { id: 'stats', fold: true, name: 'Stats', parts: ['stats'], render: (r) => areaParts(r, { stats: 'Stats' }) },
   { id: 'data', name: 'Save data', parts: ['savedata'], render: (r) => areaParts(r, { savedata: 'Save data' }) },
   { id: 'fix', name: 'Fix', parts: ['fixInventory', 'lookRepair', 'storyFixes'], render: (r) => areaParts(r, { fixInventory: 'Inventory repair', lookRepair: 'Look repair', storyFixes: 'Story fixes' }) },
 ];
@@ -107,9 +107,47 @@ function paintArea() {
   const y = box.closest('.view')?.scrollTop, typing = typingIn(box);
   // a page bug in one area shows itself there, with the rest of the tab still working
   try { box.innerHTML = a.render(r); } catch (e) { console.error(e); box.innerHTML = `<div class="note-box bad">This area couldn't be drawn: ${esc(e.message || String(e))}. The other areas still work; please report it.</div>`; }
+  folds(box, a);
   if (y !== undefined) box.closest('.view').scrollTop = y;
   typing?.();
 }
+
+// Folding panels. In a long area (fold: true) each panel folds to its title row; the first one and any you've opened
+// start open, and the page remembers which you open or fold. Shorter areas keep every panel open.
+const FOLD = (() => { try { return JSON.parse(localStorage.getItem('savit:fold') || '{}') || {}; } catch { return {}; } })();
+const keepFolds = () => { try { localStorage.setItem('savit:fold', JSON.stringify(FOLD)); } catch { /* private mode */ } };
+function foldPanel(title, h3, body, { id = '', cls = '' } = {}) {
+  return `<details class="panel${cls ? ` ${cls}` : ''}" open data-fold="${esc(title)}"${id ? ` id="${esc(id)}"` : ''}><summary>${h3}</summary>${body}</details>`;
+}
+function folds(box, a) {
+  const ps = [...box.querySelectorAll('details.panel[data-fold]')], seen = {};
+  ps.forEach((p, i) => {
+    const k = `${a.id}:${p.dataset.fold}`, n = (seen[k] = (seen[k] || 0) + 1), key = n > 1 ? `${k}#${n}` : k;
+    p.dataset.foldKey = key;
+    if (!a.fold) { p.classList.add('fixed'); p.firstElementChild.tabIndex = -1; return; }
+    p.open = key in FOLD ? FOLD[key] : i === 0;
+  });
+  if (a.fold && ps.length > 1) {
+    const shut = ps.some((p) => !p.open);
+    box.insertAdjacentHTML('afterbegin', `<div class="fold-all"><button type="button" class="small quiet" data-fold-all="${shut ? 1 : 0}">${shut ? 'Open every panel' : 'Fold every panel'}</button></div>`);
+  }
+}
+document.addEventListener('click', (e) => {
+  const all = e.target.closest?.('#edArea [data-fold-all]');
+  if (all) {
+    const on = all.dataset.foldAll === '1';
+    document.querySelectorAll('#edArea details.panel[data-fold-key]').forEach((p) => { p.open = on; FOLD[p.dataset.foldKey] = on; });
+    keepFolds(); all.dataset.foldAll = on ? '0' : '1'; all.textContent = on ? 'Fold every panel' : 'Open every panel';
+    return;
+  }
+  const sum = e.target.closest?.('#edArea details.panel > summary');
+  if (!sum || e.defaultPrevented) return;
+  const p = sum.parentElement;
+  if (p.classList.contains('fixed')) { e.preventDefault(); return; }
+  FOLD[p.dataset.foldKey] = !p.open; keepFolds();
+  const btn = document.querySelector('#edArea [data-fold-all]');
+  if (btn) setTimeout(() => { const shut = [...document.querySelectorAll('#edArea details.panel[data-fold-key]')].some((x) => !x.open); btn.dataset.foldAll = shut ? '1' : '0'; btn.textContent = shut ? 'Open every panel' : 'Fold every panel'; });
+});
 // the text field being typed in, found again after a redraw by what names it (its data- attributes, name, label), so
 // a search that redraws the area keeps the cursor where it was
 function typingIn(box) {
@@ -229,14 +267,14 @@ function moneyCard(it) {
   const quick = main ? [100000, 1000000].filter(() => shown < lim).map((v) => `<button class="small" data-money-act="add" data-by="${v}" data-key="${ka}">+${money(v)}</button>`).join('') : '';
   const more = !canStack(it) ? '' : `<details class="mmore"${on ? ' open' : ''}><summary>Need more than ${money(it.max)}?</summary>
     <label class="switch"><input type="checkbox" data-money-stacks="${ka}"${on ? ' checked' : ''}>
-      <span><b>Allow more than ${money(it.max)}</b> ${expPill()}<br><small class="faint">${it.kind === 'pending'
+      <span><b>Allow more than ${money(it.max)}</b>${tip(it.kind === 'pending'
         ? `Up to ${money(it.maxStacks)}. Above ${money(it.max)} the deposits are queued in larger entries, each more than half the BuckMe limit, still at most ${it.maxEntries || 100} of them. The game may refuse them.`
-        : `Up to ${money(it.maxStacks)}. Amounts above ${money(it.max)} go into extra stacks the game may not let you spend: a player couldn't make a phone payment with them. At most ${it.stackCap ?? 100} stacks are added, because with thousands of them the game nearly froze whenever it paid.`}</small></span></label></details>`;
-  return `<div class="mcard${main ? ' main' : ''}${q ? ' queued' : ''}"><div class="mtop"><span>${esc(name)}</span><span>${tag}${pill}</span></div>
+        : `Up to ${money(it.maxStacks)}. Amounts above ${money(it.max)} go into extra stacks the game may not let you spend: a player couldn't make a phone payment with them. At most ${it.stackCap ?? 100} stacks are added, because with thousands of them the game nearly froze whenever it paid.`, `About allowing more`)} ${expPill()}</span></label></details>`;
+  return `<div class="mcard${main ? ' main' : ''}${q ? ' queued' : ''}"><div class="mtop"><span>${esc(name)}${tip(moneyHelp(it), `About ${name}`)}</span><span>${tag}${pill}</span></div>
     <b>${money(it.value)}</b>${q ? `<i class="to">to ${money(q.val)}</i>` : '<i class="to"></i>'}
     <div class="row"><input type="number" min="0" max="${lim}" step="1" value="${shown}" data-money="${ka}" aria-label="${esc(name)}">
       <button class="small" data-money-act="max" data-key="${ka}">Max</button>${quick}</div>
-    <small class="faint">${moneyHelp(it)}</small>${moneyProblem(it)}${more}</div>`;
+    ${moneyProblem(it)}${more}</div>`;
 }
 
 function areaMoney(r) {
@@ -246,7 +284,7 @@ function areaMoney(r) {
   const missing = ['bank', 'savings'].filter((k) => !items.some((x) => x.kind === k));
   return `<div class="mgrid">${items.map(moneyCard).join('')}</div>
     ${missing.length ? `<p class="faint">${missing.map((k) => (k === 'bank' ? 'No checking account boxes yet: the game adds them as the story goes on.' : 'No Family Savings yet: the game opens it later in the story.')).join(' ')}</p>` : ''}
-    <p class="faint">The money stats, the totals the game shows and the bank's ledger move with each change, as Save Garage does it.</p>`;
+    <p class="faint">The money stats, the game’s totals and the bank’s ledger follow each change, as in Save Garage.</p>`;
 }
 function onMoney(el) {
   const it = moneyItem(el.dataset.money); if (!it) return;
@@ -413,7 +451,7 @@ const CTL = new Map(), PICKS = new Map();
 const K = {
   q: (key) => queued(key),
   // a number, with a Max button when max is given
-  num({ key, area, label, value, min = 0, max, step = 1, exp, put, text, fmt = (v) => Number(v).toLocaleString(), hint = '', maxLabel = 'Max', disabled }) {
+  num({ key, area, label, value, min = 0, max, step = 1, exp, put, text, fmt = (v) => Number(v).toLocaleString(), hint = '', help = '', maxLabel = 'Max', disabled }) {
     const q = queued(key), cur = q ? q.val : value;
     CTL.set(key, (el, ev) => {
       if (ev.type === 'click' && el.tagName !== 'BUTTON') return;
@@ -426,22 +464,22 @@ const K = {
       enqueue(key, { area, exp, val: v, label: text ? text(value, v) : `${label}: ${fmt(value)} to ${fmt(v)}`, edit: put(v) });
       paintArea();
     });
-    return `<div class="k-num${q ? ' queued' : ''}"><span class="k-l">${esc(label)}${exp ? ` ${expPill()}` : ''}</span><span class="row">
+    return `<div class="k-num${q ? ' queued' : ''}"><span class="k-l">${esc(label)}${help ? tip(help, `About ${label}`) : ''}${exp ? ` ${expPill()}` : ''}</span><span class="row">
       <input type="number" data-ctl="${esc(key)}" aria-label="${esc(label)}" min="${min}" ${max !== undefined ? `max="${max}"` : ''} step="${step}" value="${cur ?? ''}" ${disabled ? 'disabled' : ''}>
-      ${max !== undefined ? `<button type="button" class="small" data-ctl="${esc(key)}" ${disabled ? 'disabled' : ''}>${esc(maxLabel)}</button>` : ''}</span>${hint ? `<small class="faint">${hint}</small>` : ''}</div>`;
+      ${max !== undefined ? `<button type="button" class="small" data-ctl="${esc(key)}" ${disabled ? 'disabled' : ''}>${esc(maxLabel)}</button>` : ''}</span>${brief(hint, 70)}</div>`;
   },
   // a switch for a one-way change (unlock, add, fill): queued while it's on. done: the save has it already
-  check({ key, area, label, exp, put, text, done = false, disabled = false, hint = '' }) {
+  check({ key, area, label, exp, put, text, done = false, disabled = false, hint = '', help = '' }) {
     const q = queued(key);
     CTL.set(key, (el, ev) => {
       if (ev.type !== 'change') return;
       if (!el.checked) return dequeue(key);
       enqueue(key, { area, exp, val: true, label: text || label, edit: put(true) });
     });
-    return `<label class="check k-check${done ? ' done' : ''}"><input type="checkbox" data-ctl="${esc(key)}" ${done || q ? 'checked' : ''} ${done || disabled ? 'disabled' : ''}><span>${esc(label)}${exp ? ` ${expPill()}` : ''}${hint ? `<small class="faint">${hint}</small>` : ''}</span></label>`;
+    return `<label class="check k-check${done ? ' done' : ''}"><input type="checkbox" data-ctl="${esc(key)}" ${done || q ? 'checked' : ''} ${done || disabled ? 'disabled' : ''}><span>${esc(label)}${help ? tip(help, `About ${label}`) : ''}${exp ? ` ${expPill()}` : ''}${brief(hint, 70)}</span></label>`;
   },
   // one of a few values
-  select({ key, area, label, value, options, exp, put, text, hint = '' }) {
+  select({ key, area, label, value, options, exp, put, text, hint = '', help = '' }) {
     const q = queued(key), cur = q ? q.val : value, name = (v) => options.find(([x]) => String(x) === String(v))?.[1] ?? String(v);
     CTL.set(key, (el, ev) => {
       if (ev.type !== 'change') return;
@@ -450,7 +488,7 @@ const K = {
       enqueue(key, { area, exp, val: v, label: text ? text(value, v) : `${label}: ${name(value)} to ${name(v)}`, edit: put(v) });
       paintArea();
     });
-    return `<label class="k-sel${q ? ' queued' : ''}"><span class="k-l">${esc(label)}${exp ? ` ${expPill()}` : ''}</span><select data-ctl="${esc(key)}">${options.map(([v, t]) => `<option value="${esc(String(v))}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>${hint ? `<small class="faint">${hint}</small>` : ''}</label>`;
+    return `<label class="k-sel${q ? ' queued' : ''}"><span class="k-l">${esc(label)}${help ? tip(help, `About ${label}`) : ''}${exp ? ` ${expPill()}` : ''}</span><select data-ctl="${esc(key)}">${options.map(([v, t]) => `<option value="${esc(String(v))}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>${brief(hint, 70)}</label>`;
   },
   // a list to pick from: items [{id, label, sub, done, disabled, exp, note, group, extra}] (extra: HTML after the row, a View in 3D button); exp: the whole list is experimental (no pill per row). put(ids) returns the ops. Searchable
   // when long; only the first `limit` matches are drawn, so catalogs of thousands stay quick. max: the most that can be picked.
@@ -473,7 +511,12 @@ const K = {
         ${avail ? `<button type="button" class="small" data-ctl="${esc(key)}" data-pick-all="1">${esc(all)}</button><button type="button" class="small quiet" data-ctl="${esc(key)}" data-pick-none="1">None</button>` : ''}<span class="faint k-pick-n"></span></div>` : ''}
       <div class="pick-grid" style="--cols:${cols}px">${items.length ? pickRows(key) : `<p class="muted">${esc(empty)}</p>`}</div></div>`;
   },
-  panel: (title, small, body, { exp = false, id = '' } = {}) => `<section class="panel"${id ? ` id="${esc(id)}"` : ''}><h3><span>${esc(title)}${exp ? ` ${expPill()}` : ''}</span>${small ? `<small>${small}</small>` : ''}</h3>${body}</section>`,
+  // a panel. help: what it's for, as a tip beside the title; a body that opens with a faint paragraph gives it that
+  panel: (title, small, body, { exp = false, id = '', help = '' } = {}) => {
+    const m = !help && /^\s*<p class="faint">([\s\S]*?)<\/p>/.exec(body);
+    if (m) { help = m[1]; body = body.slice(m[0].length); }
+    return foldPanel(title, `<h3><span>${esc(title)}${help ? tip(help, `About ${title}`) : ''}${exp ? ` ${expPill()}` : ''}</span>${small ? `<small>${small}</small>` : ''}</h3>`, body, { id });
+  },
   figs: (list) => `<div class="figs">${list.filter(Boolean).map(([l, v, cls = '', sub = '']) => `<div class="fig ${cls}"><span>${esc(l)}</span><b>${v}</b>${sub ? `<i>${sub}</i>` : ''}</div>`).join('')}</div>`,
   note: (html, kind = '') => `<div class="note-box ${kind}">${html}</div>`,
   // a part of the read: its panel, or why it can't be shown
@@ -484,7 +527,7 @@ const visible = (d) => { const s = (ED.search[d.key] || '').trim().toLowerCase()
 function pickRows(key) {
   const d = PICKS.get(key), ids = new Set(queued(key)?.val || []), vis = visible(d), shown = vis.slice(0, d.limit);
   const row = (x) => `<label class="pick-row${x.done ? ' done' : ''}${x.disabled && !ids.has(x.id) ? ' off' : ''}"><input type="checkbox" data-ctl="${esc(key)}" data-id="${esc(x.id)}" ${x.done || ids.has(x.id) ? 'checked' : ''} ${x.done || (x.disabled && !ids.has(x.id)) ? 'disabled' : ''}>
-      <span><b>${esc(x.label)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>${x.exp ? expPill(typeof x.exp === 'string' ? x.exp : undefined) : ''}${x.note ? `<span class="faint">${esc(x.note)}</span>` : ''}${x.extra || ''}</label>`;
+      <span><b>${esc(x.label)}</b>${x.sub ? brief(esc(x.sub), 70, (h) => `<small>${h}</small>`) : ''}</span>${x.exp ? expPill(typeof x.exp === 'string' ? x.exp : undefined) : ''}${x.note ? brief(esc(x.note), 50, (h) => `<span class="faint">${h}</span>`) : ''}${x.extra || ''}</label>`;
   // grouped lists: a small group is one block in the grid, so groups of one or two sit side by side; a big one spans the width
   const secs = [];
   for (const x of shown) { const l = secs[secs.length - 1]; if (l && l.g === x.group) l.xs.push(x); else secs.push({ g: x.group, xs: [x] }); }

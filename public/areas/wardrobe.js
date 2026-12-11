@@ -248,7 +248,7 @@
     return `<figure class="oe-photo${src ? '' : ' none'}">
       ${src ? `<a href="${esc(src)}" target="_blank" rel="noopener" title="Open the photo full size"><img src="${esc(src)}" alt="Your photo of outfit slot ${n}" loading="lazy" decoding="async"></a>` : `<div class="oe-photo-empty" aria-hidden="true">No photo</div>`}
       <figcaption>${busy ? '<span class="faint">Saving the photo…</span>' : `<div class="row">${pick(src ? 'Change photo' : 'Add a photo')}${src ? `<button type="button" class="small quiet" data-ctl="oa" data-act="drop" data-key="${esc(key)}" aria-label="Remove the photo of slot ${n}">Remove</button>` : ''}</div>`}
-        <small class="faint">Your own screenshot, so you know the outfit at a glance. Kept on this computer for ${chars[w]}’s slot ${n}.</small>
+        ${tip(`Your own screenshot, so you know the outfit at a glance. Kept on this computer for ${chars[w]}’s slot ${n}.`, 'About the photo')}
         ${err ? `<small class="bad-text">${esc(err)}</small>` : ''}</figcaption></figure>`;
   }
 
@@ -393,19 +393,19 @@
         ...lk.combos.map((x) => x.note),
         lk.trunkPieces.length && !mascot ? `Saved Outfits takes off ${esc(lk.trunkPieces.map((g) => lk.names[g] || g).join(', '))}: wear it from a car trunk to keep ${lk.trunkPieces.length === 1 ? 'it' : 'them'}.` : '',
       ].filter(Boolean);
-      return `<li class="ml-card${at ? ' queued' : ''}"><div class="ml-head"><b>${esc(lk.title)}</b>${lk.experimental ? expPill() : ''}</div>
-        <small>${esc(names.join(', '))}</small>
-        ${notes.map((x) => `<small class="faint">${x}</small>`).join('')}
+      const shown = names.length > 3 ? `${esc(names.slice(0, 3).join(', '))} and ${names.length - 3} more${tip(esc(names.join(', ')), 'Every piece')}` : esc(names.join(', '));
+      return `<li class="ml-card${at ? ' queued' : ''}"><div class="ml-head"><b>${esc(lk.title)}</b>${notes.length ? tip(notes.join('<br><br>'), `Notes on ${lk.title}`) : ''}${lk.experimental ? expPill() : ''}</div>
+        <small>${shown}</small>
         <div class="row">${at ? `<button type="button" class="small quiet" data-ctl="ml" data-id="${lk.id}">In slot ${c.slots.indexOf(at) + 1}: show it</button>`
           : `<button type="button" class="small" data-ctl="ml" data-id="${lk.id}" ${free ? '' : 'disabled'}>Add to a free slot</button>`}
           <button type="button" class="small quiet" data-ctl="ml" data-act="code" data-id="${lk.id}">Copy code</button></div></li>`;
     };
     const mod = all.filter((lk) => lk.group !== 'costume'), cos = all.filter((lk) => lk.group === 'costume');
     return K.panel('Ready-made looks', `${chars[w]}: ${mod.length} tryhard and modded, ${cos.length} costumes`, `
-      <p class="faint">Looks the in-game wardrobe won’t put together, ported from Save Garage. Each goes into an empty outfit slot through the Outfit editor above, which checks it on this save first. ${c?.problem ? `They can’t go in here: ${esc(OE_WHY[c.problem] || c.problem)}.` : free ? `${chars[w]} has ${plural(free, 'empty slot', 'empty slots')} left.` : `${chars[w]} has no empty outfit slot left: empty one in the Outfit editor to add a look.`}</p>
+      <p class="faint">${c?.problem ? `They can’t go in here: ${esc(OE_WHY[c.problem] || c.problem)}.` : free ? `${chars[w]} has ${plural(free, 'empty slot', 'empty slots')} left.` : `${chars[w]} has no empty outfit slot left: empty one in the Outfit editor to add a look.`}</p>
       <ul class="ml-grid">${mod.map(card).join('')}</ul>
-      <details data-ctl="ml" ${D.costumeOpen ? 'open' : ''}><summary>Costume looks (${cos.length}): furry, mascot and uniforms, with other characters’ pieces tried on. None tested on a PS5.</summary>
-        <ul class="ml-grid">${cos.map(card).join('')}</ul></details>`, { exp: true });
+      <details data-ctl="ml" ${D.costumeOpen ? 'open' : ''}><summary>Costume looks (${cos.length})${tip('Furry, mascot and uniforms, with other characters’ pieces tried on. None tested on a PS5.')}</summary>
+        <ul class="ml-grid">${cos.map(card).join('')}</ul></details>`, { exp: true, help: 'Looks the in-game wardrobe won’t put together, ported from Save Garage. Each goes into an empty outfit slot through the Outfit editor above, which checks it on this save first.' });
   }
 
   // ---- the Barber (barber.mjs, edits.barber.<who>.<kind>: an offer id): hair, colour, beard, brows and lashes
@@ -477,7 +477,7 @@
       text: (x) => `${chars[w]}: tattoos taken off, ${x.length > 3 ? x.length : x.map((y) => y.label).join(', ')}` }) : `<p class="muted">${chars[w]} has no tattoos.</p>`;
     return K.panel('Tattoos', `${chars[w]}: ${plural(owned, 'tattoo', 'tattoos')} of ${pool.length.toLocaleString()}`, `
       <p class="faint">Any tattoo ${chars[w]}’s parlours sell, written the way the game writes a bought one: the inventory row and the tattoo in every look that carries ${her} tattoos${c.looks.length ? ` (${c.looks.length === 1 ? 'the base look' : `${c.looks.length} looks`})` : ''}. The game stores no body part for a tattoo, so they’re listed by name.</p>
-      ${K.note(`Keep it to a handful. No look in a game save has held more than ${Tt.seenMost} tattoos, or ${Tt.kitsMost} pieces in all (${chars[w]}’s base look has ${c.lookKits} now), and a player who put them all on at once saw none of them.`, 'warn')}
+      ${K.note(`Keep it to a handful.${tip(`No look in a game save has held more than ${Tt.seenMost} tattoos, or ${Tt.kitsMost} pieces in all (${chars[w]}’s base look has ${c.lookKits} now), and a player who put them all on at once saw none of them.`, 'Why only a handful')}`, 'warn')}
       <h4 class="wp-h">Add</h4>${add}
       <h4 class="wp-h">Take off</h4>${rm}`, { exp: true });
   }
@@ -528,7 +528,7 @@
     const LABEL = { manicure: 'Fingernails', pedicure: 'Toenails' };
     const kinds = Object.entries(c.kinds);
     if (!kinds.some(([, k]) => k.count)) {
-      return K.panel('Nails', chars[w], `<p class="muted">${w === 'jason' ? 'Jason has no nail polish in a game save.' : 'Natural nails: Lucia hasn’t bought a manicure or pedicure. Buy one at the nail salon in the game; then you can switch between the ones she owns here.'}</p>`);
+      return K.panel('Nails', chars[w], `<p class="muted">${w === 'jason' ? 'Jason has no nail polish in a game save.' : `Natural nails: Lucia hasn’t bought a manicure or pedicure yet.${tip('Buy one at the nail salon in the game; then you can switch between the ones she owns here.')}`}</p>`);
     }
     const body = kinds.map(([kind, k]) => {
       if (!k.count) return `<p class="faint">${LABEL[kind]}: natural, no polish bought.</p>`;
@@ -660,7 +660,6 @@
     const w = D.who, q = queued(eqKey(w)), v = q?.val, o = v || EQ, r = EQ.r && EQ.r.who === w && EQ.r.slot === S.sel.slot ? EQ.r : null;
     const staged = v ? [...v.equip.map((h) => ['Wear', h]), ...v.unequip.map((h) => ['Take off', h])] : [];
     return K.panel('Wear by hash', `${chars[w]}: items the in-game wardrobe doesn’t list`, `<div class="wd-eq">
-      <p class="faint">Puts one garment on ${chars[w]} or takes it off, for items the in-game wardrobe doesn’t list (gloves, bags and so on). It writes the two marks the game writes for a worn garment; only the armour vest’s are checked against saves the game wrote. In a PS5 test Jason’s sports gloves 0xD63D6549 didn’t show when put on this way and hid any saved outfit holding them, so they are refused. Masks and some face items come off when the game saves and loads again.</p>
       <input type="search" class="wd-eq-q" data-ctl="wdeq" data-eq-q placeholder="A garment’s name or kind, or a hash such as 0xD63D6549" value="${esc(EQ.q)}" autocomplete="off" spellcheck="false" aria-label="Find a garment">
       <div class="wd-eq-found">${eqFound(w)}</div>
       <div class="wd-opts wd-eq-opts"><label class="check"><input type="checkbox" data-ctl="wdeq" data-eq-opt="add" ${o.add ? 'checked' : ''} ${v ? 'disabled' : ''}><span>Add it to the wardrobe if missing</span></label>
@@ -668,7 +667,7 @@
       ${v ? '<p class="faint">These options were part of the check when you queued; take the queued items out to change them.</p>' : ''}
       ${EQ.busy && !r ? '<p class="muted">Looking it up…</p>' : r ? eqCard(w, r) : ''}
       ${staged.length ? `<h4 class="wp-h">Queued for ${chars[w]}</h4><ul class="wd-eq-staged">${staged.map(([k, h]) => `<li><span>${k} <b>${esc(v.names[h] || '')}</b> <code>0x${esc(h.toUpperCase())}</code></span><button type="button" class="quiet small" data-ctl="wdeq" data-eq-drop="${esc(h)}" aria-label="Take ${esc(v.names[h] || h)} out of the queue">Remove</button></li>`).join('')}</ul>` : ''}
-      </div>`, { exp: true });
+      </div>`, { exp: true, help: `Puts one garment on ${chars[w]} or takes it off, for items the in-game wardrobe doesn’t list (gloves, bags and so on). It writes the two marks the game writes for a worn garment; only the armour vest’s are checked against saves the game wrote. In a PS5 test Jason’s sports gloves 0xD63D6549 didn’t show when put on this way and hid any saved outfit holding them, so they are refused. Masks and some face items come off when the game saves and loads again.` });
   }
 
   // ---- taking things out

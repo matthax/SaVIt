@@ -103,17 +103,20 @@ const M3 = (() => {
     }
     dlg.innerHTML = `<header><div><h2 id="m3dTitle">${esc(title)}</h2>${sub ? `<p class="muted">${esc(sub)}</p>` : ''}</div>
         <button type="button" class="quiet" data-m3d-act="close" aria-label="Close the 3D view">Close</button></header>
-      <div class="m3d-stage" tabindex="0" role="img" aria-label="${esc(`3D model of ${title}. Drag or use the arrow keys to turn it, plus and minus to zoom, 0 to reset the view.`)}"><p class="m3d-status" role="status"></p></div>
-      <footer>
-        <div class="row m3d-tools">
-          <button type="button" class="small" data-m3d-act="reset">Reset view</button>
-          <label class="check sm"><input type="checkbox" data-m3d-act="spin" ${reduced() ? '' : 'checked'}><span>Turntable</span></label>
-          ${hdOk ? '<label class="check sm"><input type="checkbox" data-m3d-act="hd"><span>High detail <small class="faint">(bigger download)</small></span></label>' : ''}
-          ${v && configs.length > 1 ? `<label class="m3d-sel"><span class="faint">Configuration</span><select data-m3d-act="config">${configs.map((k) => `<option value="${k}" ${k === n ? 'selected' : ''}>${Number(k) + 1}${k === n && words.length ? ' (closest to this car)' : ''}${v.configs[k].emergency ? ', emergency' : ''}</option>`).join('')}</select></label>` : ''}
+      <div class="m3d-wrap">
+        <div class="m3d-stage" tabindex="0" role="img" aria-label="${esc(`3D model of ${title}. Drag or use the arrow keys to turn it, plus and minus to zoom, 0 to reset the view.`)}"></div>
+        <p class="m3d-status" role="status"></p>
+        <div class="m3d-view" role="group" aria-label="The view">
+          <button type="button" class="m3d-tg" data-m3d-act="reset" title="Or press 0 with the model focused">Reset view</button>
+          <button type="button" class="m3d-tg" data-m3d-act="spin" aria-pressed="${!reduced()}">Turntable</button>
+          ${hdOk ? '<button type="button" class="m3d-tg" data-m3d-act="hd" aria-pressed="false" title="A bigger download">High detail</button>' : ''}
         </div>
-        ${v ? '<div class="m3d-paint" role="group" aria-label="Paint to preview"></div>' : ''}
-        <p class="faint m3d-note">A preview: nothing here changes the save. Model from Save Garage’s 3D assets on savegarage.dev, made by NotHGM from the game’s files.</p>
-      </footer>`;
+        <p class="m3d-credit">Model: Save Garage${tip('A preview: nothing here changes the save. The model comes from Save Garage’s 3D assets on savegarage.dev, made by NotHGM from the game’s files.', 'About this model')}</p>
+      </div>
+      ${v ? `<footer>
+        ${v && configs.length > 1 ? `<label class="m3d-sel"><span class="faint">Configuration</span><select data-m3d-act="config">${configs.map((k) => `<option value="${k}" ${k === n ? 'selected' : ''}>${Number(k) + 1}${k === n && words.length ? ' (closest to this car)' : ''}${v.configs[k].emergency ? ', emergency' : ''}</option>`).join('')}</select></label>` : ''}
+        <div class="m3d-paint" role="group" aria-label="Paint to preview"></div>
+      </footer>` : ''}`;
     document.body.append(dlg);
     D = { dlg, kind, key, v, n, words, from: b, hd: false, paint: null };
     dlg.addEventListener('close', () => { if (D?.dlg === dlg) close(); });
@@ -129,7 +132,7 @@ const M3 = (() => {
     } catch (e) { return fail(e); }
     host.addEventListener('savit-3d-lost', () => fail({ code: 'lost' }));
     const spin = dlg.querySelector('[data-m3d-act=spin]');
-    D.viewer.onSpin = (on) => { spin.checked = on; };
+    D.viewer.onSpin = (on) => { spin.setAttribute('aria-pressed', String(on)); };
     D.viewer.setSpin(!reduced());
     show();
   }
@@ -169,15 +172,15 @@ const M3 = (() => {
     const act = a.dataset.m3dAct;
     if (act === 'close') close();
     else if (act === 'reset') D.viewer?.reset();
+    else if (act === 'spin') D.viewer?.setSpin(a.getAttribute('aria-pressed') !== 'true');
+    else if (act === 'hd') { D.hd = !D.hd; a.setAttribute('aria-pressed', String(D.hd)); show(); }
     else if (act === 'paint') { D.paint = a.dataset.c; D.viewer?.setPaint(D.paint); D.dlg.querySelectorAll('.m3d-sw').forEach((x) => x.setAttribute('aria-pressed', String(x === a))); }
   });
   document.addEventListener('change', (e) => {
     const a = e.target.closest?.('[data-m3d-act]');
     if (!a || !D || !D.dlg.contains(a)) return;
     const act = a.dataset.m3dAct;
-    if (act === 'spin') D.viewer?.setSpin(a.checked);
-    else if (act === 'hd') { D.hd = a.checked; show(); }
-    else if (act === 'config') { D.n = a.value; D.paint = null; show(); }
+    if (act === 'config') { D.n = a.value; D.paint = null; show(); }
   });
   // the arrow keys turn the model, + and - zoom, 0 resets: while the stage has the focus
   document.addEventListener('keydown', (e) => {

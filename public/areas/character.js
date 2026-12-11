@@ -26,6 +26,7 @@
     const opts = [['', cur ? `Keep: ${cur.name}` : c.profile === null ? 'Keep (not set yet)' : `Keep (${c.profile})`],
       ...P.profiles.filter((p) => p.key !== c.profileTier).map((p) => [p.key, `${p.name}, ${sign(p.value)}${p.level ? `, breaking point ${p.level}` : ''}${p.tested ? '' : ' (untested)'}`])];
     const sel = K.select({ key, area: 'character', label: 'Criminal profile', value: '', options: opts,
+      help: P.profiles.some((p) => !p.tested) ? 'Profiles marked untested are presets Save Garage offers from the game’s own values but hasn’t seen hold in a save yet.' : '',
       exp: risk.profile?.[who] !== 'tested' || (q && !P.profiles.find((p) => p.key === q.val)?.tested),
       text: (_, v) => { const p = P.profiles.find((x) => x.key === v); return `${c.name}'s criminal profile: ${cur ? cur.name : c.profile} to ${p.name} (${sign(p.value)})`; },
       put: (v) => { const p = P.profiles.find((x) => x.key === v), x = { profile: p.value }; if (p.level !== c.profileLevel) x.profileLevel = p.level; return merge(['world', who], x); } });
@@ -51,12 +52,12 @@
     }).join('');
     const opts = [['', `Keep (${lo === hi ? lo : `${lo} to ${hi}`})`], ...P.skillChoices.filter((v) => v > lo).map((v) => [v, `Raise every skill to ${v}`])];
     const sel = K.select({ key, area: 'character', label: 'Skills', value: '', options: opts, exp: risk.skills !== 'tested',
+      help: `Seven attribute slots that other editors call skills; the game's own names for them aren't known. Each only goes up. The game's own saves never go past ${P.skillChoices[0]}.`,
       put: (v) => merge(['world', who], { skills: Number(v) }), text: (_, v) => `${c.name}'s skills raised to ${v}` });
     const meter = K.check({ key: `char:${who}:meter`, area: 'character', exp: risk.meter === 'experimental',
       label: c.meter >= P.meterFull ? `Special meter full (${c.meter})` : `Fill the special meter: ${c.meter} to ${P.meterFull}`,
       text: `${c.name}'s special meter filled to ${P.meterFull}`, done: c.meter >= P.meterFull, put: () => merge(['world', who], { meter: 'full' }) });
-    return `<div class="ch-skills" aria-hidden="true">${bars}</div>${sel}${meter}
-      <p class="faint">Seven attribute slots that other editors call skills; the game's own names for them aren't known. Each only goes up. The game's own saves never go past ${P.skillChoices[0]}.</p>`;
+    return `<div class="ch-skills" aria-hidden="true">${bars}</div>${sel}${meter}`;
   }
 
   function vestControls(c, P) {
@@ -151,8 +152,7 @@
     if (bad(r.player)) return partNote('Lucia and Jason', r.player);
     const P = r.player;
     const cards = ORDER.map((k) => P.characters.find((c) => c.key === k)).filter(Boolean).map((c) => card(c, r)).join('');
-    return `<div class="ch-cols">${cards}</div>${relationship(P)}${repair(r.levels)}
-      <p class="faint">Profiles marked untested are presets Save Garage offers from the game's own values but hasn't seen hold in a save yet.</p>`;
+    return `<div class="ch-cols">${cards}</div>${relationship(P)}${repair(r.levels)}`;
   }
 
   edArea({ id: 'character', name: 'Character', parts: ['player', 'levels', 'growth'], render });

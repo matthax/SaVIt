@@ -108,8 +108,9 @@ const SCENES = {
   async edit() {
     await open('#/edit/SARC0015/money', 3000);
     await hold(1200);
-    await click('[data-money-max]'); await hold(900);
-    const wallet = await tag(`[...document.querySelectorAll('input[data-money]')].find((i) => { const d = JSON.parse(i.dataset.money); return d.kind === 'cash' && d.character === 'lucia'; })`);
+    // Max on the first card that isn't Lucia's wallet (the wallet is typed into next)
+    await click('button[data-money-act="max"]:not([data-key="money:cash:lucia"])'); await hold(900);
+    const wallet = 'input[data-money="money:cash:lucia"]';
     await click(wallet); await js(`document.querySelector('${wallet}').select();`);
     await type('12500'); await enter(); await hold(1200, 500);
     await click('button', 'Review and apply', { settle: 2200 }); await hold(3200);
@@ -119,6 +120,7 @@ const SCENES = {
   // an empty outfit slot started from what Lucia wears, a piece added from the catalog, and the review (cancelled)
   async wardrobe() {
     await open('#/edit/SARC0002/wardrobe', 4000);
+    await js(`const p = [...document.querySelectorAll('#edArea details.panel')].find((x) => x.dataset.fold === 'Outfit editor'); if (p && !p.open) p.querySelector('summary').click();`);
     await top(`[...document.querySelectorAll('.panel h3')].find((x) => x.textContent.trim().startsWith('Outfit editor'))`);
     await hold(1400, 400);
     await click(await tag(`[...document.querySelectorAll('.oe-chip')].find((x) => x.textContent.includes('empty'))`)); await hold(900);

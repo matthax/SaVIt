@@ -33,6 +33,14 @@ button.quiet:hover:not(:disabled) { color: var(--text); border-color: var(--haze
 button.small { padding: 3px 9px; font-size: 12.5px; }
 input, select, textarea { background: var(--night); border: 1px solid var(--haze2); border-radius: 7px; padding: 6px 9px; }
 input[type=checkbox], input[type=radio] { accent-color: var(--sodium); }
+/* dropdowns draw their own arrow, in padding of its own: a long choice ends in "…" before it, never under it */
+select { appearance: none; padding-right: 30px; max-width: 100%; text-overflow: ellipsis; white-space: nowrap; overflow: hidden; cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a197b4' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 11px center; background-size: 10px 6px; }
+select:hover:not(:disabled) { border-color: var(--muted); }
+select:disabled { opacity: .5; cursor: not-allowed; }
+select[multiple], select[size] { background-image: none; padding-right: 9px; }
+select option, select optgroup { background: var(--dusk); color: var(--text); }
 textarea { width: 100%; min-height: 180px; font-family: var(--mono); font-size: 12.5px; }
 .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .grow { flex: 1; }
@@ -354,19 +362,53 @@ dialog.m3d::backdrop { background: rgba(10, 8, 16, .72); }
 dialog.m3d header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 14px 18px 10px; }
 dialog.m3d header h2 { font-size: 19px; }
 dialog.m3d header p { margin: 2px 0 0; }
-.m3d-stage { position: relative; flex: 1; min-height: 0; background: radial-gradient(ellipse at 50% 38%, #3a3150 0%, var(--dusk2) 42%, var(--night) 100%); cursor: grab; touch-action: none; }
+.m3d-wrap { position: relative; flex: 1; min-height: 0; }
+.m3d-stage { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 38%, #3a3150 0%, var(--dusk2) 42%, var(--night) 100%); cursor: grab; touch-action: none; }
 .m3d-stage:active { cursor: grabbing; }
 .m3d-stage:focus-visible { outline-offset: -3px; }
 .m3d-stage canvas { display: block; width: 100%; height: 100%; }
-.m3d-status { position: absolute; left: 16px; bottom: 12px; margin: 0; padding: 6px 10px; border-radius: 7px; background: rgba(22, 19, 31, .82); color: var(--muted); max-width: calc(100% - 32px); }
+.m3d-status { position: absolute; left: 16px; top: 12px; margin: 0; padding: 6px 10px; border-radius: 7px; background: rgba(22, 19, 31, .82); color: var(--muted); max-width: calc(100% - 32px); }
 .m3d-status.bad { color: var(--flamingo); }
-dialog.m3d footer { padding: 10px 18px 14px; display: grid; gap: 8px; border-top: 1px solid var(--haze); }
-.m3d-tools { flex-wrap: wrap; gap: 14px; align-items: center; }
+dialog.m3d footer { padding: 10px 18px 12px; display: flex; flex-wrap: wrap; gap: 10px 22px; align-items: center; border-top: 1px solid var(--haze); }
+.m3d-view { position: absolute; top: 12px; right: 12px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.m3d-tg { padding: 5px 12px; border-radius: 999px; font-size: 12.5px; color: var(--muted); background: rgba(22, 19, 31, .74); border: 1px solid var(--haze2); }
+.m3d-tg:hover { color: var(--text); }
+.m3d-tg[aria-pressed="true"] { color: var(--text); border-color: var(--sodium); }
+.m3d-credit { position: absolute; right: 14px; bottom: 10px; margin: 0; display: flex; align-items: center; gap: 2px; font-size: 12px; color: var(--faint); }
 .m3d-sel { display: inline-flex; gap: 8px; align-items: center; }
 .m3d-paint { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 .m3d-paint .faint { margin-right: 4px; }
 .m3d-sw { width: 24px; height: 24px; padding: 0; border-radius: 50%; background: var(--c); border: 2px solid var(--haze2); }
 .m3d-sw[aria-pressed="true"] { border-color: var(--sodium); box-shadow: 0 0 0 2px var(--night) inset; }
-.m3d-note { margin: 0; font-size: 12.5px; }
 .m3d-btn { flex: none; }
 .pick-row .m3d-btn { margin-left: auto; padding: 1px 7px; font-size: 12px; }
+
+/* ---- tips (app.js tip()): an (i) beside a title or a control; one box, kept inside the window ---- */
+button.tip { display: inline-grid; place-items: center; width: 17px; height: 17px; padding: 0; margin: 0 0 0 6px; border-radius: 50%; border: 1px solid var(--haze2); background: transparent; color: var(--muted); font: 600 11px/1 var(--font); vertical-align: 1px; cursor: help; flex: none; }
+button.tip::before { content: "i"; font-style: normal; }
+button.tip:hover, button.tip[aria-expanded="true"] { color: var(--text); border-color: var(--muted); background: var(--dusk2); }
+.tip-t { display: none; }
+#tipBox { position: fixed; z-index: 1000; max-width: min(360px, calc(100vw - 16px)); padding: 9px 12px; border-radius: 9px; background: var(--haze); border: 1px solid var(--haze2); color: var(--text); font-size: 13px; line-height: 1.45; box-shadow: 0 10px 28px rgba(0, 0, 0, .5); pointer-events: none; }
+#tipBox a { color: var(--sodium); }
+#tipBox .pill-exp { margin-left: 4px; }
+
+/* folding panels: the title row is the summary; a long area starts with most of them folded */
+details.panel > summary { list-style: none; cursor: pointer; }
+details.panel > summary::-webkit-details-marker { display: none; }
+details.panel > summary > h3 { margin-bottom: 0; }
+details.panel[open] > summary > h3 { margin-bottom: 10px; }
+details.panel:not(.fixed) > summary > h3 > span:first-child::before {
+  content: ''; flex: none; width: 10px; height: 10px; background: var(--muted); transform: rotate(-90deg);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 10px 6px no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 10px 6px no-repeat;
+}
+details.panel[open]:not(.fixed) > summary > h3 > span:first-child::before { transform: none; }
+details.panel:not(.fixed) > summary:hover > h3 > span:first-child::before { background: var(--text); }
+details.panel:not([open]) { padding-block: 11px; }
+details.panel.fixed > summary { cursor: auto; }
+details.panel > summary:focus-visible { outline-offset: 5px; border-radius: 6px; }
+.cols:has(> details.panel:not([open])) { align-items: start; }
+.ed-area .cols > .panel + .panel { margin-top: 0; }
+.ed-area .cols + .panel, .ed-area .cols + .cols { margin-top: 14px; }
+.fold-all { display: flex; justify-content: flex-end; margin-bottom: 8px; }
+@media (prefers-reduced-motion: no-preference) { details.panel > summary > h3 > span:first-child::before { transition: transform .15s ease; } }

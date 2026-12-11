@@ -393,12 +393,12 @@
         ${v.trackerEdit || v.trackerExp ? btn('untrack', `Take out the ${v.trackerKind || ''} tracker`.replace('  ', ' '), 'Tracker coming out') : ''}${v.untagEdit ? btn('untag', 'Clear the red tag', 'Red tag clearing', expOn() ? '' : 'disabled') : ''}${v.specEdit ? spec(v) : ''}${v.shareable ? `<button type="button" class="small quiet" data-ctl="gr-share" data-act="copy" data-car="${esc(carId(v))}">Copy share code</button><button type="button" class="small quiet" data-ctl="gr-share" data-act="file" data-car="${esc(carId(v))}">Save as file</button>` : ''}</div>${plateNotes.length ? `<div class="gr-plate-notes">${plateNotes.join('')}</div>` : ''}
       ${G.vcode?.car === carId(v) ? `<input class="gr-code" readonly value="${esc(G.vcode.code)}" data-ctl="gr-share" data-act="selcode" aria-label="Share code of the ${esc(v.label)}">` : ''}
       ${removing ? '' : queued(k('replace')) ? replace(v, g) : `${v.modEdit ? modShop(v, g) + mergeCars(v) : ''}${v.sirenEdit ? siren(v, g) : ''}${v.where === 'garage' && v.spotId && !v.spotId.includes(':ambient:') && !v.heldBack ? replace(v, g) : ''}`}
-      ${v.policeSpec && v.specEdit && !v.modEdit ? '<p class="faint">On its police spec, so its mods and lights can’t change here: switch police spec off, apply, change them, then switch it back on.</p>' : ''}</li>`;
+      ${v.policeSpec && v.specEdit && !v.modEdit ? `<p class="faint">On its police spec: its mods and lights are locked.${tip('Switch police spec off, apply, change the mods and lights, then switch it back on.')}</p>` : ''}</li>`;
   }
   function cars(g) {
     const vs = g.vehicles || [];
-    return K.panel('Your cars', `${vs.length} of ${g.maxVehicles} the save holds`, vs.length ? `<ul class="gr-cars">${vs.map((v) => car(v, g)).join('')}</ul>
-      <p class="faint">Plates, upgrades and mods change only on a car parked in a garage. Taking a car out removes it and its record, nothing else.</p>${g.mods?.note && vs.some((v) => v.modEdit) ? `<p class="faint">Mod shop: ${esc(g.mods.note)}</p>` : ''}` : '<p class="muted">No cars yet.</p>', { exp: true });
+    const help = `Plates, upgrades and mods change only on a car parked in a garage. Taking a car out removes it and its record, nothing else.${g.mods?.note && vs.some((v) => v.modEdit) ? `<br><br>Mod shop: ${esc(g.mods.note)}` : ''}`;
+    return K.panel('Your cars', `${vs.length} of ${g.maxVehicles} the save holds`, vs.length ? `<ul class="gr-cars">${vs.map((v) => car(v, g)).join('')}</ul>` : '<p class="muted">No cars yet.</p>', { exp: true, help });
   }
 
   // ---- properties
@@ -431,7 +431,7 @@
     return K.panel('Add cars', `${free} free ${free === 1 ? 'spot' : 'spots'}${given ? ', plus the garages picked above' : ''}`, `
       <p class="faint">Each car goes in the first free spot, garages before safehouse parking (which needs experimental edits), with its model's own trunk and a fresh plate. A car the save has already is skipped.</p>
       ${q > free && !given ? K.note(`${q} cars picked but only ${free} spots are free: give a garage above, or pick fewer.`, 'warn') : ''}
-      ${g.crashWarnText && cat.some((c) => c.crashWarn) ? `<p class="faint">${esc(g.crashWarnText)}</p>` : ''}
+      ${g.crashWarnText && cat.some((c) => c.crashWarn) ? `<p class="faint">Some models are marked “reported to crash the game”.${tip(esc(g.crashWarnText))}</p>` : ''}
       <nav class="wd-cats" aria-label="Vehicle classes"><button type="button" class="chip${G.cls ? '' : ' on'}" data-ctl="gr" data-cls="">All ${cat.length}</button>${classes.map((c) => `<button type="button" class="chip${G.cls === c ? ' on' : ''}" data-ctl="gr" data-cls="${esc(c)}">${esc(c)} ${cat.filter((x) => x.class === c).length}</button>`).join('')}</nav>
       ${K.pick({ key: 'gr:add', area: 'garage', items, cols: 240, search: true, empty: 'Nothing to add in this class.', put: (ids) => ids.map((m) => ({ push: ['garage', 'add'], value: { model: m } })),
         text: (x) => `Garage: cars added, ${x.length > 3 ? x.length : x.map((y) => y.label).join(', ')}` })}
@@ -563,7 +563,7 @@
     const g = r.garage;
     if (bad(g)) return partNote('Garage', g);
     return `<div class="gr-top">${K.figs([['Cars', `${g.vehicles.length} of ${g.maxVehicles}`], ['Free spots', g.freeSpots + g.spots.filter((s) => s.free && s.ambient).length], ['Properties owned', g.properties.filter((p) => p.owned).length], ['Item rows free', g.itemsFree.toLocaleString()]])}
-      <label class="check gr-exp"><input type="checkbox" data-ctl="gr" data-exp="1" ${expOn() ? 'checked' : ''}><span><b>Experimental garage edits</b> ${expPill()} <small class="faint">Safehouse parking, cars never parked in a game save, owners, moves and red tags. Keep a backup; Savit keeps one for you.</small></span></label></div>
+      <label class="check gr-exp"><input type="checkbox" data-ctl="gr" data-exp="1" ${expOn() ? 'checked' : ''}><span><b>Experimental garage edits</b>${tip('Safehouse parking, cars never parked in a game save, owners, moves and red tags. Keep a backup; Savit keeps one for you.', 'About experimental garage edits')} ${expPill()}</span></label></div>
       ${cars(g)}${properties(g)}${adding(g)}${policeAdd(g)}${standouts(g)}${shared(g)}${tracker(g)}`;
   }
 

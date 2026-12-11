@@ -78,14 +78,14 @@
             put: () => ({ set: ['completion', 'storyFixes', f.key], value: true }), text: `Story fix: ${f.name}` })
           + (SF_WHAT[f.key] ? `<details class="fx-more"><summary>What it changes</summary><p class="faint">${esc(SF_WHAT[f.key])}</p></details>` : '');
       }
-      return `<div class="fx-fix" data-state="${esc(f.state)}"><h4 class="wp-h">${esc(f.name)}</h4><p class="faint">${esc(SF_HELP[f.key] || '')}</p>${body}</div>`;
+      return `<div class="fx-fix" data-state="${esc(f.state)}"><h4 class="wp-h">${esc(f.name)}${SF_HELP[f.key] ? tip(esc(SF_HELP[f.key]), `About ${f.name}`) : ''}</h4>${body}</div>`;
     }).join('');
     const any = (C.fixes || []).some((f) => f.canFix);
     return K.panel('Story fixes', any ? 'A fix is offered for this save' : 'No fix needed for this save', `<p class="faint">Repairs a known story softlock. A fix is only offered when this save shows the sign of that bug. Reported working in the game by players; the fix was shared on r/RockstarSupport.</p>${cards}`, { exp: true });
   }
 
   function render(r) {
-    return `<p class="faint fx-intro">Repairs for a save another tool damaged, or a story the game got stuck on. Each is offered only when the save shows the sign it repairs, and each result is checked before it is written. Undo restores the version from before.</p>
+    return `<p class="faint fx-intro">Repairs for a save another tool damaged, or a story the game got stuck on.${tip('Each is offered only when the save shows the sign it repairs, and each result is checked before it is written. Undo restores the version from before.')}</p>
       ${K.part(r, 'fixInventory', 'Inventory repair', inventory)}${K.part(r, 'lookRepair', 'Lucia’s look after a story hairstyle', look)}${K.part(r, 'storyFixes', 'Story fixes', story)}`;
   }
 

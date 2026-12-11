@@ -60,6 +60,48 @@ function toast(msg, { err = false, undo = null } = {}) {
   if (undo) $('#toastUndo').onclick = () => { t.hidden = true; undo(); };
   clearTimeout(toast.t); toast.t = setTimeout(() => { t.hidden = true; }, err ? 9000 : undo ? 8000 : 4500);
 }
+// A tip: an (i) beside a title or a control, its text (HTML) shown on hover, on keyboard focus and on a tap, in one
+// box that stays inside the window. Screen readers read the text as the button's description.
+let tipN = 0;
+function tip(html, label = 'More about this') {
+  const id = `tip-${++tipN}`;
+  return `<button type="button" class="tip" aria-label="${esc(label)}" aria-describedby="${id}" aria-expanded="false"><span class="tip-t" id="${id}">${html}</span></button>`;
+}
+// text longer than max as a tip, shorter as itself (in a small faint line, or the wrapper given)
+const brief = (html, max = 90, wrap = (h) => `<small class="faint">${h}</small>`) => {
+  if (!html) return '';
+  const text = String(html).replace(/<[^>]*>/g, '');
+  return text.length > max ? tip(html) : wrap(html);
+};
+const TIP = { el: null, at: null, pinned: false };
+function tipShow(btn, pin = false) {
+  if (!TIP.el) { TIP.el = document.createElement('div'); TIP.el.id = 'tipBox'; TIP.el.setAttribute('aria-hidden', 'true'); }
+  const home = btn.closest('dialog[open]') || document.body;          // a modal dialog is drawn over the page: the box goes in it
+  if (TIP.el.parentElement !== home) home.append(TIP.el);
+  if (TIP.at && TIP.at !== btn) TIP.at.setAttribute('aria-expanded', 'false');
+  TIP.at = btn; TIP.pinned = pin;
+  btn.setAttribute('aria-expanded', 'true');
+  TIP.el.innerHTML = btn.querySelector('.tip-t')?.innerHTML || '';
+  TIP.el.hidden = false;
+  const r = btn.getBoundingClientRect(), b = TIP.el.getBoundingClientRect(), m = 8;
+  const below = r.bottom + 6 + b.height <= innerHeight - m;
+  TIP.el.style.top = `${below ? r.bottom + 6 : Math.max(m, r.top - 6 - b.height)}px`;
+  TIP.el.style.left = `${Math.min(Math.max(m, r.left + r.width / 2 - 24), innerWidth - b.width - m)}px`;
+}
+function tipHide() { if (TIP.at) TIP.at.setAttribute('aria-expanded', 'false'); TIP.at = null; TIP.pinned = false; if (TIP.el) TIP.el.hidden = true; }
+document.addEventListener('pointerover', (e) => { const b = e.target.closest?.('.tip'); if (b && !TIP.pinned) tipShow(b); });
+document.addEventListener('pointerout', (e) => { const b = e.target.closest?.('.tip'); if (b && TIP.at === b && !TIP.pinned && !b.contains(e.relatedTarget)) tipHide(); });
+document.addEventListener('focusin', (e) => { if (e.target.classList?.contains('tip')) tipShow(e.target); });
+document.addEventListener('focusout', (e) => { if (e.target === TIP.at) tipHide(); });
+document.addEventListener('click', (e) => {
+  const b = e.target.closest?.('.tip');
+  if (b) { e.preventDefault(); e.stopPropagation(); if (TIP.at === b && TIP.pinned) tipHide(); else tipShow(b, true); return; }
+  if (TIP.pinned) tipHide();
+}, true);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && TIP.at) tipHide(); });
+document.addEventListener('scroll', () => { if (TIP.at) tipHide(); }, true);
+addEventListener('resize', () => { if (TIP.at) tipHide(); });
+
 // A dialog; resolves to the values of its named inputs, or null when cancelled.
 function ask(title, html, ok = 'OK', danger = false) {
   return new Promise((res) => {
@@ -274,6 +316,11 @@ new ResizeObserver(() => { drawStrip(); if (S.tab === 'history') paintRows(); })
 function setTabs() { document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === S.tab))); }
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { S.tab = b.dataset.tab; setTabs(); drawStrip(); render(); } });
 document.addEventListener('click', (e) => { const g = e.target.closest('[data-go]'); if (g) { S.tab = g.dataset.go; setTabs(); render(); } });
+// a dropdown's whole choice on hover, as a long one ends in "…" (a title the page gave it, such as why it's off, stays)
+document.addEventListener('pointerover', (e) => {
+  const s = e.target.closest?.('select');
+  if (s && (!s.title || s.dataset.autoTitle)) { s.title = s.selectedOptions[0]?.text || ''; s.dataset.autoTitle = '1'; }
+});
 $('#home').addEventListener('click', (e) => { e.preventDefault(); select({ kind: 'slot', slot: newestSlot() || 'SARC0015' }, 'save'); });
 
 // ---- the address: #/<tab>/<slot or cp:checkpoint>[/<Edit area>], kept in step with the page so a reload keeps your

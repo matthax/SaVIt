@@ -20,6 +20,10 @@ the saves on your computer.
   buttons), `viewer3d.js` and `garage3d.js` the viewer and the car reader it loads only once 3D views is on, and
   `vendor/` three.js and the meshopt decoder, unmodified, with their hashes in `vendor/README.md` (checked by
   `test/sg/vendor.test.mjs`).
+- `public/edit.js` is the Edit tab and the controls every area in `public/areas/` builds with (`K.panel`, `K.check`,
+  `K.select`, `K.num`, `K.pick`). Explanations go in tooltips: pass `help` to a panel or control, or use `tip()` and
+  `brief()` from `app.js`, and keep on the page only the warnings someone needs before they apply. An area marked
+  `fold: true` in `AREAS` folds its panels to their title rows.
 
 How to propose a change: [CONTRIBUTING.md](../CONTRIBUTING.md).
 

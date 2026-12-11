@@ -2,6 +2,14 @@
 
 SaVIt's versions, newest first. Each release on GitHub carries its section of this file.
 
+## 0.9.2
+
+- **Updates without a stale server.** When SaVIt runs from the Node zip or a clone, updating the files left a
+  background copy running the old version under the new page, so parts of it failed: the Money area said "no route"
+  and the Wardrobe wouldn't switch to Jason. The server now notices newer files on disk, and the top bar shows
+  **Updated to x.y.z: restart**. One click restarts it into the new version with the same options, and the page
+  reloads when it's back. The exe holds its own files, so it can't get out of step.
+
 ## 0.9.1
 
 The name is written **SaVIt** now, with the VI in capitals, in the app, its exports, the docs and the release files

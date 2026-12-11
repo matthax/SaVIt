@@ -199,13 +199,16 @@ function shortPath(dir) {
 function renderTop() {
   const s = S.status; if (!s) return;
   const v = s.vault, live = v.checkpoints - v.trashed;
-  const game = S.offline ? '<span class="pill bad"><span class="dot"></span>Server stopped: start it again to see changes</span>'
+  const game = S.offline && S.restarting ? '<span class="pill warn"><span class="dot"></span>Restarting…</span>'
+    : S.offline ? '<span class="pill bad"><span class="dot"></span>Server stopped: start it again to see changes</span>'
     : !s.live ? '<span class="pill warn" title="Not one of the game\'s save folders, so writes are allowed while the game runs">A copy of the saves</span>'
     : s.gameRunning ? '<span class="pill warn" title="Edits and restores wait until you quit to the desktop"><span class="dot"></span>Game running</span>'
     : '<span class="pill ok"><span class="dot"></span>Game closed</span>';
   const cap = s.background ? '<span class="pill ok" title="Runs without a window and keeps every save">Capturing in the background</span>'
     : '<button class="pill warn" data-go="settings" title="Saves made while the server window is closed are not kept">Capture stops when the server window closes</button>';
-  $('#status').innerHTML = `${game}${cap}<button class="pill path" data-go="settings" title="${esc(s.savesDir)}">${esc(shortPath(s.savesDir))}</button>
+  // the files on disk were updated under this server: the page is the new one, the server the old one
+  const upd = s.onDisk && !S.offline ? `<button class="pill warn" data-restart title="The files on disk are SaVIt ${esc(s.onDisk)}, but the server still runs ${esc(s.version)}, so parts of this page won't work until it restarts">${S.restarting ? 'Restarting…' : `Updated to ${esc(s.onDisk)}: restart`}</button>` : '';
+  $('#status').innerHTML = `${upd}${game}${cap}<button class="pill path" data-go="settings" title="${esc(s.savesDir)}">${esc(shortPath(s.savesDir))}</button>
     <button class="pill" data-go="history" title="${esc(v.file)}">${live.toLocaleString()} checkpoints in ${mb(v.fileBytes)}</button>`;
 }
 
@@ -316,6 +319,12 @@ new ResizeObserver(() => { drawStrip(); if (S.tab === 'history') paintRows(); })
 function setTabs() { document.querySelectorAll('#tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.tab === S.tab))); }
 $('#tabs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { S.tab = b.dataset.tab; setTabs(); drawStrip(); render(); } });
 document.addEventListener('click', (e) => { const g = e.target.closest('[data-go]'); if (g) { S.tab = g.dataset.go; setTabs(); render(); } });
+// restart into the version on disk; the page reloads when the new server answers (es.onopen)
+document.addEventListener('click', async (e) => {
+  if (!e.target.closest('[data-restart]') || S.restarting) return;
+  S.restarting = true; renderTop();
+  try { await api('POST', '/api/restart'); } catch (err) { S.restarting = false; renderTop(); toast(err.message, { err: true }); }
+});
 // a dropdown's whole choice on hover, as a long one ends in "…" (a title the page gave it, such as why it's off, stays)
 document.addEventListener('pointerover', (e) => {
   const s = e.target.closest?.('select');
@@ -1036,7 +1045,7 @@ function connect() {
   es.addEventListener('checkpoints', onCps);
   es.addEventListener('slots', onSlots);
   es.addEventListener('status', onStatus);
-  es.onopen = () => { if (S.offline) { S.offline = false; refreshAll(); } };
+  es.onopen = () => { if (S.restarting && S.offline) return location.reload(); if (S.offline) { S.offline = false; refreshAll(); } };
   es.onerror = () => { if (!S.offline) { S.offline = true; renderTop(); } };
 }
 

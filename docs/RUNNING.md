@@ -23,6 +23,11 @@ node server.mjs --daemon --open
 
 There are no dependencies: SQLite and zstd come with Node.
 
+**Updating.** Unzip a newer release over the old one (or `git pull`). A copy that is already running in the background
+keeps running the old version, while your browser gets the new page. SaVIt notices: the top bar shows **Updated to
+x.y.z: restart**, and one click restarts it into the new version, with the same options. Running `start.cmd` again does
+the same. Before 0.9.2 it couldn't tell, and parts of the page failed (a "no route" error) until it was restarted.
+
 ## Stopping and starting
 
 SaVIt keeps running in the background so it can copy saves while you play. To stop it, go to **Settings** and click

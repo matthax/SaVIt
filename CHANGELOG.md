@@ -2,6 +2,29 @@
 
 Savit's versions, newest first. Each release on GitHub carries its section of this file.
 
+## 0.8.0
+
+View in 3D, Save Garage's 3D views, for the cars in the Garage and the garments in the Wardrobe. Off until you turn
+it on.
+
+- **3D views (Settings).** One switch. Off, Savit asks no other server for anything, as before. On, the Garage and the
+  Wardrobe load the list of Save Garage's 3D models from savegarage.dev, where NotHGM hosts the models exported from
+  the game's files, and View in 3D loads a model when you open it. The requests carry no cookies, no referrer and
+  nothing about your saves.
+- **Cars** open in a showroom: the configuration closest to the car's record in the save, with its mods and livery,
+  clear-coated paint, glass, chrome and tyres. Try the model's other configurations, the game's paints for it and a
+  high-detail version. Nothing in a 3D view changes the save.
+- **Garments** open in the colourway the item has, with strand hair drawn at a real width, and a high-detail version
+  where there is one.
+- Drag, the wheel or the keyboard (arrows, plus and minus, 0) turns and zooms; the turntable stops when you drag and
+  stays off when the system asks for reduced motion.
+- **Checked before shown.** Every model must be a glTF binary with everything inside it, as Save Garage checks them;
+  nothing in a model can make the page load anything from elsewhere. The page's security policy names savegarage.dev
+  only while 3D views are on.
+- three.js 0.170.0 and meshoptimizer's decoder (MIT, unmodified) ship in `public/vendor` with their hashes, checked
+  by the tests. 14 more tests: the model checks on the server and in the page, the policy, and how a car is put
+  together from its files.
+
 ## 0.7.0
 
 The Money area catches up with Save Garage's money panel.

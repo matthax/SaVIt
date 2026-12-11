@@ -12,7 +12,8 @@
 
 Savit copies every save GTA VI writes on PC into a small vault, so any point in your playthrough is one click away.
 It edits everything Save Garage edits: money, the characters, weapons and ammo, the wardrobe, the garage, completion
-and the world. It runs on your computer and opens in your browser. Nothing is uploaded anywhere.
+and the world. It runs on your computer and opens in your browser. Nothing is uploaded anywhere, and it asks no other
+server for anything unless you turn on 3D views.
 
 > Based on Save Garage by NotHGM (https://github.com/NotHGM/save-garage)
 >
@@ -44,6 +45,7 @@ you sign in to Windows. [Running it](docs/RUNNING.md) has the details and the co
 | **Keeps every save** | The game keeps only the newest version of each slot. Savit copies every version as it's written, shows your playthrough as a strip of checkpoints by play session, and puts any of them back, byte for byte. |
 | **Edits anything in it** | Money, Character, Weapons and ammo, Wardrobe, Garage, Completion, World, Stats, Save data and Fix. Changes wait in a queue; Review shows what they'll do before anything is written, and Undo puts the save back. |
 | **Explores and compares** | Every section of a save as a JSON tree, and any two saves or checkpoints side by side, field by field. |
+| **Shows cars and clothes in 3D** | Turn on 3D views in Settings and the Garage and the Wardrobe get View in 3D: Save Garage's models of the game's cars and garments, loaded from savegarage.dev, to turn around and try the game's paints on. Off until you turn it on. |
 | **Takes saves across platforms** | Opens a save from a PS5, an Xbox or another PC port into the vault, and exports any save for them, as files on your computer. Experimental. |
 
 Everything in each area, and what was left out of Save Garage on purpose: [Features](docs/FEATURES.md).
@@ -68,6 +70,12 @@ game's catalog.
 **Plates and Merge Cars.** A new plate, and the '20 Impaler's ducktail in place of the Comet's wing.
 
 <img src="docs/demos/garage.gif" alt="A plate typed on a parked Comet S2, then Merge Cars: the '20 Impaler picked, its Street Ducktail ticked in place of the Lipped Wing, and the review" width="100%">
+
+**In 3D, if you want it.** Turn on 3D views in Settings and every car in the Garage and garment in the Wardrobe gets
+View in 3D, with Save Garage's models from savegarage.dev: the car's configuration, its paint, and the game's other
+paints to try.
+
+<img src="docs/screenshots/view3d.png" alt="View in 3D on a '70 Ganado from the Garage: the car in a dark studio, with Reset view, Turntable, High detail, the configuration and a row of paints under it" width="100%">
 
 ## A look around
 
@@ -115,6 +123,9 @@ The pictures come from a copy of a save, taken by `node scripts/shots.mjs` ([Dev
 - **The editor:** [Save Garage](https://github.com/NotHGM/save-garage) by NotHGM and the people it credits
   ([CREDITS-save-garage.md](CREDITS-save-garage.md)): the field map, the edit rules and the research behind them.
   Merge Cars is a feature by [expcodes](https://github.com/expcodes).
+- **3D views:** the models are Save Garage's 3D assets, exported from the game's files and hosted by NotHGM at
+  savegarage.dev. The page draws them with [three.js](https://threejs.org) and
+  [meshoptimizer](https://github.com/zeux/meshoptimizer)'s decoder (both MIT, in [public/vendor](public/vendor/README.md)).
 - **Slot files and companion layout:** ViceHex. **Format research:** Neon Tide.
 
 GNU General Public License version 3 ([LICENSE](LICENSE)), with the additional terms in [NOTICE](NOTICE) for the

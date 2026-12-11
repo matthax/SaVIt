@@ -16,7 +16,10 @@ the saves on your computer.
 - `lib/sg/` is Save Garage's engine in JavaScript, one module per Python module with the same names, so the two can be
   read side by side. [lib/sg/PORTING.md](../lib/sg/PORTING.md) has the conventions. `data/sg/` holds its data tables,
   converted from the Python by `scripts/pydata.mjs`.
-- `public/` is the page: plain HTML, CSS and JavaScript, no build step.
+- `public/` is the page: plain HTML, CSS and JavaScript, no build step. `m3d.js` is View in 3D (the dialog and the
+  buttons), `viewer3d.js` and `garage3d.js` the viewer and the car reader it loads only once 3D views is on, and
+  `vendor/` three.js and the meshopt decoder, unmodified, with their hashes in `vendor/README.md` (checked by
+  `test/sg/vendor.test.mjs`).
 
 How to propose a change: [CONTRIBUTING.md](../CONTRIBUTING.md).
 

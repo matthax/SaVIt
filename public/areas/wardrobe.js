@@ -58,7 +58,7 @@
     const cats = D.catalog.cats.filter((c) => miss.some((e) => e.cat === c));
     const shown = D.cat ? miss.filter((e) => e.cat === D.cat) : miss;
     const tag = (e) => [e.tg.includes('story') ? 'story item' : '', e.tg.includes('watch') ? 'luxury watch' : '', e.tg.includes('edition') ? 'edition' : '', e.tg.includes('edited') ? 'not seen in a game save' : ''].filter(Boolean).join(', ');
-    const items = shown.map((e) => ({ id: e.id, label: e.name, sub: tag(e), group: CAT_NAMES[e.cat] || e.cat }))
+    const items = shown.map((e) => ({ id: e.id, label: e.name, sub: tag(e), group: CAT_NAMES[e.cat] || e.cat, extra: M3.btn('garment', `${w}:${e.id}`, { title: e.name, sub: `For ${chars[w]}`, label: '3D' }) }))
       .sort((a, b) => a.group.localeCompare(b.group) || a.label.localeCompare(b.label));
     const free = ch ? it.itemMax - ch.items : null;
     return K.panel('Clothing', `${chars[w]} lacks ${miss.length.toLocaleString()} garments`, `

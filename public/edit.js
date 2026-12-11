@@ -397,9 +397,11 @@ function viewCredits() {
       <p class="attr">Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>)</p>
       <p>Savit's editor is a port of Save Garage's engine from Python to JavaScript. What the save holds, where it holds it and what the game accepts was worked out by NotHGM and the people Save Garage credits: the research, the reference saves and the tests are theirs.</p>
       <p>Savit is a modified version of Save Garage, not the official one, and NotHGM doesn't make, check or support it. Report Savit's problems at <a href="https://github.com/matthax/savit/issues" target="_blank" rel="noopener">github.com/matthax/savit</a>, not to Save Garage.</p>
+      <p>View in 3D shows Save Garage's 3D assets: models NotHGM exports from the game's files and hosts at savegarage.dev, loaded only while 3D views is on in Settings.</p>
       <p>Save Garage's own credits, and its notice with the terms the port follows, ship with Savit in <span class="mono">CREDITS-save-garage.md</span> and <span class="mono">NOTICE</span>.</p></div>
     <div class="panel"><h3>Savit</h3>
       <p>The vault, background capture, exact restores and the PC save format are Savit's own, built on Node.js alone.</p>
+      <p>The 3D views are drawn with <a href="https://threejs.org" target="_blank" rel="noopener">three.js</a> and the decoder from <a href="https://github.com/zeux/meshoptimizer" target="_blank" rel="noopener">meshoptimizer</a>, both MIT licensed.</p>
       <p>Grand Theft Auto VI is a trademark of Take-Two Interactive. Savit is a fan-made tool, not made, approved or endorsed by Rockstar Games or Take-Two Interactive.</p></div></div>`;
 }
 
@@ -450,7 +452,7 @@ const K = {
     });
     return `<label class="k-sel${q ? ' queued' : ''}"><span class="k-l">${esc(label)}${exp ? ` ${expPill()}` : ''}</span><select data-ctl="${esc(key)}">${options.map(([v, t]) => `<option value="${esc(String(v))}" ${String(v) === String(cur) ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>${hint ? `<small class="faint">${hint}</small>` : ''}</label>`;
   },
-  // a list to pick from: items [{id, label, sub, done, disabled, exp, note, group}]; exp: the whole list is experimental (no pill per row). put(ids) returns the ops. Searchable
+  // a list to pick from: items [{id, label, sub, done, disabled, exp, note, group, extra}] (extra: HTML after the row, a View in 3D button); exp: the whole list is experimental (no pill per row). put(ids) returns the ops. Searchable
   // when long; only the first `limit` matches are drawn, so catalogs of thousands stay quick. max: the most that can be picked.
   pick({ key, area, items, put, text, exp = false, all = 'Pick all', limit = 300, cols = 240, search = items.length > 16, empty = 'Nothing here.', max = Infinity }) {
     PICKS.set(key, { key, area, items, put, text, exp, limit, cols, max });
@@ -482,7 +484,7 @@ const visible = (d) => { const s = (ED.search[d.key] || '').trim().toLowerCase()
 function pickRows(key) {
   const d = PICKS.get(key), ids = new Set(queued(key)?.val || []), vis = visible(d), shown = vis.slice(0, d.limit);
   const row = (x) => `<label class="pick-row${x.done ? ' done' : ''}${x.disabled && !ids.has(x.id) ? ' off' : ''}"><input type="checkbox" data-ctl="${esc(key)}" data-id="${esc(x.id)}" ${x.done || ids.has(x.id) ? 'checked' : ''} ${x.done || (x.disabled && !ids.has(x.id)) ? 'disabled' : ''}>
-      <span><b>${esc(x.label)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>${x.exp ? expPill(typeof x.exp === 'string' ? x.exp : undefined) : ''}${x.note ? `<span class="faint">${esc(x.note)}</span>` : ''}</label>`;
+      <span><b>${esc(x.label)}</b>${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</span>${x.exp ? expPill(typeof x.exp === 'string' ? x.exp : undefined) : ''}${x.note ? `<span class="faint">${esc(x.note)}</span>` : ''}${x.extra || ''}</label>`;
   // grouped lists: a small group is one block in the grid, so groups of one or two sit side by side; a big one spans the width
   const secs = [];
   for (const x of shown) { const l = secs[secs.length - 1]; if (l && l.g === x.group) l.xs.push(x); else secs.push({ g: x.group, xs: [x] }); }

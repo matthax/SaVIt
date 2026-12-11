@@ -42,14 +42,32 @@ the same engine on PC saves and checks every edit by reading the save back.
 
 Not ported from Save Garage, on purpose:
 
-- **3D views** of outfits and cars. Save Garage loads models exported from the game from its own website; Savit
-  fetches nothing from anyone else's server. Merge Cars is here without them: Savit lists every car's parts by slot.
 - **The online parts of PS5 and Xbox support:** GarlicSaves, PS5 pairing and Data Transfer, the Xbox cloud and the
   firewall helper, and the encrypted PS5 save images (`sdimg_…`), which only those services decrypt. The file side of
   it is here (below).
 - **Languages.** Save Garage's page comes in 12 languages; Savit's is in English only for now. Its text is its own, so
   Save Garage's translations don't carry over.
 - **Updates from inside the app.** Savit doesn't check for new versions; new releases are on GitHub.
+
+## 3D views (off until you turn them on)
+
+Settings, 3D views, turns on **View in 3D** for the cars in the Garage and the garments in the Wardrobe's clothing
+list. The models are Save Garage's: NotHGM exports them from the game's files and hosts them at savegarage.dev, and
+Savit loads them from there only while this is on. Off, Savit asks no other server for anything.
+
+- **Cars** open in a showroom: the car's configuration closest to its record in the save, with its mods and livery,
+  its paint, glass, chrome and tyres. Try any configuration and the game's paints for the model, and a high-detail
+  version.
+- **Garments** open on their own, in the colourway the item has, with a high-detail version where there is one.
+- Drag or use the arrow keys to turn the model, the wheel or plus and minus to zoom, 0 to reset. The turntable stops
+  when you drag, and doesn't start when the system asks for reduced motion.
+- A preview only: nothing in a 3D view changes the save.
+- Every model file is checked before it's shown, as Save Garage checks them: a glTF binary with everything inside it,
+  nothing it can make the page load from anywhere else. The page's security policy names savegarage.dev only while 3D
+  views are on.
+
+Save Garage's 3D outfit editor (garments put on the character's body), its game-room backdrops, police light bars and
+3D Workbench aren't here. Merge Cars lists every car's parts by slot instead.
 
 ## Saves from other platforms (experimental)
 

@@ -23,6 +23,12 @@ The World area's map of Leonida is Save Garage's: the picture from above and the
 `ui/map`) and the ground grid that gives a marker its height (`data/sg/ground.bin.gz`), which its tools made from map
 data derived from the game's files. Savit draws them in a flat map of its own; the 3D maps stay Save Garage's.
 
+View in 3D (`public/viewer3d.js`, `public/garage3d.js`) is a port of Save Garage's `ui/viewer3d.js` and
+`ui/garage3d.js`, and `lib/sg/models3d.mjs` of its `engine/models3d.py`. The models are Save Garage's 3D assets,
+which NotHGM exports from the game's files and hosts at savegarage.dev; Savit doesn't include them and loads them only
+when 3D views is turned on. The page draws them with three.js 0.170.0 and meshoptimizer 1.3.0's reference decoder,
+both MIT and unmodified, in `public/vendor` with their licences and hashes.
+
 Saves from other platforms (`lib/platforms.mjs`) is a port of Save Garage's `engine/platforms.py` and the parts of its
 `engine/xboxsave.py` that go with it, files only. Save Garage adapted parts of those from ViceHex by spk-c and from
 gta6-ps5-to-victory by [Noamb15](https://github.com/Noamb15/gta6-ps5-to-victory) (MIT); that licence's notice is
@@ -32,7 +38,8 @@ carried in `lib/platforms.mjs`.
 
 - The vault, background capture, exact restores (an LZ4 encoder that reproduces the game's output), the PC save
   container (ASAV) and the web app.
-- Built with Node.js and nothing else: `node:sqlite`, `node:zlib` (zstd) and `node:http`.
+- The server is built with Node.js and nothing else: `node:sqlite`, `node:zlib` (zstd) and `node:http`. The page
+  has no build step; its only libraries are the 3D ones above.
 - The slot files and their companion layout: ViceHex. Research into the PC save format: Neon Tide.
 
 ## Licence

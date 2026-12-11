@@ -27,7 +27,8 @@ const add = (rel) => {
   const abs = path.join(root, rel);
   if (!fs.existsSync(abs)) return;
   if (fs.statSync(abs).isDirectory()) { for (const f of fs.readdirSync(abs)) add(path.join(rel, f)); return; }
-  if (/\.(md|map)$/i.test(rel) && !/^(LICENSE|NOTICE|CREDITS)/.test(rel)) return;
+  // no Markdown but the licences and credits (a vendored library's LICENSE.md ships with it, as its licence asks)
+  if (/\.(md|map)$/i.test(rel) && !/^(LICENSE|NOTICE|CREDITS)/.test(path.basename(rel))) return;
   assets[rel.split(path.sep).join('/')] = abs;
 };
 for (const x of include) add(x);

@@ -918,11 +918,24 @@ function viewSettings() {
       <p class="muted">The file is read by Savit on this computer and goes nowhere else.</p>
       <div class="row"><input type="file" id="platFile" aria-label="A save file or zip from another platform"></div>
       <div id="platOut">${platList()}</div></div>
+    <div class="panel"><h3>3D views</h3>
+      <p>Adds View in 3D to the cars in the Garage and the garments in the Wardrobe, with Save Garage's models of them: turn them around, try the game's paints on a car. NotHGM exports the models from the game's files and hosts them at savegarage.dev; Savit doesn't include them. A 3D view is a preview and never changes the save.</p>
+      <label class="switch"><input type="checkbox" id="models3d" ${s.models3d?.on ? 'checked' : ''}><span><b>Load 3D models from savegarage.dev</b><br><span class="muted">Off: Savit asks no other server for anything. On: when you open the Garage or the Wardrobe, the page downloads the list of models from savegarage.dev (about 23 MB), and a model when you open a 3D view. The requests carry nothing about you or your saves, and the models stay in the browser's cache only.</span></span></label></div>
     <div class="panel"><h3>About</h3>
       <p>Savit ${esc(s.version)}. Based on Save Garage by NotHGM (<a href="https://github.com/NotHGM/save-garage" target="_blank" rel="noopener">https://github.com/NotHGM/save-garage</a>): a modified version, not made or supported by NotHGM.</p>
       <div class="row"><button data-go="credits">Credits</button><a href="https://github.com/matthax/savit" target="_blank" rel="noopener">github.com/matthax/savit</a></div></div>
   </div>`;
 }
+// the 3D switch: the page's policy names savegarage.dev only while it is on, so the page loads again to take it up
+document.addEventListener('change', (e) => {
+  if (e.target.id !== 'models3d') return;
+  const on = e.target.checked;
+  run('3D views', async () => {
+    S.status = await api('PUT', '/api/settings', { models3d: { on } });
+    toast(on ? '3D views are on' : '3D views are off: Savit asks no other server for anything');
+    setTimeout(() => location.reload(), 600);
+  }).finally(() => { if (S.status) e.target.checked = !!S.status.models3d?.on; });
+});
 document.addEventListener('change', (e) => {
   if (e.target.id !== 'autostart') return;
   const on = e.target.checked;

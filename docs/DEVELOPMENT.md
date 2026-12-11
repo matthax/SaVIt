@@ -38,8 +38,13 @@ How to propose a change: [CONTRIBUTING.md](../CONTRIBUTING.md).
   dependencies: one palette for the whole GIF, and each frame holds only what changed). The edit scene applies a money
   change and undoes it, so it writes two versions of that slot: never point it at your own saves. Name scenes after the
   folder to record only those (`timeline`, `edit`, `wardrobe`, `garage`); `SAVIT_FRAMES=<folder>` keeps every frame.
-- **The banner and badges.** `node scripts/art.mjs` draws `docs/img/banner.svg` and `docs/img/badges/*.svg` in the
-  app's colours.
+- **The banner and badges.** `node scripts/art.mjs` draws `docs/img/badges/*.svg` (and the older `docs/img/banner.svg`)
+  in the app's colours.
+- **The painted pictures.** `node scripts/hero.mjs [hero|showcase|social]` lays out the README's banner
+  (`docs/img/hero.jpg`), the overview in a window over the coast (`docs/img/showcase.jpg`) and the social card
+  (`docs/img/social.jpg`) as pages and captures them, over the painted art in `docs/img/art` and the overview
+  screenshot. Retake the screenshots first, then run it. How the art was made, with its prompts:
+  [docs/img/art/README.md](img/art/README.md). Real UI is always a screenshot, never painted.
 - **Links.** `node scripts/check_links.mjs` checks every relative link and picture in the Markdown files, headings
   included. `npm test` runs it.
 

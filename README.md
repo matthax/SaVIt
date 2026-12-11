@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/img/banner.svg" alt="Savit: keep every save, edit anything in it. A save manager and editor for GTA VI story saves on PC." width="100%">
+  <img src="docs/img/hero.jpg" alt="Savit: keep every save, edit anything in it. The name and the line over a painted striped sun setting on a calm sea between palms." width="100%">
 </p>
 
 <p align="center">
@@ -22,7 +22,7 @@ server for anything unless you turn on 3D views.
 > [here](https://github.com/matthax/savit/issues), not to Save Garage. See [CREDITS.md](CREDITS.md) and [NOTICE](NOTICE).
 
 <p align="center">
-  <img src="docs/screenshots/overview.png" alt="A save in Savit: the playthrough strip across the top, the slots on the left, money, criminal profiles and the relationship on the right" width="100%">
+  <img src="docs/img/showcase.jpg" alt="A save in Savit, in a window over a painted night coast: the playthrough strip across the top, the slots on the left, money, criminal profiles, the location and the relationship on the right" width="100%">
 </p>
 
 ## Get it

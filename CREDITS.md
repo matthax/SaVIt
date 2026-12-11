@@ -41,6 +41,9 @@ carried in `lib/platforms.mjs`.
 - The server is built with Node.js and nothing else: `node:sqlite`, `node:zlib` (zstd) and `node:http`. The page
   has no build step; its only libraries are the 3D ones above.
 - The slot files and their companion layout: ViceHex. Research into the PC save format: Neon Tide.
+- The painted backgrounds in the README's banner, showcase and social card (`docs/img/art`) were made with OpenAI's
+  image generation through the Codex CLI, from our own brief: a coast at dusk in the app's colours, with no text, logos
+  or anything from a game. The app window in them is a real screenshot, and the text is set in Segoe UI.
 
 ## Licence
 
